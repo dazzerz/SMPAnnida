@@ -181,7 +181,21 @@ export async function openStudentMaterialViewer(url, title, subtitle, type) {
     const isHtml = type === 'html' || /\.(html|htm)(\?.*)?$/i.test(url);
     const isImage = (type === 'image' || /\.(jpeg|jpg|png|gif|webp)(\?.*)?$/i.test(url)) && !isDrive;
     const formattedUrl = formatStudentEmbedUrl(url);
-    const gasUrl = window.SMPANNIDA_GAS_URL || localStorage.getItem('smpannida_gas_url') || 'https://script.google.com/macros/s/AKfycbzILt0rHtGxkEcAPW98NcXPN89YAwsVJhNW9yiUjl8-N7vdLF3SbgIMCdT9qjf3Vzs/exec';
+    const gasUrl = 'https://script.google.com/macros/s/AKfycbzILt0rHtGxkEcAPW98NcXPN89YAwsVJhNW9yiUjl8-N7vdLF3SbgIMCdT9qjf3Vzs/exec';
+
+    const fetchDriveHtmlViaGas = async (fileId) => {
+        if (!fileId) return null;
+        const { data: { session } } = await db.auth.getSession();
+        const accessToken = session?.access_token;
+        if (!accessToken) throw new Error('Sesi login tidak ditemukan.');
+        const res = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getHtml', fileId, accessToken })
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+    };
 
     if (openExternal) {
         openExternal.onclick = async (e) => {
@@ -192,10 +206,8 @@ export async function openStudentMaterialViewer(url, title, subtitle, type) {
                     if (isDrive) {
                         const match = url.match(/[-\w]{25,}/);
                         const fileId = match ? match[0] : '';
-                        const res = await fetch(`${gasUrl}?action=getHtml&fileId=${fileId}`);
-                        const text = await res.text();
-                        const json = JSON.parse(text);
-                        htmlText = json.html || '';
+                        const json = await fetchDriveHtmlViaGas(fileId);
+                        htmlText = json?.status === 'success' ? (json.html || '') : '';
                     } else {
                         const res = await fetch(url);
                         htmlText = await res.text();
@@ -238,15 +250,11 @@ export async function openStudentMaterialViewer(url, title, subtitle, type) {
             const match = url.match(/[-\w]{25,}/);
             const fileId = match ? match[0] : '';
             try {
-                const res = await fetch(`${gasUrl}?action=getHtml&fileId=${fileId}`);
-                const text = await res.text();
-                let json;
-                try { json = JSON.parse(text); } catch (_) {}
-
+                const json = await fetchDriveHtmlViaGas(fileId);
                 if (json && json.status === 'success' && json.html) {
                     iframe.srcdoc = json.html;
                 } else {
-                    console.warn('Proxy getHtml fallback:', json?.message || text);
+                    console.warn('Proxy getHtml fallback:', json?.message || 'Unknown error');
                     iframe.removeAttribute('srcdoc');
                     iframe.src = formattedUrl;
                 }

@@ -4,7 +4,7 @@
 import supabaseClient from '../core/supabase.js';
 import { escapeHTML, showToast } from '../core/utils.js';
 import { getOptionalUser } from '../core/auth.js';
-import { decryptNik, encryptNik } from './nik-crypto.js';
+import { decryptNik, decryptNikServer, decryptNiksBatchServer } from './nik-crypto.js';
 
 const db = supabaseClient;
 
@@ -246,7 +246,7 @@ async function fetchMyRegistrationStatus(userId) {
           }
         }
 
-        document.getElementById('siswa-nik').value = decryptNik(biodata.nik) || '';
+        document.getElementById('siswa-nik').value = (await decryptNikServer(db, pendaftaran.id, biodata.nik)) || '';
         document.getElementById('siswa-nisn').value = biodata.nisn || '';
         document.getElementById('siswa-tempat-lahir').value = biodata.tempat_lahir || '';
         document.getElementById('siswa-tanggal-lahir').value = biodata.tanggal_lahir || '';
@@ -439,14 +439,12 @@ async function saveSiswaForm() {
 
     if (pError) throw pError;
 
-    // 2. Upsert biodata
-    const encryptedNik = encryptNik(nik);
-
+    // 2. Upsert biodata (enkripsi NIK ditangani otomatis di server-side oleh trigger PostgreSQL)
     const biodataPayload = {
       pendaftaran_id: pendaftaranId,
       nama_lengkap: namaLengkap,
       jenis_kelamin: jenisKelamin,
-      nik: encryptedNik,
+      nik: nik || null,
       nisn,
       tempat_lahir: tempatLahir,
       tanggal_lahir: tanggalLahir,
@@ -1006,7 +1004,7 @@ function renderAdminDpCard(reg) {
   }
 }
 
-window.viewRegistrationDetails = function(regId) {
+window.viewRegistrationDetails = async function(regId) {
   const r = allRegistrations.find(item => item.id === regId);
   if (!r) return;
 
@@ -1022,7 +1020,7 @@ window.viewRegistrationDetails = function(regId) {
   
   let maskedNik = '-';
   if (r.biodata_siswa && r.biodata_siswa.nik) {
-    const asli = decryptNik(r.biodata_siswa.nik);
+    const asli = await decryptNikServer(db, r.id, r.biodata_siswa.nik);
     if (asli && asli.length > 4) {
       maskedNik = '*'.repeat(asli.length - 4) + asli.slice(-4);
     } else {
@@ -1666,18 +1664,20 @@ window.submitDpPayment = async function(fileName, fileUrl = null) {
   }
 };
 
-window.exportDataToExcel = function() {
+window.exportDataToExcel = async function() {
   if (!allRegistrations || allRegistrations.length === 0) {
     alert("Tidak ada data pendaftar untuk di-export.");
     return;
   }
+
+  const nikMap = await decryptNiksBatchServer(db, allRegistrations);
   
   const mappedData = allRegistrations.map((r, index) => {
     return {
       "No": index + 1,
       "No. Pendaftaran": r.no_pendaftaran || "-",
       "Nama Lengkap": r.biodata_siswa?.nama_lengkap || "-",
-      "NIK": decryptNik(r.biodata_siswa?.nik) || "-",
+      "NIK": nikMap.get(r.id) || (r.biodata_siswa?.nik && !r.biodata_siswa.nik.startsWith('pgc:') ? decryptNik(r.biodata_siswa.nik) : "-"),
       "NISN": r.biodata_siswa?.nisn || "-",
       "Tempat Lahir": r.biodata_siswa?.tempat_lahir || "-",
       "Tanggal Lahir": r.biodata_siswa?.tanggal_lahir || "-",
@@ -1770,7 +1770,7 @@ function getDocStatusLabel(status) {
   return 'Menunggu';
 }
 
-window.printFormulirPendaftaran = function(regId) {
+window.printFormulirPendaftaran = async function(regId) {
   const r = allRegistrations.find(item => item.id === regId) || selectedRegForVerif;
   if (!r) {
     alert('Data pendaftaran tidak ditemukan. Silakan muat ulang halaman dan coba lagi.');
@@ -1806,7 +1806,7 @@ window.printFormulirPendaftaran = function(regId) {
 
   // A. Calon siswa (NIK penuh)
   setText('f-nama', bio.nama_lengkap);
-  setText('f-nik', bio.nik ? decryptNik(bio.nik) : '');
+  setText('f-nik', bio.nik ? await decryptNikServer(db, r.id, bio.nik) : '');
   setText('f-nisn', bio.nisn);
   const ttlParts = [bio.tempat_lahir, bio.tanggal_lahir].filter(Boolean);
   setText('f-ttl', ttlParts.join(', '));

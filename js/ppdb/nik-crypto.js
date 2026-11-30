@@ -65,3 +65,59 @@ export function decryptNik(encryptedText) {
   }
   return encryptedText; // Kembalikan plaintext lama bila tidak ada kunci yang cocok
 }
+
+/**
+ * Dekripsi NIK via server-side RPC Supabase (pgcrypto + Vault).
+ * Kunci AES-256 tidak pernah dikirim ke browser.
+ */
+export async function decryptNikServer(db, pendaftaranId, rawNik) {
+  if (!rawNik) return '';
+  if (typeof rawNik === 'string' && rawNik.startsWith('pgc:')) {
+    if (!db || !pendaftaranId) return '';
+    const { data, error } = await db.rpc('decrypt_biodata_nik', { p_pendaftaran_id: pendaftaranId });
+    if (error) {
+      console.error('[PPDB] Gagal mendekripsi NIK server-side:', error.message);
+      return '';
+    }
+    if (typeof data === 'string' && data.startsWith('U2FsdGVkX1')) {
+      return decryptNik(data);
+    }
+    return data || '';
+  }
+  return decryptNik(rawNik);
+}
+
+/**
+ * Dekripsi batch NIK via server-side RPC Supabase untuk export Excel admin.
+ */
+export async function decryptNiksBatchServer(db, registrations) {
+  const map = new Map();
+  if (!Array.isArray(registrations) || registrations.length === 0) return map;
+
+  const pgcIds = registrations
+    .filter(r => r?.id && typeof r.biodata_siswa?.nik === 'string' && r.biodata_siswa.nik.startsWith('pgc:'))
+    .map(r => r.id);
+
+  if (pgcIds.length > 0 && db) {
+    const { data, error } = await db.rpc('decrypt_biodata_niks', { p_pendaftaran_ids: pgcIds });
+    if (error) {
+      console.error('[PPDB] Gagal mendekripsi batch NIK server-side:', error.message);
+    } else if (Array.isArray(data)) {
+      data.forEach(row => {
+        if (row?.pendaftaran_id) {
+          const val = (typeof row.nik === 'string' && row.nik.startsWith('U2FsdGVkX1'))
+            ? decryptNik(row.nik)
+            : (row.nik || '');
+          map.set(row.pendaftaran_id, val);
+        }
+      });
+    }
+  }
+
+  registrations.forEach(r => {
+    if (r?.id && !map.has(r.id) && r.biodata_siswa?.nik) {
+      map.set(r.id, r.biodata_siswa.nik.startsWith('pgc:') ? '' : decryptNik(r.biodata_siswa.nik));
+    }
+  });
+  return map;
+}

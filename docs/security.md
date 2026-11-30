@@ -58,17 +58,11 @@ Jika ada anomali atau intrusi yang tertangkap sebagai *Error* JavaScript, kita w
 ---
 
 ## Enkripsi NIK (PPDB)
-NIK dienkripsi AES di browser (`js/ppdb/nik-crypto.js`, fungsi `getEncryptionKey()`) sebelum disimpan ke `biodata_siswa.nik`.
+NIK dienkripsi **server-side** di PostgreSQL menggunakan `pgcrypto` (AES-256 OpenPGP dengan integrity check) dan kunci 256-bit yang disimpan di **Supabase Vault** (`ppdb_nik_encryption_key`) melalui trigger `trg_encrypt_biodata_nik` pada tabel `biodata_siswa` (migrasi `supabase/migrations/20261130_server_side_nik_encryption.sql`).
 
-> **Batasan:** semua variabel `VITE_*` ditanam ke bundle JavaScript. Siapa pun yang membuka `dist/assets/*.js` di browser bisa membaca kuncinya. Enkripsi client-side **tidak** melindungi NIK dari pembaca bundle; ia hanya mencegah NIK tersimpan sebagai teks polos di tabel.
-
-**Sumber kunci:**
-- Produksi (CI): GitHub Secret `VITE_ENCRYPTION_KEY`, diteruskan ke step `Build` di `.github/workflows/deploy.yml`. Jika kosong, berisi spasi saja, kurang dari 16 karakter, atau memakai nilai placeholder/fallback, `npm run build` akan gagal (*fail-fast*) dan runtime produksi menolak enkripsi.
-- Lokal: `.env.development.local` (hanya dimuat `npm run dev`, diabaikan git). Jangan menaruh kunci di `.env`, karena Vite memuat `.env` di semua mode termasuk `vite build`.
-
-**Rotasi kunci:** isi kunci lama ke Secret `VITE_ENCRYPTION_KEY_LEGACY` dan kunci baru ke `VITE_ENCRYPTION_KEY`. Saat dekripsi, aplikasi mencoba kunci utama, lalu kunci legacy, lalu fallback. Data baru selalu dienkripsi dengan kunci utama.
-
-**Langkah lanjutan yang direkomendasikan:** pindahkan enkripsi/dekripsi ke server (RPC Postgres dengan `pgcrypto`/Supabase Vault, atau Edge Function) supaya kunci tidak pernah dikirim ke browser, dan batasi dekripsi hanya untuk role yang berwenang.
+- **Penulisan**: Frontend mengirim NIK melalui HTTPS TLS; trigger database otomatis mengenkripsi nilai menjadi format `pgc:<base64>` sebelum disimpan ke disk. Kunci enkripsi tidak pernah dikirim ke browser.
+- **Pembacaan/Dekripsi**: Dilakukan melalui RPC `SECURITY DEFINER` (`decrypt_biodata_nik` dan `decrypt_biodata_niks`) yang hanya dapat dipanggil oleh pengguna terautentikasi yang merupakan pemilik pendaftaran (`pendaftaran.user_id = auth.uid()`) atau role berwenang (`admin`, `panitia_ppdb`, `pembina`).
+- **Kompatibilitas Legacy**: `js/ppdb/nik-crypto.js` tetap menyimpan fallback dekripsi lokal (`decryptNik`) bila ada data lama terenkripsi CryptoJS, serta guard `VITE_ENCRYPTION_KEY` di `vite.config.js`.
 
 ---
 

@@ -1,7 +1,14 @@
 // =========================================================================
 // GOOGLE APPS SCRIPT (GAS) AUTO-FOLDER ROUTER - SMP ANNIDA E-LEARNING
 // Hierarki Folder Otomatis: /Materi/[Mata Pelajaran]/[Kelas]
+// Keamanan: Verifikasi JWT Supabase + RBAC + Isolasi Folder /Materi
 // =========================================================================
+// KONFIGURASI WAJIB di Apps Script -> Project Settings -> Script Properties:
+//   SUPABASE_URL      = https://vxrgezyfxzynpucuomci.supabase.co
+//   SUPABASE_ANON_KEY = <VITE_SUPABASE_ANON_KEY dari .env.production>
+// =========================================================================
+
+var MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
 
 /**
  * Fungsi Pengujian / Inisialisasi Manual dari Editor (Bisa di-klik "Jalankan")
@@ -19,7 +26,7 @@ function testInitFolders() {
     });
   });
 
-  Logger.log("✅ Struktur folder /Materi/[Mata Pelajaran]/[Kelas 7, 8, 9] berhasil dibuat lengkap di Google Drive!");
+  Logger.log("Struktur folder /Materi/[Mata Pelajaran]/[Kelas 7, 8, 9] berhasil dibuat lengkap di Google Drive!");
 }
 
 /**
@@ -35,6 +42,17 @@ function getOrCreateFolder(parent, folderName) {
 }
 
 /**
+ * Helper sanitasi nama folder agar aman dari karakter kontrol / traversal
+ */
+function sanitizeFolderName(name, fallback) {
+  var cleaned = String(name || "")
+    .replace(/[\\/:*?"<>|\x00-\x1F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned ? cleaned.substring(0, 64) : fallback;
+}
+
+/**
  * Helper mengekstrak ID Google Drive dari raw ID maupun link URL
  * @param {string} input
  * @returns {string|null}
@@ -43,11 +61,135 @@ function extractDriveId(input) {
   if (!input) return null;
   var str = String(input).trim();
   var match = str.match(/[-\w]{25,}/);
-  return match ? match[0] : str;
+  return match ? match[0] : null;
 }
 
 /**
- * Web App POST Endpoint: Menerima payload berkas materi & melakukan auto-routing atau penghapusan
+ * Ambil folder root /Materi yang dipin (via Script Properties MATERI_ROOT_FOLDER_ID,
+ * atau fallback strictly ke folder "Materi" milik deployer di My Drive root yang tidak di-trash).
+ */
+function getPinnedMateriRootFolder(createIfMissing) {
+  var props = PropertiesService.getScriptProperties();
+  var pinnedId = (props.getProperty("MATERI_ROOT_FOLDER_ID") || "").trim();
+  if (pinnedId) {
+    var pinned = DriveApp.getFolderById(pinnedId);
+    if (pinned.isTrashed()) {
+      throw new Error("Server misconfigured: folder MATERI_ROOT_FOLDER_ID berada di Sampah.");
+    }
+    return pinned;
+  }
+
+  var myRoot = DriveApp.getRootFolder();
+  var ownerEmail = Session.getEffectiveUser().getEmail();
+  var folders = myRoot.getFoldersByName("Materi");
+  while (folders.hasNext()) {
+    var f = folders.next();
+    if (f.isTrashed()) continue;
+    var fOwner = f.getOwner();
+    if (!ownerEmail || (fOwner && fOwner.getEmail() === ownerEmail)) {
+      return f;
+    }
+  }
+
+  if (createIfMissing) {
+    return myRoot.createFolder("Materi");
+  }
+  return null;
+}
+
+/**
+ * Pastikan berkas berada di dalam pohon folder /Materi yang dipin (mencegah baca/hapus file Drive lain)
+ */
+function isFileInsideMateriRoot(file) {
+  if (!file || file.isTrashed()) return false;
+  var materiRoot = getPinnedMateriRootFolder(false);
+  if (!materiRoot) return false;
+  var materiRootId = materiRoot.getId();
+
+  var queue = [];
+  var parents = file.getParents();
+  while (parents.hasNext()) {
+    queue.push({ folder: parents.next(), depth: 1 });
+  }
+
+  var visited = {};
+  while (queue.length > 0) {
+    var current = queue.shift();
+    var fid = current.folder.getId();
+    if (fid === materiRootId) return true;
+    if (visited[fid] || current.depth >= 5) continue;
+    visited[fid] = true;
+
+    var upper = current.folder.getParents();
+    while (upper.hasNext()) {
+      queue.push({ folder: upper.next(), depth: current.depth + 1 });
+    }
+  }
+  return false;
+}
+
+/**
+ * Verifikasi JWT Supabase dan (opsional) role pengguna via Supabase Auth & RPC get_my_role
+ */
+function verifySupabaseAuth(accessToken, allowedRoles) {
+  if (!accessToken || typeof accessToken !== "string" || accessToken.trim().length < 20) {
+    throw new Error("Unauthorized: token autentikasi tidak ditemukan.");
+  }
+
+  var props = PropertiesService.getScriptProperties();
+  var supabaseUrl = (props.getProperty("SUPABASE_URL") || "").trim().replace(/\/+$/, "");
+  var supabaseAnonKey = (props.getProperty("SUPABASE_ANON_KEY") || "").trim();
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error("Server misconfigured: SUPABASE_URL dan SUPABASE_ANON_KEY belum diset di Script Properties.");
+  }
+
+  var token = accessToken.trim();
+  var userRes = UrlFetchApp.fetch(supabaseUrl + "/auth/v1/user", {
+    method: "get",
+    headers: {
+      "apikey": supabaseAnonKey,
+      "Authorization": "Bearer " + token
+    },
+    muteHttpExceptions: true
+  });
+
+  if (userRes.getResponseCode() !== 200) {
+    throw new Error("Unauthorized: sesi Supabase tidak valid atau kedaluwarsa.");
+  }
+
+  var userObj = JSON.parse(userRes.getContentText() || "{}");
+  if (!userObj || !userObj.id) {
+    throw new Error("Unauthorized: identitas pengguna tidak valid.");
+  }
+
+  if (allowedRoles && allowedRoles.length > 0) {
+    var roleRes = UrlFetchApp.fetch(supabaseUrl + "/rest/v1/rpc/get_my_role", {
+      method: "post",
+      contentType: "application/json",
+      payload: "{}",
+      headers: {
+        "apikey": supabaseAnonKey,
+        "Authorization": "Bearer " + token
+      },
+      muteHttpExceptions: true
+    });
+
+    if (roleRes.getResponseCode() !== 200) {
+      throw new Error("Forbidden: gagal memverifikasi role pengguna.");
+    }
+
+    var role = JSON.parse(roleRes.getContentText() || "null");
+    if (allowedRoles.indexOf(role) === -1) {
+      throw new Error("Forbidden: role Anda tidak diizinkan melakukan aksi ini.");
+    }
+  }
+
+  return userObj;
+}
+
+/**
+ * Web App POST Endpoint: Menerima payload terautentikasi untuk baca/unggah/hapus materi
  */
 function doPost(e) {
   try {
@@ -58,76 +200,81 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
 
     // =========================================================================
-    // 0. GET HTML ACTION: Baca isi teks berkas HTML untuk Smart Viewer
+    // 0. GET HTML ACTION: Baca isi teks berkas HTML di dalam /Materi (wajib login)
     // =========================================================================
     if (data.action === "getHtml") {
+      verifySupabaseAuth(data.accessToken, null);
       var targetId = extractDriveId(data.fileId || data.fileUrl);
 
       if (!targetId) {
-        throw new Error("ID atau URL berkas Google Drive tidak ditemukan.");
+        throw new Error("ID atau URL berkas Google Drive tidak valid.");
       }
 
-      try {
-        var htmlFile = DriveApp.getFileById(targetId);
-        var htmlContent = htmlFile.getBlob().getDataAsString("UTF-8");
-
-        return ContentService.createTextOutput(JSON.stringify({
-          status: "success",
-          fileId: targetId,
-          fileName: htmlFile.getName(),
-          html: htmlContent
-        })).setMimeType(ContentService.MimeType.JSON);
-      } catch (getErr) {
-        return ContentService.createTextOutput(JSON.stringify({
-          status: "error",
-          message: "Gagal membaca berkas HTML dari Google Drive: " + getErr.message
-        })).setMimeType(ContentService.MimeType.JSON);
+      var htmlFile = DriveApp.getFileById(targetId);
+      if (!isFileInsideMateriRoot(htmlFile)) {
+        throw new Error("Forbidden: berkas berada di luar folder /Materi.");
       }
+
+      var fMime = String(htmlFile.getMimeType() || "").toLowerCase();
+      var fName = String(htmlFile.getName() || "");
+      if (fMime.indexOf("html") === -1 && !/\.(html|htm)$/i.test(fName)) {
+        throw new Error("Forbidden: hanya berkas HTML yang diizinkan untuk aksi getHtml.");
+      }
+
+      var htmlContent = htmlFile.getBlob().getDataAsString("UTF-8");
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        fileId: targetId,
+        fileName: fName,
+        html: htmlContent
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
     // =========================================================================
-    // 1. DELETE ACTION: Hapus Berkas dari Google Drive
+    // 1. DELETE ACTION: Hapus Berkas di dalam /Materi (khusus admin/teacher)
     // =========================================================================
     if (data.action === "delete") {
-      var targetId = extractDriveId(data.fileId || data.fileUrl);
+      verifySupabaseAuth(data.accessToken, ["admin", "teacher"]);
+      var delTargetId = extractDriveId(data.fileId || data.fileUrl);
 
-      if (!targetId) {
+      if (!delTargetId) {
         throw new Error("ID atau URL berkas Google Drive tidak valid untuk dihapus.");
       }
 
-      try {
-        var fileToTrash = DriveApp.getFileById(targetId);
-        fileToTrash.setTrashed(true);
-        return ContentService.createTextOutput(JSON.stringify({
-          status: "success",
-          action: "delete",
-          fileId: targetId,
-          message: "Berkas berhasil dipindahkan ke Sampah Google Drive."
-        })).setMimeType(ContentService.MimeType.JSON);
-      } catch (delErr) {
-        return ContentService.createTextOutput(JSON.stringify({
-          status: "warning",
-          action: "delete",
-          fileId: targetId,
-          message: "Berkas tidak ditemukan atau sudah dihapus: " + delErr.message
-        })).setMimeType(ContentService.MimeType.JSON);
+      var fileToTrash = DriveApp.getFileById(delTargetId);
+      if (!isFileInsideMateriRoot(fileToTrash)) {
+        throw new Error("Forbidden: hanya berkas di dalam folder /Materi yang boleh dihapus.");
       }
+
+      fileToTrash.setTrashed(true);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        action: "delete",
+        fileId: delTargetId,
+        message: "Berkas berhasil dipindahkan ke Sampah Google Drive."
+      })).setMimeType(ContentService.MimeType.JSON);
     }
 
     // =========================================================================
-    // 2. UPLOAD ACTION: Unggah Berkas & Auto-Folder Routing
+    // 2. UPLOAD ACTION: Unggah Berkas & Auto-Folder Routing (khusus admin/teacher)
     // =========================================================================
-    var filename = data.filename || ("Materi_" + new Date().getTime());
+    verifySupabaseAuth(data.accessToken, ["admin", "teacher"]);
+
+    var filename = sanitizeFolderName(data.filename, "Materi_" + new Date().getTime());
     var mimeType = data.mimeType || "application/octet-stream";
     var base64 = data.base64;
-    var subject = data.subject ? data.subject.trim() : "Umum";
-    var className = data.className ? data.className.trim() : "Semua";
+    var subject = sanitizeFolderName(data.subject, "Umum");
+    var className = sanitizeFolderName(data.className, "Semua");
 
-    if (!base64) {
+    if (!base64 || typeof base64 !== "string") {
       throw new Error("Data base64 berkas tidak ditemukan.");
     }
 
     var decoded = Utilities.base64Decode(base64);
+    if (decoded.length > MAX_UPLOAD_BYTES) {
+      throw new Error("Ukuran berkas melebihi batas maksimal 15 MB.");
+    }
+
     var blob = Utilities.newBlob(decoded, mimeType, filename);
 
     // Format kelas (misal "7A" -> "Kelas 7", "8B" -> "Kelas 8")
@@ -135,12 +282,12 @@ function doPost(e) {
     var classFolderName = digitMatch ? ("Kelas " + digitMatch[0]) : ("Kelas " + className);
 
     // Auto-Folder Routing Beruntun: /Materi/[Mata Pelajaran]/[Kelas]
-    var rootFolder = getOrCreateFolder(DriveApp, "Materi");
+    var rootFolder = getPinnedMateriRootFolder(true);
     var subjectFolder = getOrCreateFolder(rootFolder, subject);
     var classFolder = getOrCreateFolder(subjectFolder, classFolderName);
 
     var file = classFolder.createFile(blob);
-    
+
     try {
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     } catch (shareErr) {}
@@ -173,43 +320,13 @@ function doPost(e) {
 }
 
 /**
- * Web App GET Endpoint: Health check & HTML Proxy for Direct Execution
+ * Web App GET Endpoint: Health check only (getHtml dipindah ke POST terautentikasi)
  */
-function doGet(e) {
-  try {
-    var action = e && e.parameter && e.parameter.action;
-    var fileId = e && e.parameter && e.parameter.fileId;
-    var fileUrl = e && e.parameter && e.parameter.fileUrl;
-
-    if (action === "getHtml") {
-      var targetId = extractDriveId(fileId || fileUrl);
-
-      if (!targetId) {
-        throw new Error("Parameter fileId atau fileUrl tidak ditemukan.");
-      }
-
-      var file = DriveApp.getFileById(targetId);
-      var htmlContent = file.getBlob().getDataAsString("UTF-8");
-
-      return ContentService.createTextOutput(JSON.stringify({
-        status: "success",
-        fileId: targetId,
-        fileName: file.getName(),
-        html: htmlContent
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({
-      status: "active",
-      service: "SMP Annida Google Drive Material Auto-Router",
-      version: "1.1.0",
-      hierarchy: "/Materi/[Mata Pelajaran]/[Kelas]"
-    })).setMimeType(ContentService.MimeType.JSON);
-
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({
-      status: "error",
-      message: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "active",
+    service: "SMP Annida Google Drive Material Auto-Router",
+    version: "2.0.0",
+    auth: "supabase-jwt-required"
+  })).setMimeType(ContentService.MimeType.JSON);
 }

@@ -477,7 +477,7 @@
   <!-- Main JavaScript Logic -->
   <script type="module">
     import supabaseClient from '../../js/core/supabase.js';
-import { encryptNik } from '../../js/ppdb/nik-crypto.js';
+    // Enkripsi NIK ditangani otomatis di server-side oleh trigger PostgreSQL (pgcrypto + Vault)
 
     let currentStep = 1;
     const totalSteps = 5;
@@ -753,7 +753,7 @@ import { encryptNik } from '../../js/ppdb/nik-crypto.js';
           .insert([{
             pendaftaran_id: pendaftaranId,
             nama_lengkap: name,
-            nik: encryptNik(nik),
+            nik: nik,
             nisn: nisn,
             tanggal_lahir: tgl,
             jenis_kelamin: jk
