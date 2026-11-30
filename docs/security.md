@@ -63,7 +63,7 @@ NIK dienkripsi AES di browser (`js/ppdb/nik-crypto.js`, fungsi `getEncryptionKey
 > **Batasan:** semua variabel `VITE_*` ditanam ke bundle JavaScript. Siapa pun yang membuka `dist/assets/*.js` di browser bisa membaca kuncinya. Enkripsi client-side **tidak** melindungi NIK dari pembaca bundle; ia hanya mencegah NIK tersimpan sebagai teks polos di tabel.
 
 **Sumber kunci:**
-- Produksi (CI): GitHub Secret `VITE_ENCRYPTION_KEY`, diteruskan ke step `Build` di `.github/workflows/deploy.yml`. Jika kosong, build tetap jalan dengan peringatan dan aplikasi memakai kunci fallback yang tidak aman.
+- Produksi (CI): GitHub Secret `VITE_ENCRYPTION_KEY`, diteruskan ke step `Build` di `.github/workflows/deploy.yml`. Jika kosong, berisi spasi saja, kurang dari 16 karakter, atau memakai nilai placeholder/fallback, `npm run build` akan gagal (*fail-fast*) dan runtime produksi menolak enkripsi.
 - Lokal: `.env.development.local` (hanya dimuat `npm run dev`, diabaikan git). Jangan menaruh kunci di `.env`, karena Vite memuat `.env` di semua mode termasuk `vite build`.
 
 **Rotasi kunci:** isi kunci lama ke Secret `VITE_ENCRYPTION_KEY_LEGACY` dan kunci baru ke `VITE_ENCRYPTION_KEY`. Saat dekripsi, aplikasi mencoba kunci utama, lalu kunci legacy, lalu fallback. Data baru selalu dienkripsi dengan kunci utama.

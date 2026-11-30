@@ -19,11 +19,21 @@ if (fs.existsSync(partialsDir)) {
 export default defineConfig({
   base: '/',
   plugins: [{
-    name: 'warn-missing-nik-key',
+    name: 'require-nik-key',
     configResolved(config) {
-      if (config.mode === 'production' && !config.env.VITE_ENCRYPTION_KEY) {
-        console.warn('\n[build] PERINGATAN: VITE_ENCRYPTION_KEY kosong. NIK PPDB akan dienkripsi dengan kunci fallback yang tidak aman.\n' +
-          '        Set GitHub Secret VITE_ENCRYPTION_KEY (lihat docs/security.md).\n');
+      if (config.command !== 'build' || process.env.ALLOW_INSECURE_NIK_FALLBACK === 'true') {
+        return;
+      }
+      const key = (config.env.VITE_ENCRYPTION_KEY || '').trim();
+      const forbidden = new Set([
+        'dev-fallback-key-do-not-use-in-prod',
+        'your-encryption-key-placeholder'
+      ]);
+      if (!key || forbidden.has(key) || key.length < 16) {
+        throw new Error(
+          '[build] GAGAL: VITE_ENCRYPTION_KEY wajib diset (minimal 16 karakter, bukan placeholder/fallback) untuk build produksi.\n' +
+          '        Set GitHub Secret VITE_ENCRYPTION_KEY (lihat docs/security.md).'
+        );
       }
     }
   }],
