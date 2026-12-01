@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../../css/mobile.css?v=20260927">
   <link rel="stylesheet" href="../../css/finance/global.css">
   <link rel="stylesheet" href="../../css/finance/dashboard.css">
-  <link rel="stylesheet" href="../../css/finance/syahriah.css">
+  <link rel="stylesheet" href="../../css/finance/syahriah.css?v=20261201">
   <link rel="stylesheet" href="../../css/finance/rab.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -405,122 +405,207 @@
           <div class="page-header fin-inline-14">
             <div>
               <h2 class="page-title">Syahriah Guru</h2>
-              <p class="page-subtitle">Manajemen penggajian guru berdasarkan data kehadiran</p>
+              <p class="page-subtitle">Input manual JP &amp; insentif per guru, catat pengganti, simpan ke Supabase, dan arsipkan slip PDF ke Google Drive</p>
             </div>
-            <div class="fin-inline-45">
-               <button class="btn btn-outline flex items-center gap-1.5" id="btn-settings">
-                 <span class="material-symbols-outlined text-sm">settings</span>
-                 <span>Pengaturan Rate</span>
+            <div class="fin-inline-45" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+               <button type="button" class="btn btn-terracotta flex items-center gap-1.5" id="btn-syahriah-sub">
+                 <span class="material-symbols-outlined text-sm">swap_horiz</span>
+                 <span>Catat Guru Pengganti</span>
                </button>
-               <button class="btn btn-primary" id="btn-generate">Generate Slip Bulan Ini</button>
-            </div>
-          </div>
-          
-          <div class="summary-cards fin-inline-15">
-            <div class="card fin-inline-16">
-              <h3 class="fin-inline-46">Total Pengeluaran Bulan Ini</h3>
-              <div id="summary-total" class="fin-inline-47">Rp 0</div>
-            </div>
-            <div class="card fin-inline-16">
-              <h3 class="fin-inline-46">Total Guru</h3>
-              <div id="summary-guru" class="fin-inline-47">0 Guru</div>
+               <button type="button" class="btn btn-primary flex items-center gap-1.5" id="btn-syahriah-add-teacher">
+                 <span class="material-symbols-outlined text-sm">person_add</span>
+                 <span>+ Tambah Guru</span>
+               </button>
+               <button type="button" class="btn btn-outline flex items-center gap-1.5" id="btn-syahriah-save">
+                 <span class="material-symbols-outlined text-sm">cloud_upload</span>
+                 <span>Simpan ke Supabase</span>
+               </button>
             </div>
           </div>
 
-          <div class="filter-bar fin-inline-17">
-            <select class="filter-select" id="syahriah-filter-month">
-              <option value="1">Januari</option>
-              <option value="2">Februari</option>
-              <option value="3">Maret</option>
-              <option value="4">April</option>
-              <option value="5">Mei</option>
-              <option value="6">Juni</option>
-              <option value="7">Juli</option>
-              <option value="8">Agustus</option>
-              <option value="9">September</option>
-              <option value="10">Oktober</option>
-              <option value="11">November</option>
-              <option value="12">Desember</option>
-            </select>
-            <input type="number" class="form-input" id="filter-year" value="2026" class="fin-inline-48">
-            <button class="btn btn-primary btn-sm" id="btn-load-data">Load Data</button>
-            <button class="btn btn-outline btn-sm flex items-center gap-1" id="btn-export-excel">
-              <span class="material-symbols-outlined text-sm">download</span>
-              <span>Export Excel</span>
-            </button>
+          <!-- Summary Cards -->
+          <div class="syahriah-summary-grid">
+            <div class="syahriah-stat-card is-primary">
+              <div class="syahriah-stat-label">Total Syahriah Bulan Ini</div>
+              <div class="syahriah-stat-value" id="summary-total">Rp 0</div>
+              <div class="syahriah-stat-sub" id="syahriah-period-label">Periode berjalan</div>
+            </div>
+            <div class="syahriah-stat-card">
+              <div class="syahriah-stat-label">Jumlah Guru</div>
+              <div class="syahriah-stat-value" id="summary-guru">0 Guru</div>
+              <div class="syahriah-stat-sub">Termasuk guru tambahan</div>
+            </div>
+            <div class="syahriah-stat-card">
+              <div class="syahriah-stat-label">Total JP Piket Pengganti</div>
+              <div class="syahriah-stat-value" id="summary-piket-jp">0 JP</div>
+              <div class="syahriah-stat-sub">Baris Piket Guru tidak hadir</div>
+            </div>
+            <div class="syahriah-stat-card">
+              <div class="syahriah-stat-label">Arsip Google Drive</div>
+              <div class="syahriah-stat-value" style="font-size:1rem; margin-top:4px;">Syahriah Guru</div>
+              <div class="syahriah-stat-sub">
+                <a href="https://drive.google.com/drive/folders/1_4h8c5ayWeiyFWjwow8zryvmG9WKpIAA" target="_blank" rel="noopener noreferrer" style="color:#175c43; font-weight:700; text-decoration:underline;">Buka Folder Drive ↗</a>
+                &nbsp;•&nbsp;
+                <button type="button" id="btn-syahriah-drive-settings" style="background:none; border:none; padding:0; color:#b84822; font-weight:700; cursor:pointer; font-size:0.74rem;">Pengaturan</button>
+              </div>
+            </div>
           </div>
 
+          <!-- Filter & Actions Toolbar -->
+          <div class="syahriah-toolbar">
+            <div class="syahriah-toolbar-group">
+              <select class="filter-select" id="syahriah-filter-month" aria-label="Pilih Bulan">
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+              <input type="number" class="form-input" id="filter-year" value="2026" style="width:92px;" aria-label="Pilih Tahun">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-load-data">Muat Bulan</button>
+              <button type="button" class="btn btn-outline btn-sm flex items-center gap-1" id="btn-syahriah-copy-prev">
+                <span class="material-symbols-outlined text-sm">content_copy</span>
+                <span>Salin Rate Bulan Lalu</span>
+              </button>
+            </div>
+            <div class="syahriah-toolbar-group">
+              <button type="button" class="btn btn-outline btn-sm flex items-center gap-1" id="btn-syahriah-upload-all">
+                <span class="material-symbols-outlined text-sm">drive_folder_upload</span>
+                <span>Upload Semua PDF ke Drive</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm flex items-center gap-1" id="btn-export-excel">
+                <span class="material-symbols-outlined text-sm">table_view</span>
+                <span>Export Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Substitute Teacher Log Strip -->
+          <div class="syahriah-sub-panel" id="syahriah-sub-panel">
+            <div class="syahriah-sub-head">
+              <span class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm" style="color:#d95d32;">swap_horiz</span>
+                <span>Riwayat Guru Pengganti Bulan Ini</span>
+              </span>
+              <span id="syahriah-sub-count" style="font-size:0.74rem; color:#52665d;">0 catatan</span>
+            </div>
+            <div class="syahriah-sub-list" id="syahriah-sub-list">
+              <span style="font-size:0.76rem; color:#52665d;">Belum ada catatan guru pengganti bulan ini.</span>
+            </div>
+          </div>
+
+          <!-- Editable Teacher Cards Grid -->
           <div class="syahriah-grid" id="syahriah-grid">
             <div class="empty-state fin-inline-18">
-              <div class="empty-state-title">Pilih bulan dan klik Load Data</div>
+              <div class="empty-state-title">Memuat data syahriah...</div>
             </div>
           </div>
+
+          <!-- Grand Total Footer Bar -->
+          <div class="syahriah-grand-bar">
+            <div>
+              <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:#f2c97d; font-weight:700;">Total Keseluruhan Syahriah</div>
+              <div id="syahriah-grand-terbilang" style="font-size:0.8rem; color:#c7ddd2; margin-top:2px;">Nol Rupiah</div>
+            </div>
+            <div class="syahriah-grand-amount" id="syahriah-grand-total">Rp 0</div>
+          </div>
         </section>
-
-
 
       </main>
     </div>
   </div>
 
-  <!-- MODAL DETAIL SLIP -->
-  <div id="slip-modal" class="modal-overlay fin-inline-19">
-    <div class="modal-content fin-inline-20">
-      <button class="close-modal flex items-center justify-center" id="btn-close-slip" class="fin-inline-49">
+  <!-- MODAL PREVIEW SLIP GAJI PDF -->
+  <div id="slip-modal" class="modal-overlay fin-inline-19" role="dialog" aria-modal="true" aria-label="Preview Slip Gaji">
+    <div class="modal-content fin-inline-20" style="max-width:820px; width:95%;">
+      <button type="button" class="close-modal flex items-center justify-center" id="btn-close-slip" aria-label="Tutup">
         <span class="material-symbols-outlined text-base">close</span>
       </button>
-      
-      <!-- Area cetak -->
-      <div id="print-area" class="print-container">
-         <div class="fin-inline-50">
-            <h2 class="fin-inline-51">SLIP GAJI GURU/KARYAWAN: ANNIDA AL ISLAMY 2 SETU</h2>
-         </div>
-         <div class="fin-inline-52">
-            <div>
-              <strong>Nama: </strong> <span id="slip-teacher-name"></span>
-            </div>
-            <div>
-              <strong>Bulan: </strong> <span id="slip-period"></span>
-            </div>
-         </div>
-         <table class="print-table fin-inline-24">
-            <thead>
-               <tr>
-                  <th class="fin-inline-53">No</th>
-                  <th class="fin-inline-54">Nama Komponen</th>
-                  <th class="fin-inline-55">Rate (Rp)</th>
-                  <th class="fin-inline-56">Qty</th>
-                  <th class="fin-inline-55">Subtotal (Rp)</th>
-               </tr>
-            </thead>
-            <tbody id="slip-items-tbody">
-            </tbody>
-            <tfoot>
-               <tr>
-                  <td colspan="4" class="fin-inline-57">TOTAL GAJI</td>
-                  <td class="fin-inline-57" id="slip-total-amount">0</td>
-               </tr>
-            </tfoot>
-         </table>
-         <div class="fin-inline-58">
-            <div class="fin-inline-59">
-               <p>Bekasi, <span id="slip-date-print"></span></p>
-               <br><br><br>
-               <p class="fin-inline-60">H.M.Aiz Muhadjirin</p>
-               <p class="fin-inline-61">Kepala Sekolah</p>
-            </div>
-         </div>
+
+      <div id="print-area" class="slip-paper-preview"></div>
+
+      <div class="no-print fin-inline-25" style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0.5rem; margin-top:1rem;">
+        <button type="button" class="btn btn-outline flex items-center gap-1.5" id="btn-slip-upload-drive">
+          <span class="material-symbols-outlined text-sm">drive_folder_upload</span>
+          <span>Upload ke Google Drive</span>
+        </button>
+        <button type="button" class="btn btn-outline flex items-center gap-1.5" id="btn-print-slip">
+          <span class="material-symbols-outlined text-sm">print</span>
+          <span>Cetak Langsung</span>
+        </button>
+        <button type="button" class="btn btn-primary flex items-center gap-1.5" id="btn-download-pdf">
+          <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+          <span>Download PDF</span>
+        </button>
       </div>
-      
-      <div class="no-print fin-inline-25">
-         <button class="btn btn-outline" id="btn-mark-paid">Tandai Lunas</button><button class="btn btn-success flex items-center gap-1" id="btn-save-slip" class="fin-inline-62">
-           <span class="material-symbols-outlined text-sm">save</span>
-           <span>Simpan Perubahan</span>
-         </button>
-         <button class="btn btn-primary flex items-center gap-1.5" id="btn-print-slip">
-           <span class="material-symbols-outlined text-sm">print</span>
-           <span>Cetak Slip</span>
-         </button>
+    </div>
+  </div>
+
+  <!-- MODAL CATAT GURU PENGGANTI -->
+  <div id="syahriah-sub-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Catat Guru Pengganti">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 class="fin-inline-63">Catat Guru Pengganti (Piket)</h2>
+        <button type="button" class="btn-icon btn-ghost flex items-center justify-center" id="btn-close-sub-modal" aria-label="Tutup">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="sub-absent-select">Guru yang Tidak Hadir</label>
+          <select class="form-select" id="sub-absent-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub-replacement-select">Digantikan Oleh (Guru Pengganti)</label>
+          <select class="form-select" id="sub-replacement-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub-jp-input">Jumlah JP Pengganti</label>
+          <input type="number" class="form-input" id="sub-jp-input" value="2" min="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sub-note-input">Keterangan (Opsional)</label>
+          <input type="text" class="form-input" id="sub-note-input" placeholder="Contoh: Kelas 8A Matematika">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-sub-modal">Batal</button>
+        <button type="button" class="btn btn-terracotta" id="btn-save-sub-modal">Tambahkan ke Piket Guru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN GOOGLE DRIVE (GAS WEB APP) -->
+  <div id="syahriah-drive-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Pengaturan Google Drive">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h2 class="fin-inline-63">Pengaturan Upload Google Drive</h2>
+        <button type="button" class="btn-icon btn-ghost flex items-center justify-center" id="btn-close-drive-modal" aria-label="Tutup">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:0.85rem;">
+          Folder induk <strong>Syahriah Guru</strong> sudah siap di Google Drive. Setiap PDF yang diupload akan otomatis masuk ke subfolder nama guru (dan membuat subfolder baru jika ada guru tambahan).
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="syahriah-gas-url">URL Google Apps Script Web App (<code>/exec</code>)</label>
+          <input type="url" class="form-input" id="syahriah-gas-url" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <p style="font-size:0.74rem; color:var(--text-secondary);">
+          Salin script dari <code>scripts/gas-syahriah-drive.gs</code> ke <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" style="color:#175c43; font-weight:700;">script.google.com</a> lalu deploy sebagai Web App.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-drive-modal">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btn-save-drive-url">Simpan URL Drive</button>
       </div>
     </div>
   </div>

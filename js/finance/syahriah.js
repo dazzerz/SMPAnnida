@@ -1,540 +1,1060 @@
 import supabaseClient from '../core/supabase.js';
 import { showToast, escapeHTML, escapeAttr } from '../core/utils.js';
-import { injectSidebar } from '../core/layout.js';
 import { requireAuth, handleLogout } from '../core/auth.js';
 
 const db = supabaseClient;
+const MONTHS = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+const LOCAL_PREFIX = 'smpannida_syahriah_sheet_';
+const GAS_URL_KEY = 'smpannida_syahriah_gas_url';
 
-export async function initSyahriah() {
-    // 1. Setup Layout — Syahriah wajib login, mode guest dihapus total (audit 2026-09-27).
-    const user = await requireAuth();
-    if (!user) return;
-    
-    // Cek Role
-    const { data: roleData } = await db.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
-    const isAdmin = roleData && roleData.role === 'admin';
-    const isPembina = roleData && roleData.role === 'pembina';
-
-    // Update Sidebar Profile
-    const userNameEl = document.getElementById('nav-user-name');
-    const userEmailEl = document.getElementById('nav-user-email');
-    const userAvatarEl = document.getElementById('user-avatar');
-    if (userNameEl) {
-        const { data: tData } = await db.from('teachers').select('nama').eq('email', user.email).maybeSingle();
-        const finalName = tData ? tData.nama : (user.user_metadata?.full_name || user.email.split('@')[0]);
-        userNameEl.textContent = finalName;
-        if (userEmailEl) userEmailEl.textContent = isAdmin ? 'Admin' : (isPembina ? 'Pembina' : 'Guru');
-        if (userAvatarEl) userAvatarEl.textContent = finalName.charAt(0).toUpperCase();
-    }
-
-    const logoutBtn = document.getElementById('logout-btn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', handleLogout);
-    }
-
-    const btnGenerate = document.getElementById('btn-generate');
-    const btnSettings = document.getElementById('btn-settings'); // Asumsi ada ID ini
-    const btnLoadData = document.getElementById('btn-load-data');
-    const filterMonth = document.getElementById('syahriah-filter-month');
-    const filterYear = document.getElementById('filter-year');
-    const grid = document.getElementById('syahriah-grid');
-    const summaryTotal = document.getElementById('summary-total');
-    const summaryGuru = document.getElementById('summary-guru');
-
-    // Hide admin controls for teachers and pembina
-    if (!isAdmin) {
-        if(btnGenerate) btnGenerate.style.display = 'none';
-        if(btnSettings) btnSettings.style.display = 'none';
-        
-        // Ubah label summary karena hanya melihat diri sendiri jika bukan pembina
-        if (!isPembina) {
-            document.querySelector('.summary-card:nth-child(1) .text-sm').textContent = 'Total Syahriah Anda Bulan Ini';
-            document.querySelector('.summary-card:nth-child(2)').style.display = 'none'; // Sembunyikan total guru
-        }
-    }
-
-    const slipModal = document.getElementById('slip-modal');
-    const btnCloseSlip = document.getElementById('btn-close-slip');
-    const btnPrintSlip = document.getElementById('btn-print-slip');
-
-    let currentData = [];
-
-    // Format Rupiah
-    const formatRp = (num) => 'Rp ' + parseInt(num).toLocaleString('id-ID');
-
-    // Default current month
-    const d = new Date();
-    filterMonth.value = d.getMonth() + 1;
-    filterYear.value = d.getFullYear();
-
-    async function loadData() {
-        const month = parseInt(filterMonth.value);
-        const year = parseInt(filterYear.value);
-        
-        grid.innerHTML = '<div class="empty-state" style="padding:3rem; grid-column: 1 / -1; text-align: center;"><div class="empty-state-title">Memuat data...</div></div>';
-        
-        try {
-            // Get all teachers
-            const { data: teachers, error: tErr } = await db.from('teachers').select('*').eq('aktif', true);
-            if (tErr) throw tErr;
-
-            // Get generated slips for this period
-            const { data: slips, error: sErr } = await db
-                .from('salary_slips')
-                .select('*, salary_slip_items(*, salary_components(name, sort_order))')
-                .eq('period_month', month)
-                .eq('period_year', year);
-            if (sErr) throw sErr;
-
-            currentData = slips || [];
-            
-            let totalPengeluaran = 0;
-            let html = '';
-
-            if (currentData.length === 0) {
-                grid.innerHTML = '<div class="empty-state" style="padding:3rem; grid-column: 1 / -1; text-align: center;"><div class="empty-state-title">Belum ada slip digenerate untuk bulan ini. Klik Generate Slip.</div></div>';
-                summaryTotal.textContent = 'Rp 0';
-                summaryGuru.textContent = '0 Guru';
-                return;
-            }
-
-            currentData.forEach((slip) => {
-                const teacher = teachers.find(t => t.id === slip.teacher_id);
-                const teacherName = teacher ? teacher.nama : 'Unknown';
-                totalPengeluaran += slip.total_amount;
-
-                let statusClass = 'draft';
-                let statusLabel = 'Draft';
-                if(slip.status === 'finalized') { statusClass = 'finalized'; statusLabel = 'Final'; }
-                if(slip.status === 'paid') { statusClass = 'paid'; statusLabel = 'Lunas'; }
-
-                let items = slip.salary_slip_items || [];
-                items.sort((a, b) => {
-                    const orderA = a.salary_components ? a.salary_components.sort_order : 99;
-                    const orderB = b.salary_components ? b.salary_components.sort_order : 99;
-                    return orderA - orderB;
-                });
-
-                let detailRows = '';
-                items.forEach(item => {
-                    if (item.subtotal > 0 || (item.quantity > 0 && item.rate > 0)) {
-                        const compName = item.salary_components ? item.salary_components.name : 'Unknown';
-                        detailRows += `
-                            <tr>
-                                <td>${compName}</td>
-                                <td>${item.quantity} x ${formatRp(item.rate)}</td>
-                                <td>${formatRp(item.subtotal)}</td>
-                            </tr>
-                        `;
-                    }
-                });
-                
-                if (!detailRows) {
-                    detailRows = '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Tidak ada rincian</td></tr>';
-                }
-
-                html += `
-                    <div class="slip-card">
-                        <div class="slip-card-header">
-                            <div>
-                                <h3 class="slip-card-title">${teacherName}</h3>
-                                <div class="slip-card-subtitle">Periode: ${month}/${year}</div>
-                            </div>
-                            <span class="slip-card-status ${statusClass}">${statusLabel}</span>
-                        </div>
-                        <div class="slip-card-body">
-                            <table class="slip-detail-table">
-                                ${detailRows}
-                            </table>
-                        </div>
-                        <div class="slip-card-footer">
-                            <div class="slip-card-total">
-                                <span>Total</span>
-                                <span>${formatRp(slip.total_amount)}</span>
-                            </div>
-                            <div class="slip-card-actions">
-                                <button class="btn btn-outline btn-sm btn-view-slip" data-id="${slip.id}">Lihat Slip Lengkap</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            grid.innerHTML = html;
-            summaryTotal.textContent = formatRp(totalPengeluaran);
-            summaryGuru.textContent = `${currentData.length} Guru`;
-
-        } catch (error) {
-            console.error("Error loading data:", error);
-            showToast('Gagal memuat data syahriah', 'error');
-        }
-    }
-
-    async function viewSlip(slipId) {
-        const slip = currentData.find(s => s.id == slipId);
-        if (!slip) return;
-        
-        // Load teacher name
-        const { data: tData } = await db.from('teachers').select('nama').eq('id', slip.teacher_id).maybeSingle();
-        
-        document.getElementById('slip-teacher-name').textContent = tData ? tData.nama : 'Unknown';
-        document.getElementById('slip-period').textContent = `${slip.period_month}/${slip.period_year}`;
-        document.getElementById('slip-total-amount').textContent = formatRp(slip.total_amount);
-        
-        // Tanggal print
-        const today = new Date();
-        const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-        document.getElementById('slip-date-print').textContent = `${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
-
-        // Get components for sorting
-        const { data: comps } = await db.from('salary_components').select('*').order('sort_order');
-        
-        let itemsHtml = '';
-        let rowCount = 1;
-        
-        if (comps && slip.salary_slip_items) {
-            comps.forEach(comp => {
-                const item = slip.salary_slip_items.find(i => i.component_id === comp.id);
-                if (item) {
-                    const isEmpty = item.subtotal === 0;
-                    itemsHtml += `
-                        <tr class="${isEmpty ? 'row-empty' : ''}">
-                            <td style="padding:0.5rem; text-align:center;">${rowCount++}</td>
-                            <td style="padding:0.5rem;">${comp.name}</td>
-                            <td style="padding:0.5rem; text-align:right;">${formatRp(item.rate)}</td>
-                            <td style="padding:0.5rem; text-align:center;">
-                                ${isAdmin ? `<input type="number" class="edit-slip-qty form-input" data-itemid="${item.id}" data-rate="${item.rate}" data-slipid="${slip.id}" value="${item.quantity}" style="width:60px; text-align:center; padding:0.2rem; color:black;">` : item.quantity}
-                            </td>
-                            <td style="padding:0.5rem; text-align:right;" class="edit-slip-subtotal" data-itemid="${item.id}">${formatRp(item.subtotal)}</td>
-                        </tr>
-                    `;
-                }
-            });
-        }
-        
-        // Ensure minimum 8 rows for format
-        while(rowCount <= 8) {
-             itemsHtml += `
-                <tr class="row-empty">
-                    <td style="padding:0.5rem; text-align:center;">${rowCount++}</td>
-                    <td style="padding:0.5rem;">-</td>
-                    <td style="padding:0.5rem; text-align:right;">-</td>
-                    <td style="padding:0.5rem; text-align:center;">-</td>
-                    <td style="padding:0.5rem; text-align:right;">-</td>
-                </tr>
-            `;
-        }
-
-        document.getElementById('slip-items-tbody').innerHTML = itemsHtml;
-        
-        const btnSaveSlip = document.getElementById('btn-save-slip');
-        if (isAdmin && btnSaveSlip) {
-            btnSaveSlip.style.display = 'inline-block';
-            
-            // Auto calculate subtotal on input change
-            document.querySelectorAll('.edit-slip-qty').forEach(input => {
-                input.addEventListener('input', (e) => {
-                    const qty = parseInt(e.target.value) || 0;
-                    const rate = parseInt(e.target.dataset.rate) || 0;
-                    const subtotal = qty * rate;
-                    const itemId = e.target.dataset.itemid;
-                    const subtotalCell = document.querySelector(`.edit-slip-subtotal[data-itemid="${itemId}"]`);
-                    if (subtotalCell) subtotalCell.textContent = formatRp(subtotal);
-                    
-                    // Recalculate Total
-                    let newTotal = 0;
-                    document.querySelectorAll('.edit-slip-qty').forEach(inp => {
-                        newTotal += (parseInt(inp.value) || 0) * (parseInt(inp.dataset.rate) || 0);
-                    });
-                    document.getElementById('slip-total-amount').textContent = formatRp(newTotal);
-                });
-            });
-            
-            // Bind Save
-            btnSaveSlip.onclick = async () => {
-                btnSaveSlip.disabled = true;
-                btnSaveSlip.textContent = 'Menyimpan...';
-                
-                try {
-                    let finalTotal = 0;
-                    const inputs = document.querySelectorAll('.edit-slip-qty');
-                    for (const inp of inputs) {
-                        const qty = parseInt(inp.value) || 0;
-                        const rate = parseInt(inp.dataset.rate) || 0;
-                        const subtotal = qty * rate;
-                        finalTotal += subtotal;
-                        
-                        await db.from('salary_slip_items')
-                            .update({ quantity: qty, subtotal: subtotal })
-                            .eq('id', inp.dataset.itemid);
-                    }
-                    
-                    await db.from('salary_slips').update({ total_amount: finalTotal }).eq('id', slipId);
-                    showToast('Slip berhasil diperbarui', 'success');
-                    
-                    // Refresh data
-                    loadData();
-                    slipModal.style.display = 'none'; slipModal.style.opacity = '0'; slipModal.style.pointerEvents = 'none';
-                } catch(err) {
-                    console.error(err);
-                    showToast('Gagal menyimpan slip', 'error');
-                } finally {
-                    btnSaveSlip.disabled = false;
-                    btnSaveSlip.textContent = '💾 Simpan Perubahan';
-                }
-            };
-        }
-        
-        slipModal.style.display = 'flex';
-        slipModal.style.opacity = '1';
-        slipModal.style.pointerEvents = 'all';
-    }
-
-    btnCloseSlip.addEventListener('click', () => {
-        slipModal.style.display = 'none'; slipModal.style.opacity = '0'; slipModal.style.pointerEvents = 'none';
-        slipModal.style.opacity = '0';
-        slipModal.style.pointerEvents = 'none';
-    });
-
-    btnPrintSlip.addEventListener('click', () => {
-        window.print();
-    });
-
-    btnLoadData.addEventListener('click', loadData);
-    
-    // Event delegation for view slip buttons
-    grid.addEventListener('click', (e) => {
-        const btn = e.target.closest('.btn-view-slip');
-        if (btn) {
-            
-            viewSlip(btn.dataset.id);
-        }
-    });
-    
-    btnGenerate.addEventListener('click', async () => {
-        if(!confirm('Generate slip untuk semua guru di bulan ini? Aksi ini membutuhkan waktu memproses data absensi.')) return;
-        
-        const month = parseInt(filterMonth.value);
-        const year = parseInt(filterYear.value);
-        
-        btnGenerate.disabled = true;
-        btnGenerate.textContent = 'Generating...';
-        
-        try {
-            // 1. Get all active teachers
-            const { data: teachers } = await db.from('teachers').select('*').eq('aktif', true);
-            
-            // 2. Get master components
-            const { data: components } = await db.from('salary_components').select('*');
-            
-            // 3. Get attendance for the month
-            const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
-            const nextMonth = month === 12 ? 1 : month + 1;
-            const nextYear = month === 12 ? year + 1 : year;
-            const endDate = `${nextYear}-${String(nextMonth).padStart(2, '0')}-01`;
-            
-            const { data: attendances } = await db.from('teacher_attendance')
-                .select('*')
-                .gte('attendance_date', startDate)
-                .lt('attendance_date', endDate);
-                
-            // 4. Get profiles mapping for matching UUIDs
-            const { data: profiles } = await db.from('profiles').select('id, full_name');
-            
-            for (let teacher of teachers) {
-                // Kalkulasi per guru berdasarkan instruksi
-                let totalAmount = 0;
-                let itemsToInsert = [];
-                
-                // Cek apakah slip sudah ada
-                const { data: existingSlip } = await db.from('salary_slips')
-                    .select('id, status')
-                    .eq('teacher_id', teacher.id)
-                    .eq('period_month', month)
-                    .eq('period_year', year)
-                    .maybeSingle();
-                    
-                if (existingSlip) {
-                    if (existingSlip.status === 'draft') {
-                        await db.from('salary_slips').delete().eq('id', existingSlip.id);
-                    } else {
-                        continue; // Skip jika sudah final/paid
-                    }
-                }
-                
-                // Match profile by name to get correct UUID for attendance
-                const profile = profiles ? profiles.find(p => p.full_name === teacher.nama) : null;
-                const tAttendances = (attendances && profile) ? attendances.filter(a => a.teacher_id === profile.id) : [];
-                
-                let qtyMengajar = 0;
-                let qtyTransport = 0;
-                let qtyInsentifHadir = 0;
-                let qtyInsentifPagi = 0;
-                
-                tAttendances.forEach(att => {
-                    const hasCheckIn = !!att.check_in;
-                    const hasCheckOut = !!att.check_out;
-                    
-                    // Mengajar: jika absen in diitung 1 hari
-                    if (hasCheckIn) {
-                        qtyMengajar++;
-                        
-                        // Insentif Pagi: jika absen in max sebelum jam 7 pagi
-                        const checkInTime = new Date(att.check_in);
-                        if (checkInTime.getHours() < 7) {
-                            qtyInsentifPagi++;
-                        }
-                    }
-                    
-                    // Transport & Insentif Hadir: jika absen in dan out
-                    if (hasCheckIn && hasCheckOut) {
-                        qtyTransport++;
-                        qtyInsentifHadir++;
-                    }
-                });
-                
-                // Insert Header
-                const { data: newSlip, error: headerErr } = await db.from('salary_slips')
-                    .insert({
-                        teacher_id: teacher.id,
-                        period_month: month,
-                        period_year: year,
-                        total_amount: 0 // Update nanti
-                    }).select().maybeSingle();
-                    
-                if (headerErr) throw headerErr;
-                
-                // Loop components and assign qty
-                for (let comp of components) {
-                    let qty = 0;
-                    if (comp.code === 'mengajar') qty = qtyMengajar;
-                    else if (comp.code === 'transport') qty = qtyTransport;
-                    else if (comp.code === 'insentif_hadir') qty = qtyInsentifHadir;
-                    else if (comp.code === 'insentif_pagi') qty = qtyInsentifPagi;
-                    else if (comp.code === 'tunj_kepsek' && teacher.nama.toLowerCase().includes('kepsek')) qty = 1;
-                    else if (comp.code === 'tunj_wali_kelas' && teacher.nama.toLowerCase().includes('wali kelas')) qty = 1;
-                    else if (comp.code === 'tata_usaha' && teacher.nama.toLowerCase().includes('tata usaha')) qty = 1;
-                    
-                    // Mengajar Pesantren, Ins. Tdrs/upcr, Badal Mengajar dikunci 0
-                    if (['mengajar_pesantren', 'ins_tdrs', 'badal_mengajar'].includes(comp.code)) {
-                        qty = 0;
-                    }
-                    
-                    const subtotal = qty * comp.default_rate;
-                    totalAmount += subtotal;
-                    
-                    itemsToInsert.push({
-                        slip_id: newSlip.id,
-                        component_id: comp.id,
-                        rate: comp.default_rate,
-                        quantity: qty,
-                        subtotal: subtotal
-                    });
-                }
-                
-                // Insert items
-                await db.from('salary_slip_items').insert(itemsToInsert);
-                
-                // Update total
-                await db.from('salary_slips').update({ total_amount: totalAmount }).eq('id', newSlip.id);
-            }
-            
-            showToast('Generate berhasil', 'success');
-            loadData();
-        } catch(err) {
-            console.error(err);
-            showToast('Generate gagal: ' + err.message, 'error');
-        } finally {
-            btnGenerate.disabled = false;
-            btnGenerate.textContent = 'Generate Slip Bulan Ini';
-        }
-    });
-
-    // --- PENGATURAN RATE ---
-    const settingsModal = document.getElementById('settings-modal');
-    const btnCloseSettings = document.getElementById('btn-close-settings');
-    const settingsTbody = document.getElementById('settings-tbody');
-    const btnAddComp = document.getElementById('btn-add-comp');
-
-    if (btnSettings && settingsModal) {
-        btnSettings.addEventListener('click', async () => {
-            settingsModal.style.display = 'flex';
-            await loadSettings();
-        });
-
-        btnCloseSettings.addEventListener('click', () => {
-            settingsModal.style.display = 'none';
-        });
-
-        async function loadSettings() {
-            settingsTbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Memuat data...</td></tr>';
-            const { data, error } = await db.from('salary_components').select('*').order('sort_order');
-            if (error) {
-                settingsTbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:red;">Gagal memuat data</td></tr>';
-                return;
-            }
-            
-            let html = '';
-            data.forEach(comp => {
-                html += `
-                    <tr>
-                        <td>${escapeHTML(comp.name)}</td>
-                        <td>
-                            <input type="number" class="form-input comp-rate-input" data-id="${escapeAttr(comp.id)}" value="${escapeAttr(comp.default_rate)}" style="width: 100px; padding: 0.25rem;">
-                        </td>
-                        <td>
-                            <button class="btn btn-primary btn-sm btn-save-comp" data-id="${escapeAttr(comp.id)}">Simpan</button>
-                        </td>
-                    </tr>
-                `;
-            });
-            settingsTbody.innerHTML = html;
-
-            document.querySelectorAll('.btn-save-comp').forEach(btn => {
-                btn.addEventListener('click', async (e) => {
-                    const id = e.currentTarget.dataset.id;
-                    const input = document.querySelector(`.comp-rate-input[data-id="${id}"]`);
-                    const newRate = parseInt(input.value);
-                    
-                    const { error: updErr } = await db.from('salary_components').update({ default_rate: newRate }).eq('id', id);
-                    if (updErr) {
-                        showToast('Gagal update rate', 'error');
-                    } else {
-                        showToast('Rate berhasil diupdate!', 'success');
-                    }
-                });
-            });
-        }
-
-        if (btnAddComp) {
-            btnAddComp.addEventListener('click', async () => {
-                const code = document.getElementById('new-comp-code').value.trim();
-                const name = document.getElementById('new-comp-name').value.trim();
-                const rate = parseInt(document.getElementById('new-comp-rate').value || 0);
-
-                if (!code || !name) {
-                    showToast('Kode dan Nama harus diisi', 'error');
-                    return;
-                }
-
-                const { error: insErr } = await db.from('salary_components').insert({
-                    code: code,
-                    name: name,
-                    default_rate: rate,
-                    calculation_type: 'flat'
-                });
-
-                if (insErr) {
-                    showToast('Gagal tambah komponen: ' + insErr.message, 'error');
-                } else {
-                    showToast('Komponen berhasil ditambahkan!', 'success');
-                    document.getElementById('new-comp-code').value = '';
-                    document.getElementById('new-comp-name').value = '';
-                    document.getElementById('new-comp-rate').value = '';
-                    loadSettings();
-                }
-            });
-        }
-    }
+// Preset 11 guru sesuai daftar resmi sekolah (JP mulai 0 untuk bulan baru)
+function createDefaultTeachers() {
+  return [
+    {
+      id: 't1',
+      name: 'Ulwiyah.S.SI',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 7000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus/Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't2',
+      name: 'ABDUL HAKIM',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 18000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't3',
+      name: 'Muhammad Azdy Sobri.S.Pd',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't4',
+      name: 'Hanif Hamady.M.Pd',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't5',
+      name: 'Watroh Mursyidi.M.Pd',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't6',
+      name: 'Faznah Mursyidi.M.Pd',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Upacara', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't7',
+      name: 'Awfa Dikhrish.S.Si',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't8',
+      name: 'Halum Albizanti.SH',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't9',
+      name: 'Daffa Al-akhdan.S.Mat',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 50000, qty: 0, unit: 'JP' },
+      ],
+    },
+    {
+      id: 't10',
+      name: 'Muhammad Alwan.S.Pd.I',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 3000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 2500, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar Pondok', rate: 20000, qty: 0, unit: 'JP' },
+        { label: 'Tunjangan Kepsek', rate: 150000, qty: 1, unit: 'bln' },
+      ],
+    },
+    {
+      id: 't11',
+      name: 'Niswatun Zuhdiah.S.Pd.I',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 3000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 2500, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+        { label: 'Tunjangan Wali Kelas', rate: 50000, qty: 1, unit: 'bln' },
+      ],
+    },
+  ];
 }
 
+function formatRp(num) {
+  return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+}
+
+function terbilang(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if (n === 0) return 'Nol';
+  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+  const rec = (x) => {
+    if (x < 12) return satuan[x];
+    if (x < 20) return rec(x - 10) + ' Belas';
+    if (x < 100) return rec(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + rec(x % 10) : '');
+    if (x < 200) return 'Seratus' + (x - 100 ? ' ' + rec(x - 100) : '');
+    if (x < 1000) return rec(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + rec(x % 100) : '');
+    if (x < 2000) return 'Seribu' + (x - 1000 ? ' ' + rec(x - 1000) : '');
+    if (x < 1000000) return rec(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + rec(x % 1000) : '');
+    if (x < 1000000000) return rec(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + rec(x % 1000000) : '');
+    return String(x);
+  };
+  return rec(n);
+}
+
+function calcTeacherTotal(t) {
+  return (t.rows || []).reduce((sum, r) => sum + (Number(r.rate) || 0) * (Number(r.qty) || 0), 0);
+}
+
+function openModal(el) {
+  if (!el) return;
+  el.style.display = 'flex';
+  el.classList.add('active');
+}
+
+function closeModal(el) {
+  if (!el) return;
+  el.classList.remove('active');
+}
+
+let initialized = false;
+let currentUser = null;
+let isAdmin = false;
+let teachers = [];
+let substituteLogs = [];
+let activeSlipTeacherId = null;
+
+export async function initSyahriah() {
+  const user = await requireAuth();
+  if (!user) return;
+  currentUser = user;
+
+  const { data: roleData } = await db.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
+  isAdmin = Boolean(roleData && roleData.role === 'admin');
+
+  const filterMonth = document.getElementById('syahriah-filter-month');
+  const filterYear = document.getElementById('filter-year');
+  const grid = document.getElementById('syahriah-grid');
+  if (!filterMonth || !filterYear || !grid) return;
+
+  if (!initialized) {
+    const now = new Date();
+    filterMonth.value = String(now.getMonth() + 1);
+    filterYear.value = String(now.getFullYear());
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
+
+    bindControls();
+    initialized = true;
+  }
+
+  // Hide write controls for non-admin
+  const adminBtnIds = [
+    'btn-syahriah-sub', 'btn-syahriah-add-teacher', 'btn-syahriah-save',
+    'btn-syahriah-copy-prev', 'btn-syahriah-upload-all', 'btn-syahriah-drive-settings',
+  ];
+  adminBtnIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isAdmin ? '' : 'none';
+  });
+
+  await loadMonthData();
+}
+
+function getPeriod() {
+  const month = parseInt(document.getElementById('syahriah-filter-month')?.value, 10) || (new Date().getMonth() + 1);
+  const year = parseInt(document.getElementById('filter-year')?.value, 10) || new Date().getFullYear();
+  return { month, year, monthName: MONTHS[month - 1] || String(month) };
+}
+
+function localKey(month, year) {
+  return `${LOCAL_PREFIX}${year}_${String(month).padStart(2, '0')}`;
+}
+
+async function fetchSheet(month, year) {
+  try {
+    const { data, error } = await db
+      .from('syahriah_sheets')
+      .select('*')
+      .eq('period_month', month)
+      .eq('period_year', year)
+      .maybeSingle();
+    if (!error && data) {
+      return {
+        source: 'supabase',
+        teachers: Array.isArray(data.teachers_json) ? data.teachers_json : [],
+        substituteLogs: Array.isArray(data.substitute_logs_json) ? data.substitute_logs_json : [],
+      };
+    }
+  } catch (err) {
+    console.warn('[Syahriah] Supabase read fallback to local:', err);
+  }
+
+  try {
+    const raw = localStorage.getItem(localKey(month, year));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        source: 'local',
+        teachers: Array.isArray(parsed.teachers) ? parsed.teachers : [],
+        substituteLogs: Array.isArray(parsed.substituteLogs) ? parsed.substituteLogs : [],
+      };
+    }
+  } catch {}
+  return null;
+}
+
+async function loadMonthData() {
+  const { month, year } = getPeriod();
+  const grid = document.getElementById('syahriah-grid');
+  if (grid) {
+    grid.innerHTML = '<div class="empty-state" style="padding:2.5rem; grid-column:1 / -1; text-align:center;"><div class="empty-state-title">Memuat data syahriah...</div></div>';
+  }
+
+  const saved = await fetchSheet(month, year);
+  if (saved && saved.teachers.length > 0) {
+    teachers = saved.teachers;
+    substituteLogs = saved.substituteLogs || [];
+  } else {
+    teachers = createDefaultTeachers();
+    substituteLogs = [];
+  }
+
+  renderAll();
+}
+
+async function saveMonthData() {
+  if (!isAdmin) {
+    showToast('Hanya admin/bendahara yang dapat menyimpan data syahriah.', 'error');
+    return;
+  }
+  const { month, year, monthName } = getPeriod();
+  const grandTotal = teachers.reduce((sum, t) => sum + calcTeacherTotal(t), 0);
+
+  // Always save local mirror immediately so data is never lost
+  try {
+    localStorage.setItem(localKey(month, year), JSON.stringify({ teachers, substituteLogs, total_amount: grandTotal }));
+  } catch {}
+
+  const btn = document.getElementById('btn-syahriah-save');
+  if (btn) btn.disabled = true;
+
+  try {
+    const { error } = await db
+      .from('syahriah_sheets')
+      .upsert(
+        {
+          period_month: month,
+          period_year: year,
+          teachers_json: teachers,
+          substitute_logs_json: substituteLogs,
+          total_amount: grandTotal,
+          updated_by: currentUser?.id || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'period_month,period_year' }
+      );
+
+    if (error) {
+      console.warn('[Syahriah] Supabase upsert error:', error);
+      showToast(`Tersimpan lokal (${monthName} ${year}). Jalankan SQL syahriah_sheets.sql di Supabase untuk sync cloud.`, 'warning');
+    } else {
+      showToast(`Data Syahriah ${monthName} ${year} berhasil disimpan ke Supabase.`, 'success');
+    }
+  } catch (err) {
+    console.error('[Syahriah] Save error:', err);
+    showToast(`Tersimpan lokal (${monthName} ${year}). Cek koneksi Supabase.`, 'warning');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function copyPreviousMonthRates() {
+  const { month, year } = getPeriod();
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const prevYear = month === 1 ? year - 1 : year;
+  const prev = await fetchSheet(prevMonth, prevYear);
+  if (!prev || !prev.teachers.length) {
+    showToast(`Belum ada data tersimpan pada ${MONTHS[prevMonth - 1]} ${prevYear}.`, 'warning');
+    return;
+  }
+  teachers = prev.teachers.map((t) => ({
+    ...t,
+    rows: (t.rows || []).map((r) => ({
+      ...r,
+      qty: r.unit === 'bln' ? (Number(r.qty) || 1) : 0,
+    })),
+  }));
+  substituteLogs = [];
+  renderAll();
+  showToast(`Tarif & daftar guru disalin dari ${MONTHS[prevMonth - 1]} ${prevYear} (JP di-reset ke 0).`, 'success');
+}
+
+function updateSummary() {
+  const { monthName, year } = getPeriod();
+  const grandTotal = teachers.reduce((sum, t) => sum + calcTeacherTotal(t), 0);
+  const piketJp = teachers.reduce((sum, t) => {
+    const p = (t.rows || []).find((r) => r.isPiket || /piket/i.test(r.label));
+    return sum + (p ? Number(p.qty) || 0 : 0);
+  }, 0);
+
+  const elTotal = document.getElementById('summary-total');
+  const elGuru = document.getElementById('summary-guru');
+  const elPiket = document.getElementById('summary-piket-jp');
+  const elPeriod = document.getElementById('syahriah-period-label');
+  const elGrand = document.getElementById('syahriah-grand-total');
+  const elTerbilang = document.getElementById('syahriah-grand-terbilang');
+
+  if (elTotal) elTotal.textContent = formatRp(grandTotal);
+  if (elGuru) elGuru.textContent = `${teachers.length} Guru`;
+  if (elPiket) elPiket.textContent = `${piketJp} JP`;
+  if (elPeriod) elPeriod.textContent = `Periode ${monthName} ${year}`;
+  if (elGrand) elGrand.textContent = formatRp(grandTotal);
+  if (elTerbilang) elTerbilang.textContent = `${terbilang(grandTotal)} Rupiah`;
+}
+
+function renderSubLogs() {
+  const list = document.getElementById('syahriah-sub-list');
+  const count = document.getElementById('syahriah-sub-count');
+  if (!list) return;
+  if (count) count.textContent = `${substituteLogs.length} catatan`;
+
+  if (!substituteLogs.length) {
+    list.innerHTML = '<span style="font-size:0.76rem; color:#52665d;">Belum ada catatan guru pengganti bulan ini.</span>';
+    return;
+  }
+
+  list.innerHTML = substituteLogs
+    .map((log, i) => `
+      <div class="syahriah-sub-chip">
+        <span><strong>${escapeHTML(log.replacementName)}</strong> menggantikan ${escapeHTML(log.absentName)} (+${Number(log.jp) || 0} JP${log.note ? ' • ' + escapeHTML(log.note) : ''})</span>
+        ${isAdmin ? `<button type="button" class="syahriah-sub-chip-del" data-del-log="${i}" title="Hapus & kurangi JP">✕</button>` : ''}
+      </div>
+    `)
+    .join('');
+
+  list.querySelectorAll('[data-del-log]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.delLog, 10);
+      const log = substituteLogs[idx];
+      if (!log) return;
+      const repT = teachers.find((t) => t.id === log.replacementId);
+      if (repT) {
+        const piketRow = (repT.rows || []).find((r) => r.isPiket || /piket/i.test(r.label));
+        if (piketRow) piketRow.qty = Math.max(0, (Number(piketRow.qty) || 0) - (Number(log.jp) || 0));
+      }
+      substituteLogs.splice(idx, 1);
+      renderAll();
+      showToast('Catatan pengganti dihapus dan JP piket disesuaikan.', 'info');
+    });
+  });
+}
+
+function renderCards() {
+  const grid = document.getElementById('syahriah-grid');
+  if (!grid) return;
+
+  if (!teachers.length) {
+    grid.innerHTML = '<div class="empty-state" style="padding:2.5rem; grid-column:1 / -1; text-align:center;"><div class="empty-state-title">Belum ada guru. Klik "+ Tambah Guru" untuk memulai.</div></div>';
+    return;
+  }
+
+  grid.innerHTML = teachers
+    .map((t, tIdx) => {
+      const total = calcTeacherTotal(t);
+      const rowsHtml = (t.rows || [])
+        .map((r, rIdx) => {
+          const sub = (Number(r.rate) || 0) * (Number(r.qty) || 0);
+          const unit = r.unit || 'JP';
+          return `
+            <tr>
+              <td style="text-align:center; color:#52665d; width:28px;">${rIdx + 1}</td>
+              <td>
+                <input type="text" class="syahriah-cell-input" data-tid="${escapeAttr(t.id)}" data-ridx="${rIdx}" data-field="label" value="${escapeAttr(r.label)}" ${isAdmin ? '' : 'readonly'} placeholder="Komponen...">
+              </td>
+              <td style="width:104px;">
+                <input type="number" class="syahriah-cell-input syahriah-num" data-tid="${escapeAttr(t.id)}" data-ridx="${rIdx}" data-field="rate" value="${Number(r.rate) || 0}" min="0" step="500" ${isAdmin ? '' : 'readonly'}>
+              </td>
+              <td style="width:124px;">
+                <div class="syahriah-qty-wrap">
+                  <input type="number" class="syahriah-cell-input syahriah-num" data-tid="${escapeAttr(t.id)}" data-ridx="${rIdx}" data-field="qty" value="${Number(r.qty) || 0}" min="0" ${isAdmin ? '' : 'readonly'}>
+                  <select class="syahriah-unit-select" data-tid="${escapeAttr(t.id)}" data-ridx="${rIdx}" data-field="unit" ${isAdmin ? '' : 'disabled'} aria-label="Satuan">
+                    <option value="JP" ${unit === 'JP' ? 'selected' : ''}>JP</option>
+                    <option value="hari" ${unit === 'hari' ? 'selected' : ''}>hari</option>
+                    <option value="bln" ${unit === 'bln' ? 'selected' : ''}>bln</option>
+                  </select>
+                </div>
+              </td>
+              <td class="syahriah-num" style="width:104px; font-weight:700;" data-sub="${escapeAttr(t.id)}-${rIdx}">${formatRp(sub)}</td>
+              <td style="width:24px; text-align:center;">
+                ${isAdmin ? `<button type="button" class="syahriah-row-del" data-del-row="${escapeAttr(t.id)}:${rIdx}" title="Hapus baris">✕</button>` : ''}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="syahriah-teacher-card" data-card="${escapeAttr(t.id)}">
+          <div class="syahriah-card-head">
+            <div style="display:flex; align-items:center; gap:0.55rem; flex:1; min-width:0;">
+              <div class="syahriah-card-num">${tIdx + 1}</div>
+              <input type="text" class="syahriah-name-input" data-tname="${escapeAttr(t.id)}" value="${escapeAttr(t.name)}" ${isAdmin ? '' : 'readonly'} placeholder="Nama Guru...">
+            </div>
+            <div class="syahriah-card-total" data-ttotal="${escapeAttr(t.id)}">${formatRp(total)}</div>
+          </div>
+          <div class="syahriah-table-wrap">
+            <table class="syahriah-sheet-table">
+              <thead>
+                <tr>
+                  <th style="text-align:center;">No</th>
+                  <th>Komponen</th>
+                  <th style="text-align:right;">Nominal</th>
+                  <th style="text-align:center;">JP / Hari</th>
+                  <th style="text-align:right;">Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="syahriah-card-foot">
+            <div style="display:flex; gap:0.4rem;">
+              ${isAdmin ? `<button type="button" class="btn btn-outline btn-sm" data-add-row="${escapeAttr(t.id)}">+ Baris</button>` : ''}
+              ${isAdmin ? `<button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;" data-del-teacher="${escapeAttr(t.id)}">Hapus</button>` : ''}
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" class="btn btn-primary btn-sm flex items-center gap-1" data-preview-slip="${escapeAttr(t.id)}">
+                <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
+                <span>Slip PDF</span>
+              </button>
+              ${isAdmin ? `
+                <button type="button" class="btn btn-outline btn-sm flex items-center gap-1" data-upload-one="${escapeAttr(t.id)}">
+                  <span class="material-symbols-outlined text-sm">cloud_upload</span>
+                  <span>Drive</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+
+  // Bind live inline updates without losing input focus
+  grid.querySelectorAll('.syahriah-cell-input, .syahriah-unit-select').forEach((el) => {
+    const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      const t = teachers.find((x) => x.id === el.dataset.tid);
+      if (!t) return;
+      const rIdx = parseInt(el.dataset.ridx, 10);
+      const field = el.dataset.field;
+      const r = t.rows[rIdx];
+      if (!r) return;
+      if (field === 'label' || field === 'unit') r[field] = el.value;
+      else r[field] = Number(el.value) || 0;
+
+      const subEl = grid.querySelector(`[data-sub="${CSS.escape(t.id)}-${rIdx}"]`);
+      if (subEl) subEl.textContent = formatRp((Number(r.rate) || 0) * (Number(r.qty) || 0));
+      const totEl = grid.querySelector(`[data-ttotal="${CSS.escape(t.id)}"]`);
+      if (totEl) totEl.textContent = formatRp(calcTeacherTotal(t));
+      updateSummary();
+    });
+  });
+
+  grid.querySelectorAll('[data-tname]').forEach((inp) => {
+    inp.addEventListener('input', () => {
+      const t = teachers.find((x) => x.id === inp.dataset.tname);
+      if (t) t.name = inp.value;
+    });
+  });
+
+  grid.querySelectorAll('[data-add-row]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = teachers.find((x) => x.id === btn.dataset.addRow);
+      if (!t) return;
+      t.rows.push({ label: 'Tunjangan / Lainnya', rate: 0, qty: 1, unit: 'bln' });
+      renderAll();
+    });
+  });
+
+  grid.querySelectorAll('[data-del-row]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [tid, rIdxStr] = btn.dataset.delRow.split(':');
+      const t = teachers.find((x) => x.id === tid);
+      if (!t) return;
+      t.rows.splice(parseInt(rIdxStr, 10), 1);
+      renderAll();
+    });
+  });
+
+  grid.querySelectorAll('[data-del-teacher]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = teachers.find((x) => x.id === btn.dataset.delTeacher);
+      if (!t) return;
+      if (!window.confirm(`Hapus kartu guru "${t.name}" dari bulan ini?`)) return;
+      teachers = teachers.filter((x) => x.id !== btn.dataset.delTeacher);
+      renderAll();
+      showToast(`Guru "${t.name}" dihapus dari bulan ini.`, 'info');
+    });
+  });
+
+  grid.querySelectorAll('[data-preview-slip]').forEach((btn) => {
+    btn.addEventListener('click', () => openSlipModal(btn.dataset.previewSlip));
+  });
+
+  grid.querySelectorAll('[data-upload-one]').forEach((btn) => {
+    btn.addEventListener('click', () => uploadTeacherSlipToDrive(btn.dataset.uploadOne, btn));
+  });
+}
+
+function renderAll() {
+  renderCards();
+  renderSubLogs();
+  updateSummary();
+}
+
+function openSlipModal(tid) {
+  const idx = teachers.findIndex((t) => t.id === tid);
+  if (idx === -1) return;
+  const t = teachers[idx];
+  activeSlipTeacherId = tid;
+
+  const { month, year, monthName } = getPeriod();
+  const total = calcTeacherTotal(t);
+  const today = new Date();
+  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+  const slipNo = `SYH/${year}/${String(month).padStart(2, '0')}/${String(idx + 1).padStart(2, '0')}`;
+
+  const rowsHtml = (t.rows || [])
+    .map((r, i) => {
+      const sub = (Number(r.rate) || 0) * (Number(r.qty) || 0);
+      return `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${escapeHTML(r.label)}</td>
+          <td class="syahriah-num">${formatRp(r.rate)}</td>
+          <td style="text-align:center;">${Number(r.qty) || 0} ${escapeHTML(r.unit || 'JP')}</td>
+          <td class="syahriah-num" style="font-weight:600;">${formatRp(sub)}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  const printArea = document.getElementById('print-area');
+  if (printArea) {
+    printArea.innerHTML = `
+      <div class="slip-kop">
+        <div>
+          <h3>SMP ANNIDA AL-ISLAMY SETU</h3>
+          <p>Yayasan Annida Al-Islamy • Gg. Al-Ikhlas No.47, Cibening, Setu, Bekasi</p>
+        </div>
+        <div class="slip-doc-badge">SLIP SYAHRIAH GURU</div>
+      </div>
+
+      <div class="slip-meta-grid">
+        <div><strong>Nama Guru:</strong> ${escapeHTML(t.name)}</div>
+        <div><strong>Periode:</strong> ${escapeHTML(monthName)} ${year}</div>
+        <div><strong>No. Slip:</strong> ${escapeHTML(slipNo)}</div>
+        <div><strong>Tanggal Cetak:</strong> Bekasi, ${escapeHTML(dateStr)}</div>
+      </div>
+
+      <table class="slip-print-table">
+        <thead>
+          <tr>
+            <th style="width:40px; text-align:center;">No</th>
+            <th>Uraian Komponen</th>
+            <th style="width:120px; text-align:right;">Nominal</th>
+            <th style="width:90px; text-align:center;">JP / Hari</th>
+            <th style="width:130px; text-align:right;">Total</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" style="text-align:right;">TOTAL SYAHRIAH DITERIMA</td>
+            <td class="syahriah-num">${formatRp(total)}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="slip-terbilang">
+        <strong>Terbilang:</strong> ${escapeHTML(terbilang(total))} Rupiah
+      </div>
+
+      <div class="slip-ttd-title">Mengetahui &amp; Menyetujui,</div>
+      <div class="slip-ttd-grid">
+        <div>
+          <div class="slip-ttd-role">Bendahara 1</div>
+          <div class="slip-ttd-name">Watroh Mursyidi, M.Pd</div>
+        </div>
+        <div>
+          <div class="slip-ttd-role">Bendahara 2</div>
+          <div class="slip-ttd-name">Daffa Al-Akhdan, S.Mat</div>
+        </div>
+        <div>
+          <div class="slip-ttd-role">Kepala Sekolah</div>
+          <div class="slip-ttd-name">Muhammad Alwan, S.Pd.I</div>
+        </div>
+        <div>
+          <div class="slip-ttd-role">Ketua Yayasan</div>
+          <div class="slip-ttd-name">Muhammad Azdy Sobri, S.Pd</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const modal = document.getElementById('slip-modal');
+  openModal(modal);
+}
+
+async function buildSlipPdf(t, idx) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const { month, year, monthName } = getPeriod();
+  const total = calcTeacherTotal(t);
+  const today = new Date();
+  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+  const slipNo = `SYH/${year}/${String(month).padStart(2, '0')}/${String(idx + 1).padStart(2, '0')}`;
+
+  // Header bar Deep Pine
+  doc.setFillColor(9, 32, 24);
+  doc.rect(0, 0, 210, 32, 'F');
+  doc.setDrawColor(212, 164, 89);
+  doc.setLineWidth(0.8);
+  doc.line(0, 32, 210, 32);
+
+  doc.setTextColor(242, 201, 125);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.text('SMP ANNIDA AL-ISLAMY SETU', 16, 14);
+
+  doc.setTextColor(214, 231, 222);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.5);
+  doc.text('Yayasan Annida Al-Islamy • Gg. Al-Ikhlas No.47, Cibening, Setu, Bekasi', 16, 21);
+
+  doc.setFillColor(217, 93, 50);
+  doc.roundedRect(146, 10, 48, 10, 2, 2, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.text('SLIP SYAHRIAH GURU', 170, 16.5, { align: 'center' });
+
+  // Metadata Box
+  doc.setFillColor(248, 250, 249);
+  doc.setDrawColor(220, 226, 222);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(16, 40, 178, 22, 2, 2, 'FD');
+
+  doc.setTextColor(15, 36, 28);
+  doc.setFontSize(9.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Nama Guru:', 21, 48);
+  doc.text('No. Slip:', 21, 56);
+  doc.text('Periode:', 114, 48);
+  doc.text('Tanggal Cetak:', 114, 56);
+
+  doc.setFont('helvetica', 'normal');
+  doc.text(String(t.name || '-'), 46, 48);
+  doc.text(slipNo, 46, 56);
+  doc.text(`${monthName} ${year}`, 144, 48);
+  doc.text(`Bekasi, ${dateStr}`, 144, 56);
+
+  // Table Header
+  let y = 70;
+  doc.setFillColor(9, 32, 24);
+  doc.rect(16, y, 178, 9, 'F');
+  doc.setTextColor(251, 245, 230);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.text('No', 21, y + 6, { align: 'center' });
+  doc.text('Uraian Komponen', 30, y + 6);
+  doc.text('Nominal', 124, y + 6, { align: 'right' });
+  doc.text('JP / Hari', 148, y + 6, { align: 'center' });
+  doc.text('Total', 190, y + 6, { align: 'right' });
+  y += 9;
+
+  // Table Rows
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(17, 24, 39);
+  (t.rows || []).forEach((r, i) => {
+    const sub = (Number(r.rate) || 0) * (Number(r.qty) || 0);
+    if (i % 2 === 1) {
+      doc.setFillColor(250, 248, 242);
+      doc.rect(16, y, 178, 8.5, 'F');
+    }
+    doc.setDrawColor(215, 220, 218);
+    doc.rect(16, y, 178, 8.5, 'S');
+    doc.text(String(i + 1), 21, y + 5.7, { align: 'center' });
+    doc.text(String(r.label || '-').slice(0, 46), 30, y + 5.7);
+    doc.text(formatRp(r.rate), 124, y + 5.7, { align: 'right' });
+    doc.text(`${Number(r.qty) || 0} ${r.unit || 'JP'}`, 148, y + 5.7, { align: 'center' });
+    doc.setFont('helvetica', 'bold');
+    doc.text(formatRp(sub), 190, y + 5.7, { align: 'right' });
+    doc.setFont('helvetica', 'normal');
+    y += 8.5;
+  });
+
+  // Total Row
+  doc.setFillColor(246, 242, 232);
+  doc.setDrawColor(9, 32, 24);
+  doc.setLineWidth(0.4);
+  doc.rect(16, y, 178, 10, 'FD');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(9, 32, 24);
+  doc.text('TOTAL SYAHRIAH DITERIMA', 146, y + 6.8, { align: 'right' });
+  doc.text(formatRp(total), 190, y + 6.8, { align: 'right' });
+  y += 16;
+
+  // Terbilang Box
+  doc.setFillColor(252, 250, 244);
+  doc.setDrawColor(212, 164, 89);
+  doc.setLineWidth(0.6);
+  doc.rect(16, y, 178, 10, 'FD');
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(9);
+  doc.setTextColor(55, 65, 81);
+  doc.text(`Terbilang: ${terbilang(total)} Rupiah`, 20, y + 6.5);
+  y += 22;
+
+  // 2x2 Signatures Block
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(55, 65, 81);
+  doc.text('Mengetahui & Menyetujui,', 105, y, { align: 'center' });
+  y += 10;
+
+  const drawSign = (x, topY, role, name) => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(75, 85, 99);
+    doc.text(role, x, topY, { align: 'center' });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(9, 32, 24);
+    doc.text(name, x, topY + 24, { align: 'center' });
+    const w = doc.getTextWidth(name);
+    doc.setDrawColor(9, 32, 24);
+    doc.setLineWidth(0.3);
+    doc.line(x - w / 2, topY + 25.2, x + w / 2, topY + 25.2);
+  };
+
+  drawSign(60, y, 'Bendahara 1', 'Watroh Mursyidi, M.Pd');
+  drawSign(150, y, 'Bendahara 2', 'Daffa Al-Akhdan, S.Mat');
+  y += 38;
+  drawSign(60, y, 'Kepala Sekolah', 'Muhammad Alwan, S.Pd.I');
+  drawSign(150, y, 'Ketua Yayasan', 'Muhammad Azdy Sobri, S.Pd');
+
+  const safeTeacher = String(t.name || 'Guru').replace(/[^a-zA-Z0-9._-]+/g, '_');
+  const fileName = `Slip_Syahriah_${safeTeacher}_${monthName}_${year}.pdf`;
+  return { doc, fileName };
+}
+
+async function downloadSlipPdf(tid) {
+  const idx = teachers.findIndex((t) => t.id === tid);
+  if (idx === -1) return;
+  const { doc, fileName } = await buildSlipPdf(teachers[idx], idx);
+  doc.save(fileName);
+  showToast(`PDF berhasil diunduh: ${fileName}`, 'success');
+}
+
+async function uploadTeacherSlipToDrive(tid, triggerBtn = null) {
+  const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+  if (!gasUrl) {
+    showToast('Atur URL Google Apps Script Drive dulu sebelum upload.', 'warning');
+    openDriveModal();
+    return false;
+  }
+
+  const idx = teachers.findIndex((t) => t.id === tid);
+  if (idx === -1) return false;
+  const t = teachers[idx];
+
+  if (triggerBtn) triggerBtn.disabled = true;
+  try {
+    const { doc, fileName } = await buildSlipPdf(t, idx);
+    const dataUri = doc.output('datauristring');
+    const pdfBase64 = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
+
+    const resp = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        teacherName: t.name,
+        fileName,
+        pdfBase64,
+      }),
+    });
+    const res = await resp.json();
+    if (res.status !== 'success') {
+      throw new Error(res.message || 'Upload ke Google Drive gagal.');
+    }
+    showToast(`Uploaded ke Drive: Syahriah Guru / ${res.folderName || t.name} / ${fileName}`, 'success');
+    return true;
+  } catch (err) {
+    console.error('[Syahriah] Drive upload error:', err);
+    showToast(`Gagal upload ${t.name}: ${err.message}`, 'error');
+    return false;
+  } finally {
+    if (triggerBtn) triggerBtn.disabled = false;
+  }
+}
+
+async function uploadAllSlipsToDrive() {
+  const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+  if (!gasUrl) {
+    showToast('Atur URL Google Apps Script Drive dulu sebelum upload massal.', 'warning');
+    openDriveModal();
+    return;
+  }
+  const btn = document.getElementById('btn-syahriah-upload-all');
+  if (btn) btn.disabled = true;
+
+  let okCount = 0;
+  for (const t of teachers) {
+    const ok = await uploadTeacherSlipToDrive(t.id);
+    if (ok) okCount += 1;
+  }
+  if (btn) btn.disabled = false;
+  showToast(`Selesai upload ${okCount}/${teachers.length} slip PDF ke folder Syahriah Guru di Google Drive.`, okCount === teachers.length ? 'success' : 'warning');
+}
+
+async function exportExcel() {
+  const XLSX = await import('xlsx');
+  const { monthName, year } = getPeriod();
+  const rows = [];
+  let grandTotal = 0;
+
+  teachers.forEach((t, tIdx) => {
+    const tot = calcTeacherTotal(t);
+    grandTotal += tot;
+    rows.push(['NO', `NAMA GURU : ${t.name}`, 'Nominal', 'JP / Hari', 'Total']);
+    (t.rows || []).forEach((r, rIdx) => {
+      rows.push([
+        rIdx + 1,
+        r.label,
+        Number(r.rate) || 0,
+        `${Number(r.qty) || 0} ${r.unit || 'JP'}`,
+        (Number(r.rate) || 0) * (Number(r.qty) || 0),
+      ]);
+    });
+    rows.push(['', 'JUMLAH', '', '', tot]);
+    rows.push([]);
+  });
+  rows.push(['', 'TOTAL KESELURUHAN', '', '', grandTotal]);
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Rekap Syahriah');
+
+  const subRows = [['No', 'Guru Pengganti', 'Menggantikan', 'JP', 'Keterangan']];
+  substituteLogs.forEach((l, i) => {
+    subRows.push([i + 1, l.replacementName, l.absentName, Number(l.jp) || 0, l.note || '']);
+  });
+  const wsSub = XLSX.utils.aoa_to_sheet(subRows);
+  XLSX.utils.book_append_sheet(wb, wsSub, 'Riwayat Pengganti');
+
+  XLSX.writeFile(wb, `Rekap_Syahriah_Guru_${monthName}_${year}.xlsx`);
+  showToast(`Rekap Excel ${monthName} ${year} berhasil diunduh.`, 'success');
+}
+
+function openDriveModal() {
+  const modal = document.getElementById('syahriah-drive-modal');
+  const inp = document.getElementById('syahriah-gas-url');
+  if (inp) inp.value = localStorage.getItem(GAS_URL_KEY) || '';
+  openModal(modal);
+}
+
+function bindControls() {
+  document.getElementById('btn-load-data')?.addEventListener('click', loadMonthData);
+  document.getElementById('syahriah-filter-month')?.addEventListener('change', loadMonthData);
+  document.getElementById('btn-syahriah-save')?.addEventListener('click', saveMonthData);
+  document.getElementById('btn-syahriah-copy-prev')?.addEventListener('click', copyPreviousMonthRates);
+  document.getElementById('btn-syahriah-upload-all')?.addEventListener('click', uploadAllSlipsToDrive);
+  document.getElementById('btn-export-excel')?.addEventListener('click', exportExcel);
+
+  // Add Teacher
+  document.getElementById('btn-syahriah-add-teacher')?.addEventListener('click', () => {
+    teachers.push({
+      id: `t_${Date.now()}`,
+      name: 'Guru Tambahan Baru',
+      rows: [
+        { label: 'Masuk Kelas', rate: 25000, qty: 0, unit: 'JP' },
+        { label: 'Transport', rate: 50000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Pagi', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Insentif Tadarrus / Iqro', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Upacara / muhadoroh', rate: 5000, qty: 0, unit: 'hari' },
+        { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true },
+        { label: 'Ngajar pondok', rate: 20000, qty: 0, unit: 'JP' },
+      ],
+    });
+    renderAll();
+    showToast('Kotak guru baru ditambahkan. Subfolder Drive baru dibuat otomatis saat upload.', 'success');
+  });
+
+  // Substitute Modal
+  const subModal = document.getElementById('syahriah-sub-modal');
+  const closeSub = () => closeModal(subModal);
+  document.getElementById('btn-syahriah-sub')?.addEventListener('click', () => {
+    const absSel = document.getElementById('sub-absent-select');
+    const repSel = document.getElementById('sub-replacement-select');
+    if (absSel && repSel) {
+      const opts = teachers.map((t) => `<option value="${escapeAttr(t.id)}">${escapeHTML(t.name)}</option>`).join('');
+      absSel.innerHTML = opts;
+      repSel.innerHTML = opts;
+      if (teachers.length > 1) repSel.selectedIndex = 1;
+    }
+    openModal(subModal);
+  });
+  document.getElementById('btn-close-sub-modal')?.addEventListener('click', closeSub);
+  document.getElementById('btn-cancel-sub-modal')?.addEventListener('click', closeSub);
+  document.getElementById('btn-save-sub-modal')?.addEventListener('click', () => {
+    const absId = document.getElementById('sub-absent-select')?.value;
+    const repId = document.getElementById('sub-replacement-select')?.value;
+    const jp = parseInt(document.getElementById('sub-jp-input')?.value, 10) || 0;
+    const note = (document.getElementById('sub-note-input')?.value || '').trim();
+    if (absId === repId) {
+      showToast('Guru pengganti harus berbeda dengan guru yang tidak hadir.', 'error');
+      return;
+    }
+    if (jp <= 0) {
+      showToast('Jumlah JP minimal 1.', 'error');
+      return;
+    }
+    const absT = teachers.find((t) => t.id === absId);
+    const repT = teachers.find((t) => t.id === repId);
+    if (!repT) return;
+
+    let piketRow = (repT.rows || []).find((r) => r.isPiket || /piket/i.test(r.label));
+    if (!piketRow) {
+      piketRow = { label: 'Piket Guru yang tidak hadir', rate: 25000, qty: 0, unit: 'JP', isPiket: true };
+      repT.rows.push(piketRow);
+    }
+    piketRow.qty = (Number(piketRow.qty) || 0) + jp;
+    substituteLogs.push({
+      absentId: absId,
+      absentName: absT ? absT.name : '-',
+      replacementId: repId,
+      replacementName: repT.name,
+      jp,
+      note,
+    });
+    const noteInp = document.getElementById('sub-note-input');
+    if (noteInp) noteInp.value = '';
+    closeSub();
+    renderAll();
+    showToast(`+${jp} JP otomatis ditambahkan ke Piket ${repT.name}.`, 'success');
+  });
+
+  // Slip Preview Modal
+  const slipModal = document.getElementById('slip-modal');
+  document.getElementById('btn-close-slip')?.addEventListener('click', () => closeModal(slipModal));
+  document.getElementById('btn-print-slip')?.addEventListener('click', () => window.print());
+  document.getElementById('btn-download-pdf')?.addEventListener('click', () => {
+    if (activeSlipTeacherId) downloadSlipPdf(activeSlipTeacherId);
+  });
+  document.getElementById('btn-slip-upload-drive')?.addEventListener('click', (e) => {
+    if (activeSlipTeacherId) uploadTeacherSlipToDrive(activeSlipTeacherId, e.currentTarget);
+  });
+
+  // Drive Settings Modal
+  const driveModal = document.getElementById('syahriah-drive-modal');
+  const closeDrive = () => closeModal(driveModal);
+  document.getElementById('btn-syahriah-drive-settings')?.addEventListener('click', openDriveModal);
+  document.getElementById('btn-close-drive-modal')?.addEventListener('click', closeDrive);
+  document.getElementById('btn-cancel-drive-modal')?.addEventListener('click', closeDrive);
+  document.getElementById('btn-save-drive-url')?.addEventListener('click', () => {
+    const val = (document.getElementById('syahriah-gas-url')?.value || '').trim();
+    if (val && !val.startsWith('https://script.google.com/')) {
+      showToast('URL harus berupa Google Apps Script Web App (https://script.google.com/...).', 'error');
+      return;
+    }
+    localStorage.setItem(GAS_URL_KEY, val);
+    closeDrive();
+    showToast(val ? 'URL Google Drive Web App tersimpan.' : 'URL Google Drive dikosongkan.', 'success');
+  });
+}
