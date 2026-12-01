@@ -309,15 +309,84 @@
       .px-bottom-seam { height: 105px; }
     }
 
+    /* === FIXED LIVING NATURE PARALLAX WORLD (ZERO GEOMETRIC STARS!) === */
+    .living-world {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse 90% 70% at 50% 25%, #11362a 0%, #092018 52%, #05120d 100%);
+    }
+    .ambient-photo-layer {
+      position: absolute;
+      inset: -8%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(1.5px) brightness(0.42) contrast(1.06) saturate(0.95);
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      will-change: transform, opacity;
+    }
+    .ambient-photo-layer.is-active { opacity: 0.42; }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      will-change: transform;
+      animation: auroraBreath var(--dur, 15s) ease-in-out infinite alternate;
+    }
+    .aurora-1 {
+      width: 560px; height: 560px; top: -120px; left: -120px;
+      background: radial-gradient(circle, rgba(242, 201, 125, 0.22) 0%, transparent 70%);
+    }
+    .aurora-2 {
+      width: 640px; height: 640px; bottom: -180px; right: -140px;
+      background: radial-gradient(circle, rgba(23, 128, 92, 0.30) 0%, transparent 70%);
+      --dur: 19s;
+    }
+    .aurora-3 {
+      width: 480px; height: 480px; top: 38%; left: 52%;
+      background: radial-gradient(circle, rgba(217, 93, 50, 0.12) 0%, transparent 72%);
+      --dur: 17s;
+    }
+    @keyframes auroraBreath {
+      0% { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.7; }
+      100% { transform: translate3d(34px, -26px, 0) scale(1.14); opacity: 1; }
+    }
+    .starfield-layer {
+      position: absolute;
+      inset: -12% 0;
+      will-change: transform;
+    }
+    .firefly {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffbe8 0%, #f2c97d 55%, transparent 100%);
+      box-shadow: 0 0 14px rgba(242, 201, 125, 0.9);
+      animation: fireflyDrift var(--d, 6s) ease-in-out var(--dl, 0s) infinite alternate;
+    }
+    @keyframes fireflyDrift {
+      0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0.28; }
+      100% { transform: translate3d(var(--dx, 12px), -26px, 0) scale(1.25); opacity: 0.96; }
+    }
+    .nature-silhouette {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      bottom: -30px;
+      width: 108%;
+      height: 280px;
+      will-change: transform;
+      opacity: 0.45;
+    }
+
     /* === CONTINUOUS ATMOSPHERIC WORLD BELOW HERO === */
     .landing-below {
       position: relative;
       z-index: 10;
       overflow: hidden;
-      background:
-        radial-gradient(ellipse 70% 35% at 15% 18%, rgba(212, 164, 89, 0.09) 0%, transparent 70%),
-        radial-gradient(ellipse 60% 30% at 85% 55%, rgba(23, 92, 67, 0.24) 0%, transparent 70%),
-        linear-gradient(180deg, #092018 0%, #0d2b21 40%, #081d16 78%, #061510 100%);
+      background: transparent;
     }
 
     /* Unified High-Contrast Editorial Cards (NO dark-on-dark bug!) */
@@ -677,21 +746,29 @@
     </div>
   </main>
 
+  <!-- ==================== FIXED LIVING NATURE PARALLAX WORLD (ZERO GEOMETRIC STARS) ==================== -->
+  <div class="living-world" aria-hidden="true">
+    <div id="bg-photo-1" class="ambient-photo-layer" style="background-image:url('./assets/images/aktivitas-1.webp');"></div>
+    <div id="bg-photo-2" class="ambient-photo-layer" style="background-image:url('./assets/images/aktivitas-4.webp');"></div>
+    <div id="bg-photo-3" class="ambient-photo-layer" style="background-image:url('./assets/images/aktivitas-8.webp');"></div>
+    <div id="aurora-1" class="aurora-orb aurora-1"></div>
+    <div id="aurora-2" class="aurora-orb aurora-2"></div>
+    <div id="aurora-3" class="aurora-orb aurora-3"></div>
+    <div id="starfield-far" class="starfield-layer"></div>
+    <div id="starfield-near" class="starfield-layer"></div>
+    <svg id="sil-back" class="nature-silhouette" viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <path d="M0,210 Q180,150 380,185 T760,168 Q940,145 1040,118 Q1080,82 1120,118 Q1260,160 1440,145 L1440,280 L0,280 Z" fill="#0b291f" opacity="0.65"/>
+    </svg>
+    <svg id="sil-front" class="nature-silhouette" viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <path d="M0,240 C160,205 260,235 420,210 C580,185 720,228 920,202 C1120,176 1280,215 1440,192 L1440,280 L0,280 Z" fill="#061812" opacity="0.9"/>
+      <path d="M75,245 L92,188 L109,245 Z M115,248 L138,168 L161,248 Z M162,250 L177,198 L192,250 Z M1265,246 L1288,166 L1311,246 Z M1318,248 L1336,190 L1354,248 Z" fill="#071d15" opacity="0.88"/>
+    </svg>
+  </div>
+
   <!-- ==================== CONTINUOUS FULL-PAGE ATMOSPHERIC WORLD BELOW HERO ==================== -->
   <div class="landing-below">
-    <!-- Ambient School Scenery Background Layer (Islamic Arches + Botanical Fronds + Rich Golden Star-Motes Field) -->
+    <!-- Subtle Organic Botanical Fronds Only (No Geometric Stars) -->
     <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-      <svg id="px-arch-left" class="absolute -left-24 top-28 w-[420px] h-[560px] opacity-[0.08] text-[#d4a459]" viewBox="0 0 320 440" fill="none">
-        <path d="M20 430V180C20 95 95 30 160 12C225 30 300 95 300 180V430" stroke="currentColor" stroke-width="2"/>
-        <path d="M46 430V188C46 116 106 60 160 44C214 60 274 116 274 188V430" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 6"/>
-        <circle cx="160" cy="180" r="44" stroke="currentColor" stroke-width="1"/>
-        <polygon points="160,126 174,166 214,180 174,194 160,234 146,194 106,180 146,166" stroke="currentColor" stroke-width="1"/>
-      </svg>
-      <svg id="px-arch-right" class="absolute -right-28 top-[1050px] w-[460px] h-[600px] opacity-[0.075] text-[#f2c97d]" viewBox="0 0 320 440" fill="none">
-        <path d="M20 430V180C20 95 95 30 160 12C225 30 300 95 300 180V430" stroke="currentColor" stroke-width="2"/>
-        <path d="M54 430V192C54 124 110 72 160 56C210 72 266 124 266 192V430" stroke="currentColor" stroke-width="1.2"/>
-        <circle cx="160" cy="210" r="62" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
-      </svg>
       <svg class="botanical-sway absolute left-0 top-[760px] w-44 h-64 opacity-[0.14] text-[#34d399]" viewBox="0 0 180 260" fill="none">
         <path d="M-10 250C38 205 64 140 76 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M26 204C58 192 86 176 112 146" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -830,12 +907,6 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <article class="lg:col-span-2 annida-card annida-card-hover p-8 md:p-10 flex flex-col justify-between relative overflow-hidden sr-item" style="--sr-delay: 80ms;">
-            <!-- Subtle Rotating Geometric Octagram Halo -->
-            <svg class="geom-halo-spin absolute -right-16 -top-16 w-52 h-52 opacity-[0.10] text-[#d4a459] pointer-events-none" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-              <rect x="42" y="42" width="116" height="116" stroke="currentColor" stroke-width="1.2"/>
-              <rect x="42" y="42" width="116" height="116" transform="rotate(45 100 100)" stroke="currentColor" stroke-width="1.2"/>
-              <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
-            </svg>
             <div class="relative z-10">
               <div class="flex items-center justify-between gap-4 mb-4">
                 <span class="material-symbols-outlined text-3xl text-accent-mint">auto_stories</span>
@@ -1191,25 +1262,53 @@
         srItems.forEach(el => io.observe(el));
       }
 
-      // 4. Unified 60fps Deterministic Parallax + Active Chapter & Nav Scroll-Spy
+      // 4. Unified Silky-Smooth Lerp 60fps Parallax + 48 Fireflies + Living Ambient Photos
       const track = document.getElementById('beranda');
       const sky = document.getElementById('px-sky');
       const title = document.getElementById('px-title');
       const bldg = document.getElementById('px-building');
-      const archL = document.getElementById('px-arch-left');
-      const archR = document.getElementById('px-arch-right');
+      const starFar = document.getElementById('starfield-far');
+      const starNear = document.getElementById('starfield-near');
+      const silBack = document.getElementById('sil-back');
+      const silFront = document.getElementById('sil-front');
+      const aurora1 = document.getElementById('aurora-1');
+      const aurora2 = document.getElementById('aurora-2');
+      const bgPhotos = [
+        document.getElementById('bg-photo-1'),
+        document.getElementById('bg-photo-2'),
+        document.getElementById('bg-photo-3'),
+      ].filter(Boolean);
       const chDots = Array.from(document.querySelectorAll('.ch-dot'));
       const navLinks = Array.from(document.querySelectorAll('.scroll-link'));
       const navShell = document.getElementById('main-nav-shell');
       const chIds = ['beranda', 'galeri', 'profil', 'akademik', 'kesiswaan', 'berita', 'kontak'];
 
-      let ticking = false;
-      function updateScroll() {
-        ticking = false;
-        const y = window.scrollY;
-        if (navShell) navShell.classList.toggle('is-scrolled', y > 36);
+      function spawnStars(container, count, sizeMin, sizeMax) {
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'firefly';
+          const size = sizeMin + (i % (sizeMax - sizeMin + 1));
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.left = (((i * 67 + 13) % 94) + 3) + '%';
+          dot.style.top = (((i * 43 + 9) % 92) + 4) + '%';
+          dot.style.setProperty('--d', (4.2 + (i % 6) * 1.1) + 's');
+          dot.style.setProperty('--dl', (-1 * (i % 7) * 0.85) + 's');
+          dot.style.setProperty('--dx', ((i % 2 === 0 ? 1 : -1) * (8 + (i % 10))) + 'px');
+          frag.appendChild(dot);
+        }
+        container.appendChild(frag);
+      }
+      spawnStars(starFar, 28, 3, 5);
+      spawnStars(starNear, 20, 5, 7);
 
-        // Active Chapter & Navbar Link
+      let targetY = window.scrollY;
+      let smoothY = window.scrollY;
+
+      function syncNav(y) {
+        if (navShell) navShell.classList.toggle('is-scrolled', y > 36);
         const scrollMid = y + window.innerHeight * 0.4;
         let activeId = 'beranda';
         for (const cid of chIds) {
@@ -1220,33 +1319,48 @@
         navLinks.forEach(link => {
           link.classList.toggle('nav-neon-active', link.getAttribute('href') === '#' + activeId);
         });
-
-        if (reduced) return;
-
-        // Hero Cinema Dolly-In & Multi-Speed Parallax (Computed from getBoundingClientRect so it is 100% identical on every scroll up & down!)
-        if (track && sky && title && bldg) {
-          const rect = track.getBoundingClientRect();
-          const maxTravel = Math.max(1, rect.height - window.innerHeight);
-          const p = Math.max(0, Math.min(1, -rect.top / maxTravel));
-          sky.style.transform = `translate3d(0, ${(p * 55).toFixed(1)}px, 0)`;
-          title.style.transform = `translate3d(0, ${(-p * 90).toFixed(1)}px, 0)`;
-          title.style.opacity = String(Math.max(0.08, 1 - p * 1.15).toFixed(2));
-          bldg.style.transform = `translate3d(0, ${(-p * 17).toFixed(2)}vh, 0) scale(${(1 + p * 0.08).toFixed(3)})`;
-        }
-
-        // Below-the-fold Islamic Arch Parallax Drift
-        const belowY = Math.max(0, y - window.innerHeight);
-        if (archL) archL.style.transform = `translate3d(0, ${(belowY * 0.14).toFixed(1)}px, 0)`;
-        if (archR) archR.style.transform = `translate3d(0, ${(-belowY * 0.10).toFixed(1)}px, 0)`;
       }
 
       window.addEventListener('scroll', () => {
-        if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+        targetY = window.scrollY;
+        syncNav(targetY);
       }, { passive: true });
-      window.addEventListener('resize', () => {
-        if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
-      }, { passive: true });
-      updateScroll();
+
+      function tickParallax() {
+        smoothY += (targetY - smoothY) * 0.10;
+        if (!reduced) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pagePct = Math.max(0, Math.min(1, smoothY / maxScroll));
+
+          if (track && sky && title && bldg) {
+            const heroSpan = Math.max(1, track.offsetHeight - window.innerHeight);
+            const p = Math.max(0, Math.min(1, smoothY / heroSpan));
+            sky.style.transform = `translate3d(0, ${(p * 55).toFixed(2)}px, 0)`;
+            title.style.transform = `translate3d(0, ${(-p * 95).toFixed(2)}px, 0)`;
+            title.style.opacity = String(Math.max(0.06, 1 - p * 1.25).toFixed(3));
+            bldg.style.transform = `translate3d(0, ${(-p * 17).toFixed(2)}vh, 0) scale(${(1 + p * 0.12).toFixed(4)})`;
+          }
+
+          if (starFar) starFar.style.transform = `translate3d(0, ${(-pagePct * 75).toFixed(2)}px, 0)`;
+          if (starNear) starNear.style.transform = `translate3d(0, ${(-pagePct * 160).toFixed(2)}px, 0)`;
+          if (silBack) silBack.style.transform = `translate3d(0, ${(40 - pagePct * 55).toFixed(2)}px, 0)`;
+          if (silFront) silFront.style.transform = `translate3d(0, ${(20 - pagePct * 30).toFixed(2)}px, 0)`;
+          if (aurora1) aurora1.style.transform = `translate3d(${(pagePct * 90).toFixed(1)}px, ${(pagePct * 60).toFixed(1)}px, 0)`;
+          if (aurora2) aurora2.style.transform = `translate3d(${(-pagePct * 80).toFixed(1)}px, ${(-pagePct * 50).toFixed(1)}px, 0)`;
+
+          let activePhoto = 0;
+          if (pagePct > 0.68) activePhoto = 2;
+          else if (pagePct > 0.38) activePhoto = 1;
+          bgPhotos.forEach((el, idx) => {
+            el.classList.toggle('is-active', pagePct > 0.14 && idx === activePhoto);
+            el.style.transform = `translate3d(0, ${(-pagePct * 36).toFixed(2)}px, 0) scale(1.06)`;
+          });
+        }
+        requestAnimationFrame(tickParallax);
+      }
+
+      syncNav(window.scrollY);
+      requestAnimationFrame(tickParallax);
     });
   </script>
   <script type="module" src="./js/core/theme.js"></script>
