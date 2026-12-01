@@ -9,6 +9,11 @@ const MONTHS = [
 ];
 const LOCAL_PREFIX = 'smpannida_syahriah_sheet_';
 const GAS_URL_KEY = 'smpannida_syahriah_gas_url';
+const DEFAULT_GAS_DRIVE_URL = 'https://script.google.com/macros/s/AKfycbxwWvlQqLp1AaOQ1UzqNuJ1uAOsZaEo9PiqmDSDGl_7Lu6ZDcU2UDbvrFboO5OtydA/exec';
+
+function getGasDriveUrl() {
+  return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_DRIVE_URL).trim();
+}
 
 // Preset 11 guru sesuai daftar resmi sekolah (JP mulai 0 untuk bulan baru)
 function createDefaultTeachers() {
@@ -843,7 +848,7 @@ async function downloadSlipPdf(tid) {
 }
 
 async function uploadTeacherSlipToDrive(tid, triggerBtn = null) {
-  const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+  const gasUrl = getGasDriveUrl();
   if (!gasUrl) {
     showToast('Atur URL Google Apps Script Drive dulu sebelum upload.', 'warning');
     openDriveModal();
@@ -885,7 +890,7 @@ async function uploadTeacherSlipToDrive(tid, triggerBtn = null) {
 }
 
 async function uploadAllSlipsToDrive() {
-  const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+  const gasUrl = getGasDriveUrl();
   if (!gasUrl) {
     showToast('Atur URL Google Apps Script Drive dulu sebelum upload massal.', 'warning');
     openDriveModal();
@@ -909,7 +914,7 @@ async function exportExcel() {
   const rows = [];
   let grandTotal = 0;
 
-  teachers.forEach((t, tIdx) => {
+  teachers.forEach((t) => {
     const tot = calcTeacherTotal(t);
     grandTotal += tot;
     rows.push(['NO', `NAMA GURU : ${t.name}`, 'Nominal', 'JP / Hari', 'Total']);
@@ -945,7 +950,7 @@ async function exportExcel() {
 function openDriveModal() {
   const modal = document.getElementById('syahriah-drive-modal');
   const inp = document.getElementById('syahriah-gas-url');
-  if (inp) inp.value = localStorage.getItem(GAS_URL_KEY) || '';
+  if (inp) inp.value = getGasDriveUrl();
   openModal(modal);
 }
 
