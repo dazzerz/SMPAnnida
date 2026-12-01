@@ -21,58 +21,52 @@ export function injectSidebar(containerId) {
     const basePath = path.includes('/pages/') ? '../../' : './';
 
     container.innerHTML = `
-    <!-- LAPISAN 1: Rail Bar (52px Icon Rail) -->
-    <div class="split-rail-bar">
-      <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
-        <a href="${basePath}dashboard.html" class="split-rail-logo" title="SMP Annida - Super Dashboard">
-          <img src="${basePath}assets/logo/1.webp" alt="Logo SMP Annida" onerror="this.onerror=null; this.src='/logo_1x1.png';" style="width:100%; height:100%; object-fit:cover;">
+    <div class="annida-sidebar-inner">
+      <!-- Brand Header -->
+      <div class="annida-sidebar-brand">
+        <a href="${basePath}dashboard.html" class="annida-brand-link" title="SMP Annida - Super Dashboard">
+          <img src="${basePath}assets/logo/1.webp" alt="Logo SMP Annida" onerror="this.onerror=null; this.src='/logo_1x1.png';" class="annida-brand-logo">
+          <div class="annida-brand-copy">
+            <span class="annida-brand-name">SMP ANNIDA</span>
+            <span class="annida-brand-sub">Al-Islamy Setu</span>
+          </div>
         </a>
-
-        <div class="split-rail-items">
-          <button class="rail-btn" data-category="main" title="Super Dashboard" aria-label="Super Dashboard">
-            <span class="material-symbols-outlined text-lg">grid_view</span>
-          </button>
-          <button class="rail-btn active" data-category="academic" title="Akademik & Kesiswaan" aria-label="Akademik & Kesiswaan">
-            <span class="material-symbols-outlined text-lg">school</span>
-          </button>
-          <button class="rail-btn" data-category="finance" title="Keuangan" aria-label="Keuangan">
-            <span class="material-symbols-outlined text-lg">payments</span>
-          </button>
-          <button class="rail-btn" data-category="ppdb" title="Penerimaan Siswa (PPDB)" aria-label="Penerimaan Siswa (PPDB)">
-            <span class="material-symbols-outlined text-lg">person_add</span>
-          </button>
-          <button class="rail-btn" data-category="system" title="Sistem & Pengaturan" aria-label="Sistem & Pengaturan">
-            <span class="material-symbols-outlined text-lg">settings</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="split-rail-bottom">
-        <button class="rail-btn" id="sidebar-panel-toggle" title="Sembunyikan / Tampilkan Panel (Buka/Tutup)" aria-label="Toggle Panel">
-          <span class="material-symbols-outlined text-base">dock_to_left</span>
-        </button>
-        <button class="rail-btn" id="logout-btn" title="Keluar dari Akun" aria-label="Keluar">
-          <span class="material-symbols-outlined text-base">logout</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- LAPISAN 2: Context Submenu Panel (200px Panel) -->
-    <div class="split-rail-panel">
-      <!-- Header -->
-      <div class="split-rail-panel-header">
-        <span class="split-rail-panel-title" id="panel-category-title">Akademik</span>
-        <button class="split-rail-panel-close sidebar-close-btn" id="sidebar-close-btn" title="Tutup Panel Submenu" aria-label="Tutup Panel">
+        <button type="button" class="split-rail-panel-close sidebar-close-btn" id="sidebar-close-btn" title="Tutup Menu" aria-label="Tutup Menu">
           <span class="material-symbols-outlined text-base">close</span>
         </button>
       </div>
 
-      <!-- Search -->
-      <div class="split-rail-panel-search">
-        <div class="sidebar-search-container" style="position:relative; display:flex; align-items:center;">
-          <span class="material-symbols-outlined search-icon" style="position:absolute; left:8px; font-size:16px; color:#94a3b8; pointer-events:none;">search</span>
-          <input type="text" id="sidebar-search" placeholder="Cari menu... (Ctrl+K)" class="form-input sidebar-search-input" style="padding-left:30px; font-size:12px; height:32px; width:100%; border-radius:6px; background:#09151e; border:1px solid #1e293b; color:#fff;">
+      <!-- Module Switcher Pills (Jelas dengan ikon + label) -->
+      <div class="annida-module-switcher" role="tablist" aria-label="Pilih Modul">
+        <button type="button" class="rail-btn annida-mod-pill" data-category="main" title="Super Dashboard">
+          <span class="material-symbols-outlined">grid_view</span>
+          <span>Utama</span>
+        </button>
+        <button type="button" class="rail-btn annida-mod-pill active" data-category="academic" title="Akademik & Kesiswaan">
+          <span class="material-symbols-outlined">school</span>
+          <span>Akademik</span>
+        </button>
+        <button type="button" class="rail-btn annida-mod-pill" data-category="finance" title="Keuangan">
+          <span class="material-symbols-outlined">payments</span>
+          <span>Keuangan</span>
+        </button>
+        <button type="button" class="rail-btn annida-mod-pill" data-category="ppdb" title="Penerimaan Siswa (PPDB)">
+          <span class="material-symbols-outlined">person_add</span>
+          <span>PPDB</span>
+        </button>
+      </div>
+
+      <!-- Minimalist Dark Search -->
+      <div class="annida-sidebar-search">
+        <div class="sidebar-search-container">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="text" id="sidebar-search" placeholder="Cari menu... (Ctrl+K)" class="sidebar-search-input" autocomplete="off">
         </div>
+      </div>
+
+      <!-- Active Module Label -->
+      <div class="annida-section-heading">
+        <span id="panel-category-title">Akademik</span>
       </div>
 
       <!-- Submenu Links Container -->
@@ -82,6 +76,10 @@ export function injectSidebar(containerId) {
           <a href="${basePath}dashboard.html" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="super-dashboard" data-tooltip="Super Dashboard">
             <span class="material-symbols-outlined nav-icon">grid_view</span>
             <span class="nav-text">Super Dashboard</span>
+          </a>
+          <a href="${basePath}pages/finance/dashboard.html#settings" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="settings" data-tooltip="Pengaturan Sistem">
+            <span class="material-symbols-outlined nav-icon">settings</span>
+            <span class="nav-text">Pengaturan Sistem</span>
           </a>
         </div>
 
@@ -115,7 +113,7 @@ export function injectSidebar(containerId) {
             <span class="material-symbols-outlined nav-icon">assignment</span>
             <span class="nav-text">Nilai</span>
           </a>
-          <a href="${basePath}pages/academic/dashboard.html#rapor" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="rapor" data-tooltip="Rapor Siswa">
+          <a href="${basePath}pages/academic/dashboard.html#rapor" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="rapor" data-tooltip="Rapor">
             <span class="material-symbols-outlined nav-icon">description</span>
             <span class="nav-text">Rapor</span>
           </a>
@@ -159,6 +157,10 @@ export function injectSidebar(containerId) {
             <span class="material-symbols-outlined nav-icon">account_balance_wallet</span>
             <span class="nav-text">Syahriah Guru</span>
           </a>
+          <a href="${basePath}pages/finance/dashboard.html#settings" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="settings" data-tooltip="Pengaturan">
+            <span class="material-symbols-outlined nav-icon">settings</span>
+            <span class="nav-text">Pengaturan</span>
+          </a>
         </div>
 
         <!-- PPDB CATEGORY -->
@@ -169,7 +171,7 @@ export function injectSidebar(containerId) {
           </a>
         </div>
 
-        <!-- SYSTEM CATEGORY -->
+        <!-- SYSTEM CATEGORY (fallback) -->
         <div class="category-panel-content" id="nav-group-system" data-category="system" style="display:none;">
           <a href="${basePath}pages/finance/dashboard.html#settings" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="settings" data-tooltip="Pengaturan">
             <span class="material-symbols-outlined nav-icon">settings</span>
@@ -178,15 +180,18 @@ export function injectSidebar(containerId) {
         </div>
       </nav>
 
-      <!-- Panel Footer / User Profile -->
-      <div class="split-rail-panel-footer">
-        <div class="user-widget" style="display:flex; align-items:center; gap:0.6rem;">
-          <div class="user-avatar" id="user-avatar" style="width:32px; height:32px; border-radius:50%; background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); color:#34d399; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;">A</div>
-          <div class="user-info" style="overflow:hidden; min-width:0;">
-            <div class="user-name" id="nav-user-name" style="font-size:12px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Admin Annida</div>
-            <div class="user-email" id="nav-user-email" style="font-size:10.5px; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">admin@smpannida.sch.id</div>
+      <!-- Compact Footer: User Profile + Logout -->
+      <div class="annida-sidebar-footer">
+        <div class="user-widget annida-user-widget">
+          <div class="user-avatar annida-user-avatar" id="user-avatar">A</div>
+          <div class="user-info annida-user-info">
+            <div class="user-name annida-user-name" id="nav-user-name">Admin Annida</div>
+            <div class="user-email annida-user-email" id="nav-user-email">admin@smpannida.sch.id</div>
           </div>
         </div>
+        <button type="button" class="annida-logout-btn" id="logout-btn" title="Keluar dari Akun" aria-label="Keluar">
+          <span class="material-symbols-outlined">logout</span>
+        </button>
       </div>
     </div>
     `;
@@ -236,20 +241,13 @@ export function injectSidebar(containerId) {
         }
     }
 
-    // Handle Rail Icon Click
+    // Handle Module Pill Click (Single-Column Minimalis: langsung ganti modul tanpa collapse)
+    container.classList.remove('panel-collapsed');
     container.querySelectorAll('.rail-btn[data-category]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             const cat = btn.getAttribute('data-category');
-            const isCollapsed = container.classList.contains('panel-collapsed');
-
-            if (activeCategory === cat && !isCollapsed) {
-                // Clicking the active category toggles the panel closed
-                togglePanel(true);
-            } else {
-                // Switching category opens panel
-                setCategory(cat, true);
-            }
+            setCategory(cat, true);
         });
     });
 
