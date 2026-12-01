@@ -192,18 +192,50 @@
       100% { transform: translateY(-22px) scale(1.2); opacity: 0.95; }
     }
 
-    /* Unified Deep Pine Cards */
-    .glass-panel-custom,
-    .surface-card {
-      background: rgba(11, 38, 29, 0.86) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(212, 164, 89, 0.25) !important;
-      box-shadow: 0 14px 36px rgba(4, 15, 11, 0.38) !important;
+    /* Unified Deep Pine Cards (Double-ID specificity beats layout.css light-mode white overrides!) */
+    html#ppdb-html body#ppdb-root .glass-panel-custom,
+    html#ppdb-html body#ppdb-root .surface-card,
+    html#ppdb-html body#ppdb-root main.ppdb-below .bg-white,
+    html#ppdb-html body#ppdb-root main.ppdb-below [class*="bg-white/"],
+    html#ppdb-html body#ppdb-root main.ppdb-below .bg-slate-50,
+    html#ppdb-html body#ppdb-root main.ppdb-below .bg-slate-100 {
+      background: rgba(11, 38, 29, 0.92) !important;
+      background-color: rgba(11, 38, 29, 0.92) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-color: rgba(212, 164, 89, 0.28) !important;
+      box-shadow: 0 14px 36px rgba(4, 15, 11, 0.42) !important;
       color: #f6f2e8 !important;
     }
-    .surface-card:hover {
-      border-color: rgba(242, 201, 125, 0.5) !important;
+    html#ppdb-html body#ppdb-root .surface-card:hover {
+      border-color: rgba(242, 201, 125, 0.55) !important;
+    }
+    html#ppdb-html body#ppdb-root .bg-emerald-50,
+    html#ppdb-html body#ppdb-root .bg-emerald-100 {
+      background-color: rgba(23, 92, 67, 0.45) !important;
+      border-color: rgba(212, 164, 89, 0.35) !important;
+      color: #f2c97d !important;
+    }
+    html#ppdb-html body#ppdb-root .text-emerald-800,
+    html#ppdb-html body#ppdb-root .text-emerald-700,
+    html#ppdb-html body#ppdb-root .text-emerald-600 {
+      color: #5eead4 !important;
+    }
+    html#ppdb-html body#ppdb-root .border-slate-200,
+    html#ppdb-html body#ppdb-root .border-slate-300 {
+      border-color: rgba(212, 164, 89, 0.22) !important;
+    }
+    html#ppdb-html body#ppdb-root #ppdb-nav > div {
+      background: rgba(9, 32, 24, 0.94) !important;
+      border: 1px solid rgba(212, 164, 89, 0.38) !important;
+    }
+    html#ppdb-html body#ppdb-root footer {
+      background: #061510 !important;
+      border-top: 1px solid rgba(212, 164, 89, 0.22) !important;
+      color: #c7ddd2 !important;
+    }
+    html#ppdb-html body#ppdb-root .from-slate-50\/80 {
+      --tw-gradient-from: rgba(9, 32, 24, 0.92) !important;
     }
     .ppdb-below {
       position: relative;
