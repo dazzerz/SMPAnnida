@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-
-  
   <!-- Defensive Content Security Policy & Security Meta -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://www.google.com https://maps.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co;" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
@@ -17,8 +15,8 @@
   </script>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <title>SMP Annida - Sekolah Alam & Tahfidz Al-Qur'an Terpadu</title>
-  
+  <title>SMP Annida - Sekolah Alam &amp; Tahfidz Al-Qur'an Terpadu</title>
+
   <!-- Primary Meta Tags & Technical SEO -->
   <meta name="title" content="SMP Annida - Sekolah Alam & Tahfidz Al-Qur'an Terpadu" />
   <meta name="description" content="SMP Annida adalah Sekolah Menengah Pertama berbasis Sekolah Alam terpadu dan pembinaan Tahfidz Al-Qur'an di Setu, Bekasi. Informasi pendaftaran siswa baru (PPDB) online, kurikulum, dan biaya pendidikan." />
@@ -57,7 +55,7 @@
     "logo": "https://smpannida.sch.id/logo.png",
     "image": "https://smpannida.sch.id/gedung_sekolah.jpg",
     "description": "Sekolah Menengah Pertama berbasis Sekolah Alam dan Program Tahfidz Al-Qur'an terpadu di Setu, Bekasi.",
-    "telephone": "+6281289575462",
+    "telephone": "+6281915865383",
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp.Rawa atug, Desa Cibening",
@@ -70,14 +68,7 @@
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday"
-        ],
+        "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
         "opens": "07:00",
         "closes": "16:00"
       }
@@ -90,8 +81,6 @@
   }
   </script>
 
-  <!-- Tailwind CSS & Fonts (Identik dengan halaman PPDB) -->
-  
   <!-- Google Fonts: Nunito Sans & Literata -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,528 +91,1036 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Nunito+Sans:wght@400;600;700;800&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" />
   </noscript>
-  <style>
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 140px;
-    }
-    .glass-panel-custom {
-      background: rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    }
-    .surface-card {
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    }
-    .surface-card:hover {
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-    /* Islamic geometric motif overlay (subtle 4% opacity) */
-    .bg-islamic-pattern {
-      background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-    /* Efek Transisi Halaman */
-    body { animation: pageFadeIn 0.4s ease-out forwards; }
-    @keyframes pageFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    .page-fade-out {
-      opacity: 0;
-      transition: opacity 0.3s ease-in-out;
-    }
-          /* Neon Active Line */
-    .nav-neon-active { position: relative; color: white; }
-    .nav-neon-active::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 100%; height: 2px; background-color: white; box-shadow: 0 0 10px 2px rgba(255,255,255,0.8); border-radius: 2px; }
-    
-    /* Infinite Marquee Photo Gallery Keyframes & Styles */
-    @keyframes scroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(calc(-250px * 8 - 1.5rem * 8)); }
-    }
-    .slider-track {
-      display: flex;
-      width: calc((250px * 16) + (1.5rem * 15));
-      animation: scroll 30s linear infinite;
-      gap: 1.5rem;
-    }
-    .slider-track:hover {
-      animation-play-state: paused;
-    }
-    .bg-hero {
-      background-image: url('./assets/images/bg-mobile.webp');
-      background-attachment: scroll;
-    }
-    @media (min-width: 768px) {
-      .bg-hero {
-        background-image: url('./assets/images/gedung_sekolah.webp');
-        background-attachment: fixed;
-      }
-    }
-    
-  
-    /* Landing Page Section Headers & Text Contrast Protection (Light Mode per DESIGN.md) */
-    #beranda h1,
-    section h2, section h3, section h4,
-    .section-title {
-      color: #0f172a;
-    }
-    
-    #beranda p,
-    .landing-subtitle {
-      color: #475569;
-    }
 
-    /* Kesiswaan Section Box */
-    .kesiswaan-list-item {
-      color: #0f172a;
-      font-weight: 600;
-    }
-
-    /* Navbar Dropdown Z-Index & Clean Backdrop */
-    header.sticky {
-      z-index: 100;
-    }
-
-
-  </style>
-<script>
-  window.addEventListener('pageshow', function (event) {
-    if (event.persisted || document.body.classList.contains('page-fade-out')) {
-      document.body.classList.remove('page-fade-out');
-    }
-  });
-</script>
   <link rel="stylesheet" href="/src/style.css">
   <!-- PWA & Mobile Meta -->
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#092018" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" href="/logo_1x1.png" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <script type="module" src="/js/core/pwa.js"></script>
   <link rel="preload" href="css/theme.css" as="style">
+
+  <style>
+    :root {
+      --pine-950: #061510;
+      --pine-900: #092018;
+      --pine-800: #0f2f24;
+      --pine-700: #175c43;
+      --cream: #fbf5e6;
+      --cream-soft: #d6e7de;
+      --gold: #d4a459;
+      --gold-bright: #f2c97d;
+      --terracotta: #d95d32;
+      --terracotta-dark: #b84822;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+    body#landing-root {
+      margin: 0;
+      background-color: var(--pine-900);
+      color: var(--cream);
+      font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      animation: pageFadeIn 0.4s ease-out forwards;
+    }
+    @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .page-fade-out { opacity: 0; transition: opacity 0.3s ease-in-out; }
+
+    /* Editorial Typography */
+    .font-poster {
+      font-family: "Arial Narrow", "Impact", "Nunito Sans", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 0.96;
+    }
+    .font-serif-ed {
+      font-family: "Literata", Georgia, "Times New Roman", serif;
+      letter-spacing: -0.015em;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Guarantee crisp high-contrast headings inside #landing-root (beats legacy layout.css light h2 rules) */
+    #landing-root h1,
+    #landing-root h2,
+    #landing-root h3,
+    #landing-root h4 {
+      color: var(--cream) !important;
+    }
+    #landing-root .text-accent-orange { color: #f27844 !important; }
+    #landing-root .text-accent-gold   { color: #f2c97d !important; }
+    #landing-root .text-accent-mint   { color: #6ee7b7 !important; }
+    #landing-root .text-body-soft     { color: #d6e7de !important; }
+    #landing-root .text-body-muted    { color: #a7c4b5 !important; }
+
+    /* Pointer affordances & high-contrast focus */
+    #landing-root a[href], #landing-root button:not(:disabled) { cursor: pointer; }
+    #landing-root :is(a[href], button):focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+    /* Animated Floating Header & Nav Links */
+    @keyframes navDropIn {
+      from { opacity: 0; transform: translate3d(0, -18px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .nav-shell {
+      position: relative;
+      overflow: hidden;
+      animation: navDropIn 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: background-color 280ms ease, border-color 280ms ease, padding 280ms ease, box-shadow 280ms ease, transform 280ms ease;
+    }
+    .nav-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 30%, rgba(242, 201, 125, 0.14) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: navSheen 7.5s ease-in-out 1.5s infinite;
+    }
+    @keyframes navSheen {
+      0%, 72% { transform: translateX(-120%); }
+      100%    { transform: translateX(130%); }
+    }
+    .nav-shell.is-scrolled {
+      background: rgba(6, 22, 16, 0.94);
+      border-color: rgba(242, 201, 125, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(242, 201, 125, 0.12);
+    }
+    .nav-item-link {
+      position: relative;
+      transition: color 200ms ease, transform 200ms ease;
+    }
+    .nav-item-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #f2c97d, #f27844);
+      border-radius: 2px;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-item-link:hover {
+      color: #fbf5e6 !important;
+      transform: translateY(-1px);
+    }
+    .nav-item-link:hover::after,
+    .nav-neon-active::after {
+      transform: scaleX(1);
+    }
+    .nav-neon-active {
+      color: #f2c97d !important;
+    }
+
+    /* Double-ring editorial pill CTA */
+    .cta-pill {
+      background: var(--terracotta);
+      color: #fffaf2 !important;
+      box-shadow: 0 0 0 1px rgba(245, 238, 220, 0.72), 0 0 0 4px rgba(217, 93, 50, 0.25);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+    .cta-pill:hover {
+      background: var(--terracotta-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Vertical editorial edge tabs */
+    .edge-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.22em;
+    }
+
+    /* === STICKY MULTI-LAYER CINEMA PARALLAX HERO (ZERO CROP ARTIFACTS) === */
+    .px-scroll-track {
+      position: relative;
+      height: 165vh;
+    }
+    .px-sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #071913 0%, #0b261d 45%, #113529 100%);
+    }
+    .px-sky-glow {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 36% at 50% 48%, rgba(242, 201, 125, 0.14) 0%, rgba(242, 201, 125, 0) 70%);
+      will-change: transform;
+    }
+    .px-title-layer {
+      position: relative;
+      z-index: 5;
+      will-change: transform, opacity;
+    }
+    .px-building-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -14vh;
+      width: 100%;
+      height: 76vh;
+      object-fit: cover;
+      object-position: center 12%;
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 14%, #000 28%, #000 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 14%, #000 28%, #000 100%);
+    }
+    .px-bottom-seam {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 150px;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(9, 32, 24, 0) 0%, rgba(9, 32, 24, 0.78) 68%, #092018 100%);
+    }
+    @media (max-width: 767px) {
+      .px-scroll-track { height: 140vh; }
+      .px-building-layer { height: 62vh; bottom: -8vh; object-position: center 16%; }
+      .px-bottom-seam { height: 105px; }
+    }
+
+    /* === CONTINUOUS ATMOSPHERIC WORLD BELOW HERO === */
+    .landing-below {
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 35% at 15% 18%, rgba(212, 164, 89, 0.09) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 30% at 85% 55%, rgba(23, 92, 67, 0.24) 0%, transparent 70%),
+        linear-gradient(180deg, #092018 0%, #0d2b21 40%, #081d16 78%, #061510 100%);
+    }
+
+    /* Unified High-Contrast Editorial Cards (NO dark-on-dark bug!) */
+    .annida-card {
+      background: rgba(14, 46, 35, 0.78);
+      border: 1px solid rgba(212, 164, 89, 0.26);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, background-color 260ms ease;
+    }
+    .annida-card-hover:hover {
+      transform: translate3d(0, -4px, 0);
+      border-color: rgba(242, 120, 68, 0.55);
+      background: rgba(19, 63, 48, 0.88);
+    }
+    .annida-card-soft {
+      background: rgba(245, 238, 220, 0.06);
+      border: 1px solid rgba(245, 238, 220, 0.16);
+      border-radius: 16px;
+      transition: transform 260ms ease, border-color 260ms ease;
+    }
+    .annida-card-soft:hover {
+      transform: translate3d(0, -3px, 0);
+      border-color: rgba(212, 164, 89, 0.45);
+    }
+
+    /* Infinite Marquee Photo Gallery (Original Running Gallery Preserved!) */
+    @keyframes galleryScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(calc(-260px * 8 - 1.25rem * 8), 0, 0); }
+    }
+    .slider-track {
+      display: flex;
+      width: max-content;
+      animation: galleryScroll 32s linear infinite;
+      gap: 1.25rem;
+      will-change: transform;
+    }
+    .slider-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Pillars Marquee */
+    @keyframes marqueeDrift {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeDrift 34s linear infinite;
+      will-change: transform;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+
+    /* Luminous Floating Golden Star-Motes (Clearly Visible Twinkling Particles) */
+    @keyframes moteFloat {
+      0%   { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+      18%  { opacity: 0.95; }
+      52%  { transform: translate3d(14px, -78px, 0) scale(1.22); opacity: 0.72; }
+      82%  { opacity: 0.92; }
+      100% { transform: translate3d(-8px, -165px, 0) scale(0.85); opacity: 0; }
+    }
+    .gold-mote {
+      position: absolute;
+      width: var(--sz, 8px);
+      height: var(--sz, 8px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff8dc 0%, #f5d07a 42%, rgba(212, 164, 89, 0) 76%);
+      box-shadow: 0 0 12px 2px rgba(245, 208, 122, 0.48);
+      animation: moteFloat var(--dur, 10s) ease-in-out var(--del, 0s) infinite;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+    @keyframes leafSway {
+      0%, 100% { transform: rotate(-2.5deg) translate3d(0, 0, 0); }
+      50%      { transform: rotate(2.8deg) translate3d(6px, -6px, 0); }
+    }
+    .botanical-sway {
+      transform-origin: bottom center;
+      animation: leafSway 9s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes haloSpin {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .geom-halo-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: haloSpin 54s linear infinite;
+      will-change: transform;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50%      { transform: scale(1.35); opacity: 0.45; }
+    }
+    .sun-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseDot 2.8s ease-in-out infinite;
+    }
+
+    /* === SIGNATURE SMP ANNIDA PRELOADER CURTAIN === */
+    #page-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #0f2f24 0%, #071913 72%, #05110d 100%);
+      transition: transform 720ms cubic-bezier(0.76, 0, 0.24, 1), opacity 580ms ease;
+      will-change: transform, opacity;
+    }
+    #page-preloader.is-done {
+      transform: translate3d(0, -100%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes preArchDraw {
+      from { stroke-dashoffset: 420; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .pre-arch-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: preArchDraw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes preBarFill {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    .pre-bar-fill {
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: preBarFill 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes preLogoPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.05); }
+    }
+    .pre-logo-pulse {
+      animation: preLogoPulse 1.6s ease-in-out infinite;
+    }
+
+    /* === STAGGERED SLOW-REVEAL FOR HERO HEADLINE & CTAS === */
+    .hero-stagger {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+      transition: opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--hs-delay, 0ms);
+      will-change: transform, opacity;
+    }
+    body.hero-ready .hero-stagger {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Scroll Reveal (Repeatable when scrolling back up and down!) */
+    .sr-item {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--sr-delay, 0ms);
+      will-change: transform, opacity;
+    }
+    .sr-item.is-in {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Rhythm Timeline Nodes */
+    .rhythm-node {
+      transition: transform 220ms ease, background-color 220ms ease, border-color 220ms ease;
+    }
+    .rhythm-node.is-active {
+      background: rgba(217, 93, 50, 0.24);
+      border-color: #f27844;
+      transform: translate3d(0, -3px, 0);
+    }
+
+    /* Chapter Progress Rail */
+    .chapter-rail {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 7px;
+      border-radius: 9999px;
+      background: rgba(9, 32, 24, 0.80);
+      border: 1px solid rgba(212, 164, 89, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    @media (min-width: 1280px) { .chapter-rail { display: flex; } }
+    .ch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: rgba(245, 238, 220, 0.32);
+      transition: transform 220ms ease, background-color 220ms ease;
+    }
+    .ch-dot.is-active {
+      background: #f27844;
+      transform: scale(1.35);
+      box-shadow: 0 0 0 3px rgba(242, 120, 68, 0.28);
+    }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      #page-preloader { display: none !important; }
+      .hero-stagger, .sr-item { opacity: 1 !important; transform: none !important; }
+      .slider-track, .marquee-track, .gold-mote, .botanical-sway, .geom-halo-spin, .sun-pulse { animation: none !important; }
+    }
+  </style>
+  <script>
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted || document.body.classList.contains('page-fade-out')) {
+        document.body.classList.remove('page-fade-out');
+      }
+    });
+  </script>
 </head>
-<body class="text-slate-900 font-body-md min-h-screen flex flex-col overflow-x-hidden w-full bg-slate-50">
-  
-  <!-- Fixed Background Layer -->
-  <div class="fixed inset-0 z-[-1] bg-hero bg-cover bg-center"></div>
+<body id="landing-root" class="min-h-screen flex flex-col w-full">
 
-  <!-- Lapisan Terang (Overlay per DESIGN.md) -->
-  <div class="fixed inset-0 bg-slate-50/85 z-0 pointer-events-none"></div>
+  <!-- Signature SMP Annida Preloader Curtain (Animasi Tunggu Saat Masuk Halaman) -->
+  <div id="page-preloader" role="status" aria-label="Memuat halaman SMP Annida Al-Islamy">
+    <div class="relative flex flex-col items-center gap-4 px-6 text-center">
+      <div class="relative w-28 h-32 flex items-center justify-center">
+        <svg class="absolute inset-0 w-full h-full text-[#f2c97d]" viewBox="0 0 112 128" fill="none" aria-hidden="true">
+          <path class="pre-arch-path" d="M12 122 V52 C12 26 36 10 56 4 C76 10 100 26 100 52 V122 Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 118 V55 C22 35 40 21 56 16 C72 21 90 35 90 55 V118" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.45"/>
+        </svg>
+        <img src="./assets/logo/1.webp" alt="Logo SMP Annida" width="54" height="54" class="pre-logo-pulse w-14 h-14 object-contain rounded-xl bg-white/95 p-1.5 shadow-lg relative z-10 mt-3">
+      </div>
+      <div class="space-y-1">
+        <p class="font-serif-ed text-base sm:text-lg font-bold tracking-[0.14em] text-[#f2c97d] uppercase">SMP Annida Al-Islamy</p>
+        <p class="text-[11px] tracking-[0.2em] uppercase text-[#a7c4b5]">Sekolah Alam &amp; Tahfidz Terpadu</p>
+      </div>
+      <div class="w-44 h-[2px] rounded-full bg-[#f5eedc]/15 overflow-hidden mt-1">
+        <div class="pre-bar-fill h-full w-full bg-gradient-to-r from-[#d4a459] via-[#f2c97d] to-[#f27844]"></div>
+      </div>
+    </div>
+  </div>
 
-  <!-- Navbar (Floating Glassmorphism Header) -->
-  <header class="sticky top-6 z-50 flex justify-center px-4 w-full">
-    <div class="flex justify-between items-center px-6 md:px-8 py-3 w-full max-w-6xl bg-white/90 backdrop-blur-md border border-slate-200 shadow-lg rounded-2xl">
-      <!-- Logo -->
-      <a class="flex items-center gap-3 font-headline-md text-xl md:text-2xl font-bold text-slate-900 hover:opacity-90 transition-opacity" href="./index.html">
-        <img src="./assets/logo/1.webp" alt="Logo SMP Annida" width="40" height="40" fetchpriority="high" class="h-8 md:h-10 w-auto object-contain">
-        <span class="tracking-wide uppercase text-[1.05rem] md:text-xl text-slate-900">SMP ANNIDA</span>
+  <!-- Vertical Chapter Progress Rail (Desktop) -->
+  <nav class="chapter-rail" aria-label="Navigasi Bab Halaman">
+    <a href="#beranda" data-ch="beranda" class="ch-dot is-active" title="Beranda"></a>
+    <a href="#galeri" data-ch="galeri" class="ch-dot" title="Gallery Sekolah"></a>
+    <a href="#profil" data-ch="profil" class="ch-dot" title="Profil Sekolah"></a>
+    <a href="#akademik" data-ch="akademik" class="ch-dot" title="Akademik &amp; Ritme Santri"></a>
+    <a href="#kesiswaan" data-ch="kesiswaan" class="ch-dot" title="Kesiswaan &amp; Fasilitas"></a>
+    <a href="#berita" data-ch="berita" class="ch-dot" title="Warta &amp; PPDB"></a>
+    <a href="#kontak" data-ch="kontak" class="ch-dot" title="Kontak &amp; Lokasi"></a>
+  </nav>
+
+  <!-- Floating Animated Glassmorphism Navbar (Selalu Muncul di Semua Lebar Layar) -->
+  <header class="fixed top-4 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
+    <div id="main-nav-shell" class="nav-shell pointer-events-auto max-w-7xl mx-auto flex flex-wrap md:flex-nowrap justify-between items-center gap-x-3 gap-y-2 px-3.5 sm:px-5 lg:px-6 py-2.5 rounded-2xl bg-[#092018]/88 backdrop-blur-md border border-[#d4a459]/35 shadow-lg">
+      <a class="flex items-center gap-2 font-serif-ed text-sm lg:text-lg font-bold text-[#fbf5e6] hover:opacity-90 transition-opacity no-underline shrink-0" href="./index.html">
+        <img src="./assets/logo/1.webp" alt="Logo SMP Annida" width="36" height="36" fetchpriority="high" class="h-7 sm:h-8 lg:h-9 w-auto object-contain rounded-md bg-white/95 p-0.5">
+        <span class="tracking-wide uppercase">SMP ANNIDA</span>
       </a>
-      
-      <!-- Navigation Links -->
-      <nav class="hidden lg:flex gap-6 xl:gap-8 items-center text-[0.92rem] font-semibold text-slate-700">
-        <a class="scroll-link nav-neon-active pb-1 text-emerald-700" href="#beranda">Beranda</a>
-        <a class="scroll-link hover:text-emerald-700 transition-colors pb-1" href="#profil">Tentang Kami</a>
-        <a class="scroll-link hover:text-emerald-700 transition-colors pb-1" href="#akademik">Akademik</a>
-        <a class="scroll-link hover:text-emerald-700 transition-colors pb-1" href="#kesiswaan">Kesiswaan</a>
-        <a class="hover:text-emerald-700 transition-colors pb-1" href="./pages/ppdb/index.html">Portal PPDB</a>
-        <a class="scroll-link hover:text-emerald-700 transition-colors pb-1" href="#berita">Berita</a>
-        <a class="scroll-link hover:text-emerald-700 transition-colors pb-1" href="#kontak">Kontak</a>
+
+      <nav class="no-scrollbar order-3 md:order-2 w-full md:w-auto flex items-center justify-between sm:justify-center gap-2 sm:gap-5 lg:gap-7 overflow-x-auto text-[11px] sm:text-xs lg:text-[0.88rem] font-semibold text-[#d6e7de] pt-1.5 md:pt-0 border-t border-[#d4a459]/15 md:border-t-0" aria-label="Navigasi Utama">
+        <a class="scroll-link nav-item-link nav-neon-active pb-1 whitespace-nowrap" href="#beranda">Beranda</a>
+        <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#profil">Tentang Kami</a>
+        <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#akademik">Akademik</a>
+        <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#kesiswaan">Kesiswaan</a>
+        <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#berita">Berita</a>
+        <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#kontak">Kontak</a>
       </nav>
 
-      <!-- Portal Access CTA in Navbar -->
-      <div class="flex items-center gap-3">
-        <a href="./login.html" class="inline-flex items-center gap-1.5 text-xs md:text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 px-4 py-2 rounded-xl transition-all shadow-sm">
-          <span class="material-symbols-outlined text-[16px]">lock</span>
+      <div class="order-2 md:order-3 flex items-center gap-2 shrink-0">
+        <a href="./login.html" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold bg-[#133f30]/90 border border-[#d4a459]/45 text-[#fbf5e6] hover:bg-[#175c43] hover:-translate-y-0.5 px-3 lg:px-4 py-1.5 lg:py-2 rounded-xl transition-all no-underline whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px]">lock</span>
           <span>Login Portal</span>
         </a>
       </div>
     </div>
   </header>
 
-  <!-- Hero Content -->
-  <main id="beranda" class="flex-grow flex items-center justify-center relative z-10 px-4 py-24 min-h-[82vh]">
-    <div class="relative glass-panel-custom p-8 md:p-14 rounded-2xl text-center max-w-4xl overflow-hidden border border-slate-200 shadow-xl bg-white">
-      <!-- Ambient emerald glow behind headline -->
-      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      
-      <div class="relative z-10">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-6 shadow-sm">
-          <span class="material-symbols-outlined text-xs text-emerald-700">eco</span>
-          <span>Sekolah Alam &amp; Tahfidz Al-Qur'an Terpadu</span>
-        </div>
-        <h1 class="font-headline-md text-4xl md:text-6xl font-bold mb-4 leading-tight text-slate-900">
-          Website Resmi <br><span class="text-emerald-700">SMP Annida</span>
-        </h1>
-        <p class="text-lg md:text-xl text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-          <!-- TODO: Gelombang 2 copywriting -->
-          Pendidikan menengah berbasis Sekolah Alam terpadu dan pembinaan Tahfidz Al-Qur'an bersanad di Setu, Bekasi. Memadukan kurikulum nasional dan pembentukan adab Islami.
+  <!-- ==================== 1. STICKY MULTI-LAYER CINEMA PARALLAX HERO ==================== -->
+  <main id="beranda" class="px-scroll-track">
+    <div id="px-stage" class="px-sticky-stage">
+      <div id="px-sky" class="px-sky-glow" aria-hidden="true"></div>
+
+      <!-- Luminous Floating Golden Star-Motes in Hero Sky -->
+      <div class="absolute inset-0 pointer-events-none z-[4] overflow-hidden" aria-hidden="true">
+        <span class="gold-mote" style="left:8%;  top:26%; --sz:7px;  --dur:9s;    --del:0s;"></span>
+        <span class="gold-mote" style="left:16%; top:42%; --sz:10px; --dur:11.5s; --del:1.4s;"></span>
+        <span class="gold-mote" style="left:23%; top:22%; --sz:6px;  --dur:8.5s;  --del:2.6s;"></span>
+        <span class="gold-mote" style="left:31%; top:50%; --sz:9px;  --dur:12s;   --del:0.6s;"></span>
+        <span class="gold-mote" style="left:41%; top:18%; --sz:7px;  --dur:10s;   --del:3.1s;"></span>
+        <span class="gold-mote" style="left:58%; top:20%; --sz:8px;  --dur:9.5s;  --del:1.8s;"></span>
+        <span class="gold-mote" style="left:69%; top:44%; --sz:11px; --dur:12.5s; --del:0.3s;"></span>
+        <span class="gold-mote" style="left:77%; top:28%; --sz:7px;  --dur:8.8s;  --del:2.2s;"></span>
+        <span class="gold-mote" style="left:85%; top:48%; --sz:10px; --dur:11s;   --del:1.1s;"></span>
+        <span class="gold-mote" style="left:92%; top:30%; --sz:6px;  --dur:9.2s;  --del:3.4s;"></span>
+        <span class="gold-mote" style="left:12%; top:64%; --sz:8px;  --dur:10.5s; --del:2.0s;"></span>
+        <span class="gold-mote" style="left:88%; top:66%; --sz:9px;  --dur:11.2s; --del:0.9s;"></span>
+      </div>
+
+      <!-- Vertical Gold Edge Tabs (Desktop) -->
+      <a href="#profil" class="scroll-link hidden md:flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 z-20 px-2 py-5 bg-[#092018]/80 border border-l-0 border-[#d4a459]/70 rounded-r-md text-[11px] font-serif-ed text-[#d4a459] hover:bg-[#0f2f24] no-underline edge-tab">
+        PROGRAM
+      </a>
+      <a href="./login.html" class="hidden md:flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 z-20 px-2 py-5 bg-[#092018]/80 border border-r-0 border-[#d4a459]/70 rounded-l-md text-[11px] font-serif-ed text-[#d4a459] hover:bg-[#0f2f24] no-underline edge-tab">
+        PORTAL
+      </a>
+
+      <!-- Layer 2: Giant Editorial Headline sitting cleanly in the upper twilight sky (Staggered slow-reveal!) -->
+      <div id="px-title" class="px-title-layer max-w-5xl mx-auto px-5 text-center pt-28 md:pt-24 pb-[50vh] sm:pb-[53vh] space-y-2.5 sm:space-y-3">
+        <p class="hero-stagger text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-accent-gold" style="--hs-delay: 80ms;">
+          Sekolah Alam &amp; Tahfidz Al-Qur'an Terpadu • Setu, Bekasi
         </p>
-        
-        <!-- Focused CTA Buttons: Primary Action + Secondary Exploration -->
-        <div class="flex flex-col sm:flex-row justify-center items-center gap-4 flex-wrap">
-          <a href="./pages/ppdb/index.html" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 px-8 rounded-xl shadow-[0_4px_16px_rgba(21,128,61,0.25)] transition-all transform hover:-translate-y-0.5 text-base flex items-center justify-center gap-2">
+        <h1 class="hero-stagger font-poster text-3xl sm:text-5xl lg:text-[4rem] tracking-tight" style="--hs-delay: 220ms;">
+          <span class="block text-accent-gold">SMP ANNIDA AL-ISLAMY</span>
+        </h1>
+        <p class="hero-stagger font-serif-ed text-xs sm:text-base text-body-soft max-w-xl mx-auto leading-relaxed" style="--hs-delay: 360ms;">
+          Pendidikan menengah berbasis Sekolah Alam terpadu dan pembinaan Tahfidz Al-Qur'an bersanad. Memadukan kurikulum nasional dan pembentukan adab Islami.
+        </p>
+
+        <!-- Focused CTA Buttons -->
+        <div class="hero-stagger pt-1.5 flex flex-wrap items-center justify-center gap-3 sm:gap-4 relative z-30" style="--hs-delay: 500ms;">
+          <a href="./pages/ppdb/index.html" class="cta-pill min-h-[44px] px-6 sm:px-7 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 no-underline">
             <span>Daftar PPDB 2027/2028</span>
             <span class="material-symbols-outlined text-base">arrow_forward</span>
           </a>
-          <a href="#profil" class="w-full sm:w-auto scroll-link bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold py-3.5 px-6 rounded-xl transition-all text-base flex items-center justify-center gap-2">
-            <span>Pelajari Program Sekolah</span>
+          <a href="#profil" class="scroll-link min-h-[44px] px-5 rounded-full border border-[#fbf5e6]/40 bg-[#092018]/55 hover:bg-[#092018]/80 text-[#fbf5e6] text-xs sm:text-sm font-semibold inline-flex items-center no-underline transition-colors">
+            Pelajari Program Sekolah
           </a>
         </div>
 
-        <!-- Quick Access Portals Bar (WCAG AA Compliant) -->
-        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-600">
-          <span class="font-bold text-slate-800">Pintu Masuk Terpadu:</span>
-          <a href="./login.html" class="text-emerald-700 hover:text-emerald-900 font-semibold underline transition-colors">Login Siswa (Portal Siswa)</a>
-          <span class="text-slate-400">•</span>
-          <a href="./login.html" class="text-emerald-700 hover:text-emerald-900 font-semibold underline transition-colors">Login Guru</a>
-          <span class="text-slate-400">•</span>
-          <a href="./login.html" class="text-emerald-700 hover:text-emerald-900 font-semibold underline transition-colors">Login Orang Tua</a>
+        <!-- Quick Access Portals Bar -->
+        <div class="hero-stagger pt-0.5 flex flex-wrap items-center justify-center gap-3 text-xs text-body-soft" style="--hs-delay: 640ms;">
+          <span class="font-bold text-accent-gold">Pintu Masuk Terpadu:</span>
+          <a href="./login.html" class="text-[#fbf5e6] hover:text-[#f2c97d] underline font-semibold transition-colors">Login Siswa</a>
+          <span class="opacity-45">•</span>
+          <a href="./login.html" class="text-[#fbf5e6] hover:text-[#f2c97d] underline font-semibold transition-colors">Login Guru</a>
+          <span class="opacity-45">•</span>
+          <a href="./login.html" class="text-[#fbf5e6] hover:text-[#f2c97d] underline font-semibold transition-colors">Login Orang Tua</a>
+        </div>
+      </div>
+
+      <!-- Layer 3: Seamless Full-Bleed Golden-Hour Photo of Real SMP Annida Building (Zero Crop Artifacts!) -->
+      <img id="px-building" src="./assets/images/gedung_hero_parallax.webp" alt="Gedung SMP Annida Al Islamy 2 Islamic Boarding School Setu" width="1376" height="768" fetchpriority="high" class="px-building-layer" />
+      <div class="px-bottom-seam" aria-hidden="true"></div>
+
+      <!-- Bottom Wave Calendar Ruler -->
+      <div class="relative z-20 border-t border-[#f5eedc]/20 bg-[#092018]/85">
+        <div class="no-scrollbar max-w-5xl mx-auto px-6 py-3 flex items-center justify-between gap-4 overflow-x-auto text-xs font-serif-ed tracking-[0.18em] text-[#f5eedc]/80">
+          <span class="text-accent-orange font-bold">OKT</span>
+          <span class="text-accent-orange font-bold">NOV</span>
+          <span class="text-accent-orange font-bold">DES</span>
+          <span>JAN</span>
+          <span>FEB</span>
+          <span>MAR</span>
+          <span>APR</span>
+          <span>MEI</span>
+          <span>JUN</span>
+          <span>JUL</span>
+          <span class="hidden sm:inline tracking-normal text-accent-gold font-sans font-semibold">PPDB 2027/2028 Gelombang Utama Dibuka</span>
         </div>
       </div>
     </div>
   </main>
 
-
-  <!-- GALERI FASILITAS & KEGIATAN -->
-  <section class="py-12 px-6 lg:px-0 relative z-30 overflow-hidden mt-10">
-    <div class="max-w-7xl mx-auto mb-6 text-center">
-      <h2 class="font-headline-md text-3xl md:text-4xl text-slate-900 mb-2"><span class="text-emerald-700">Gallery</span> Sekolah</h2>
+  <!-- ==================== CONTINUOUS FULL-PAGE ATMOSPHERIC WORLD BELOW HERO ==================== -->
+  <div class="landing-below">
+    <!-- Ambient School Scenery Background Layer (Islamic Arches + Botanical Fronds + Rich Golden Star-Motes Field) -->
+    <div class="absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+      <svg id="px-arch-left" class="absolute -left-24 top-28 w-[420px] h-[560px] opacity-[0.08] text-[#d4a459]" viewBox="0 0 320 440" fill="none">
+        <path d="M20 430V180C20 95 95 30 160 12C225 30 300 95 300 180V430" stroke="currentColor" stroke-width="2"/>
+        <path d="M46 430V188C46 116 106 60 160 44C214 60 274 116 274 188V430" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 6"/>
+        <circle cx="160" cy="180" r="44" stroke="currentColor" stroke-width="1"/>
+        <polygon points="160,126 174,166 214,180 174,194 160,234 146,194 106,180 146,166" stroke="currentColor" stroke-width="1"/>
+      </svg>
+      <svg id="px-arch-right" class="absolute -right-28 top-[1050px] w-[460px] h-[600px] opacity-[0.075] text-[#f2c97d]" viewBox="0 0 320 440" fill="none">
+        <path d="M20 430V180C20 95 95 30 160 12C225 30 300 95 300 180V430" stroke="currentColor" stroke-width="2"/>
+        <path d="M54 430V192C54 124 110 72 160 56C210 72 266 124 266 192V430" stroke="currentColor" stroke-width="1.2"/>
+        <circle cx="160" cy="210" r="62" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
+      </svg>
+      <svg class="botanical-sway absolute left-0 top-[760px] w-44 h-64 opacity-[0.14] text-[#34d399]" viewBox="0 0 180 260" fill="none">
+        <path d="M-10 250C38 205 64 140 76 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M26 204C58 192 86 176 112 146" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M44 156C78 144 108 124 134 94" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="106" cy="148" rx="18" ry="6" transform="rotate(-32 106 148)" fill="currentColor" opacity="0.45"/>
+        <ellipse cx="126" cy="98" rx="16" ry="5" transform="rotate(-35 126 98)" fill="currentColor" opacity="0.4"/>
+      </svg>
+      <svg class="botanical-sway absolute right-0 top-[1850px] w-48 h-64 opacity-[0.13] text-[#d4a459]" style="animation-delay: -3.5s;" viewBox="0 0 180 260" fill="none">
+        <path d="M190 250C142 205 116 140 104 42" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M154 204C122 192 94 176 68 146" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M136 156C102 144 72 124 46 94" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="74" cy="148" rx="18" ry="6" transform="rotate(32 74 148)" fill="currentColor" opacity="0.4"/>
+        <ellipse cx="54" cy="98" rx="16" ry="5" transform="rotate(35 54 98)" fill="currentColor" opacity="0.35"/>
+      </svg>
+      <!-- 24 Luminous Floating Golden Star-Motes Distributed Across Full Page Height -->
+      <span class="gold-mote" style="left:6%;  top:5%;  --sz:9px;  --dur:10s;   --del:0s;"></span>
+      <span class="gold-mote" style="left:18%; top:9%;  --sz:12px; --dur:13s;   --del:1.8s;"></span>
+      <span class="gold-mote" style="left:36%; top:7%;  --sz:7px;  --dur:9.5s;  --del:0.7s;"></span>
+      <span class="gold-mote" style="left:64%; top:6%;  --sz:10px; --dur:11.5s; --del:2.5s;"></span>
+      <span class="gold-mote" style="left:84%; top:11%; --sz:8px;  --dur:10.2s; --del:1.1s;"></span>
+      <span class="gold-mote" style="left:93%; top:17%; --sz:11px; --dur:12.8s; --del:3.0s;"></span>
+      <span class="gold-mote" style="left:11%; top:22%; --sz:8px;  --dur:9.8s;  --del:2.1s;"></span>
+      <span class="gold-mote" style="left:29%; top:27%; --sz:11px; --dur:12.4s; --del:0.4s;"></span>
+      <span class="gold-mote" style="left:53%; top:24%; --sz:7px;  --dur:9.0s;  --del:3.3s;"></span>
+      <span class="gold-mote" style="left:75%; top:29%; --sz:10px; --dur:11.6s; --del:1.5s;"></span>
+      <span class="gold-mote" style="left:90%; top:35%; --sz:9px;  --dur:10.8s; --del:2.8s;"></span>
+      <span class="gold-mote" style="left:7%;  top:41%; --sz:12px; --dur:13.2s; --del:0.9s;"></span>
+      <span class="gold-mote" style="left:24%; top:47%; --sz:8px;  --dur:10.1s; --del:2.4s;"></span>
+      <span class="gold-mote" style="left:47%; top:45%; --sz:10px; --dur:11.9s; --del:1.2s;"></span>
+      <span class="gold-mote" style="left:71%; top:50%; --sz:7px;  --dur:8.9s;  --del:3.5s;"></span>
+      <span class="gold-mote" style="left:87%; top:55%; --sz:11px; --dur:12.5s; --del:0.6s;"></span>
+      <span class="gold-mote" style="left:14%; top:62%; --sz:9px;  --dur:10.4s; --del:1.9s;"></span>
+      <span class="gold-mote" style="left:39%; top:66%; --sz:12px; --dur:13.1s; --del:2.9s;"></span>
+      <span class="gold-mote" style="left:62%; top:64%; --sz:8px;  --dur:9.6s;  --del:0.3s;"></span>
+      <span class="gold-mote" style="left:82%; top:71%; --sz:10px; --dur:11.4s; --del:2.0s;"></span>
+      <span class="gold-mote" style="left:9%;  top:79%; --sz:11px; --dur:12.2s; --del:1.3s;"></span>
+      <span class="gold-mote" style="left:33%; top:84%; --sz:8px;  --dur:9.9s;  --del:3.1s;"></span>
+      <span class="gold-mote" style="left:58%; top:86%; --sz:10px; --dur:11.7s; --del:0.8s;"></span>
+      <span class="gold-mote" style="left:86%; top:91%; --sz:12px; --dur:12.9s; --del:2.3s;"></span>
     </div>
-    <div class="relative w-full max-w-7xl mx-auto glass-panel-custom rounded-2xl p-4 overflow-hidden border border-slate-200 shadow-xl bg-white">
-      <div class="slider-container overflow-hidden w-full">
-        <div class="slider-track flex gap-6">
-          <img src="./assets/images/aktivitas-1.webp" alt="Kegiatan Belajar Outdoor Siswa SMP Annida" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-2.webp" alt="Program Tahfidz Al-Qur'an Terpadu" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-3.webp" alt="Praktik Sains Sekolah Alam" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-4.webp" alt="Ekstrakurikuler Panahan dan Olahraga" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-5.webp" alt="Pembinaan Karakter dan Kemandirian" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-6.webp" alt="Kegiatan Literasi dan Diskusi Kelompok" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-7.webp" alt="Pembelajaran Proyek Lingkungan Hidup" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-8.webp" alt="Kebersamaan Ibadah Sholat Berjamaah" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-1.webp" alt="Kegiatan Belajar Outdoor Siswa SMP Annida" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-2.webp" alt="Program Tahfidz Al-Qur'an Terpadu" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-3.webp" alt="Praktik Sains Sekolah Alam" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-4.webp" alt="Ekstrakurikuler Panahan dan Olahraga" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-5.webp" alt="Pembinaan Karakter dan Kemandirian" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-6.webp" alt="Kegiatan Literasi dan Diskusi Kelompok" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-7.webp" alt="Pembelajaran Proyek Lingkungan Hidup" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
-          <img src="./assets/images/aktivitas-8.webp" alt="Kebersamaan Ibadah Sholat Berjamaah" width="250" height="150" loading="lazy" decoding="async" class="w-[250px] h-[150px] object-cover rounded-xl cursor-pointer hover:scale-105 transition-transform duration-300">
+
+    <!-- ==================== 2. RUNNING GALLERY SEKOLAH (MARQUEE SLIDER TETAP BERJALAN) ==================== -->
+    <section id="galeri" class="relative z-10 py-16 px-4 sm:px-6 overflow-hidden">
+      <div class="max-w-7xl mx-auto space-y-7">
+        <div class="text-center space-y-2 sr-item">
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block">Dokumentasi Asli Kampus</span>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Gallery</span> Sekolah</h2>
+          <p class="text-sm text-body-soft max-w-xl mx-auto">Kegiatan belajar outdoor, halaqah tahfidz, praktik sains alam, dan kebersamaan santri SMP Annida Setu.</p>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Profil Section -->
-  <section id="profil" class="relative z-10 py-20 px-6 bg-transparent border-t border-slate-200">
-    <div class="max-w-6xl mx-auto">
-      <div class="text-center mb-12">
-        <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-2">Identitas &amp; Visi Pendidikan</span>
-        <h2 class="font-headline-md text-3xl md:text-4xl font-bold text-slate-900"><span class="text-emerald-700">Profil</span> Sekolah</h2>
-      </div>
-      <div class="grid md:grid-cols-2 gap-8 items-stretch">
-        <div class="surface-card bg-white border border-slate-200 shadow-md p-8 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-4">
-              <span class="material-symbols-outlined text-sm text-emerald-700">flag</span>
-              <span>Arah Pendidikan</span>
+        <div class="annida-card p-4 sm:p-5 overflow-hidden sr-item" style="--sr-delay: 100ms;">
+          <div class="overflow-hidden w-full">
+            <div class="slider-track flex items-center">
+              <img src="./assets/images/aktivitas-1.webp" alt="Kegiatan Belajar Outdoor Siswa SMP Annida" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-2.webp" alt="Program Tahfidz Al-Qur'an Terpadu" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-3.webp" alt="Praktik Sains Sekolah Alam" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-4.webp" alt="Ekstrakurikuler Panahan dan Olahraga" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-5.webp" alt="Pembinaan Karakter dan Kemandirian" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-6.webp" alt="Kegiatan Literasi dan Diskusi Kelompok" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-7.webp" alt="Pembelajaran Proyek Lingkungan Hidup" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-8.webp" alt="Kebersamaan Ibadah Sholat Berjamaah" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <!-- Duplikasi untuk infinite marquee seamless -->
+              <img src="./assets/images/aktivitas-1.webp" alt="Kegiatan Belajar Outdoor Siswa SMP Annida" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-2.webp" alt="Program Tahfidz Al-Qur'an Terpadu" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-3.webp" alt="Praktik Sains Sekolah Alam" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-4.webp" alt="Ekstrakurikuler Panahan dan Olahraga" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-5.webp" alt="Pembinaan Karakter dan Kemandirian" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-6.webp" alt="Kegiatan Literasi dan Diskusi Kelompok" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-7.webp" alt="Pembelajaran Proyek Lingkungan Hidup" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
+              <img src="./assets/images/aktivitas-8.webp" alt="Kebersamaan Ibadah Sholat Berjamaah" width="260" height="165" loading="lazy" decoding="async" class="w-[260px] h-[165px] object-cover rounded-xl border border-[#d4a459]/25 hover:scale-105 transition-transform duration-300 shrink-0">
             </div>
-            <h3 class="text-2xl font-bold mb-4 text-slate-900">Visi &amp; Misi</h3>
-            <p class="text-slate-600 mb-4 leading-relaxed"><strong class="text-slate-900">Visi:</strong> Terwujudnya generasi Qur'ani yang cerdas, terampil, dan berakhlakul karimah dalam menghadapi tantangan global.</p>
-            <p class="text-slate-600 leading-relaxed"><strong class="text-slate-900">Misi:</strong> Menyelenggarakan pendidikan yang memadukan kurikulum nasional dan nilai-nilai Islam, serta membina karakter siswa melalui pembiasaan ibadah harian dan keteladanan akhlak.</p>
           </div>
         </div>
-        <div class="surface-card bg-white border border-slate-200 shadow-md p-8 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-4">
-              <span class="material-symbols-outlined text-sm text-emerald-700">history_edu</span>
-              <span>Latar Belakang</span>
-            </div>
-            <h3 class="text-2xl font-bold mb-4 text-slate-900">Sejarah Singkat</h3>
-            <p class="text-slate-600 leading-relaxed">SMP Annida didirikan dengan ikhtiar luhur memberikan alternatif pendidikan tingkat menengah yang memadukan keunggulan akademik, kemandirian karakter berbasis alam, dan pembentukan pondasi keislaman yang kokoh. Komitmen kami adalah mencetak generasi yang berdaya saing dan berakhlak mulia.</p>
-          </div>
-        </div>
+      </div>
+    </section>
+
+    <!-- Editorial School Pillars Marquee Ribbon -->
+    <div class="marquee-wrap relative z-10 overflow-hidden border-y border-[#d4a459]/25 py-3.5 bg-[#061510]/65" aria-hidden="true">
+      <div class="marquee-track flex items-center gap-10 text-xs sm:text-sm font-serif-ed tracking-[0.22em] text-accent-gold uppercase">
+        <span>Tahfidz Al-Qur'an</span><span class="text-accent-orange">✦</span>
+        <span>Adab &amp; Akhlak Mulia</span><span class="text-accent-orange">✦</span>
+        <span>Kurikulum Nasional SMP</span><span class="text-accent-orange">✦</span>
+        <span>Bahasa Arab &amp; Inggris</span><span class="text-accent-orange">✦</span>
+        <span>Asrama Pesantren Setu</span><span class="text-accent-orange">✦</span>
+        <span>Sains Terapan &amp; Alam</span><span class="text-accent-orange">✦</span>
+        <span>Tahfidz Al-Qur'an</span><span class="text-accent-orange">✦</span>
+        <span>Adab &amp; Akhlak Mulia</span><span class="text-accent-orange">✦</span>
+        <span>Kurikulum Nasional SMP</span><span class="text-accent-orange">✦</span>
+        <span>Bahasa Arab &amp; Inggris</span><span class="text-accent-orange">✦</span>
+        <span>Asrama Pesantren Setu</span><span class="text-accent-orange">✦</span>
+        <span>Sains Terapan &amp; Alam</span><span class="text-accent-orange">✦</span>
       </div>
     </div>
-  </section>
 
-
-  <!-- Akademik Section -->
-  <section id="akademik" class="relative z-10 py-20 px-6 border-t border-slate-200">
-    <div class="max-w-6xl mx-auto">
-      <div class="text-center mb-14">
-        <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-2">Standar Pembelajaran</span>
-        <h2 class="font-headline-md text-3xl md:text-4xl font-bold mb-3 text-slate-900"><span class="text-emerald-700">Akademik</span> &amp; Kurikulum</h2>
-        <p class="text-slate-600 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">Kombinasi kurikulum nasional terintegrasi dengan penguatan adab Islam dan kecakapan abad ke-21.</p>
-      </div>
-
-      <!-- Asymmetrical Dynamic Grid: Flagship Program + Supporting Pillars -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Flagship Tahfidz Card (Span 2 cols on Desktop) -->
-        <div class="lg:col-span-2 surface-card p-8 md:p-10 rounded-2xl border border-slate-200 border-l-4 border-l-emerald-600 flex flex-col justify-between shadow-sm bg-white">
-          <div>
-            <div class="flex items-center justify-between gap-4 mb-4">
-              <span class="material-symbols-outlined text-3xl text-emerald-700">auto_stories</span>
-              <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1 rounded-md border border-emerald-200">Program Utama</span>
+    <!-- ==================== 3. PROFIL SEKOLAH ==================== -->
+    <section id="profil" class="relative z-10 py-20 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12 sr-item">
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Identitas &amp; Visi Pendidikan</span>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Profil</span> Sekolah</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 items-stretch">
+          <article class="annida-card annida-card-hover p-8 flex flex-col justify-between sr-item" style="--sr-delay: 80ms;">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#175c43]/60 border border-[#6ee7b7]/30 text-accent-mint text-xs font-semibold mb-4">
+                <span class="material-symbols-outlined text-sm">flag</span>
+                <span>Arah Pendidikan</span>
+              </div>
+              <h3 class="font-serif-ed text-2xl font-bold mb-4">Visi &amp; Misi</h3>
+              <p class="text-body-soft mb-4 leading-relaxed text-sm sm:text-base"><strong class="text-[#fbf5e6]">Visi:</strong> Terwujudnya generasi Qur'ani yang cerdas, terampil, dan berakhlakul karimah dalam menghadapi tantangan global.</p>
+              <p class="text-body-soft leading-relaxed text-sm sm:text-base"><strong class="text-[#fbf5e6]">Misi:</strong> Menyelenggarakan pendidikan yang memadukan kurikulum nasional dan nilai-nilai Islam, serta membina karakter siswa melalui pembiasaan ibadah harian dan keteladanan akhlak.</p>
             </div>
-            <h4 class="text-2xl font-bold text-slate-900 mb-3">Islamic Studies &amp; Tahfidz Al-Qur'an</h4>
-            <p class="text-slate-600 text-sm md:text-base leading-relaxed mb-6">
-              Pembinaan tahfidz dengan metode talaqqi terstruktur, perbaikan makharijul huruf dan tajwid bersanad, serta pemahaman fiqih praktis ibadah harian santri. Santri dibimbing intensif setiap pagi dan petang untuk mencapai target hafalan mutqin.
+          </article>
+          <article class="annida-card annida-card-hover p-8 flex flex-col justify-between sr-item" style="--sr-delay: 160ms;">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d95d32]/25 border border-[#f27844]/40 text-accent-orange text-xs font-semibold mb-4">
+                <span class="material-symbols-outlined text-sm">history_edu</span>
+                <span>Latar Belakang</span>
+              </div>
+              <h3 class="font-serif-ed text-2xl font-bold mb-4">Sejarah Singkat</h3>
+              <p class="text-body-soft leading-relaxed text-sm sm:text-base">SMP Annida didirikan dengan ikhtiar luhur memberikan alternatif pendidikan tingkat menengah yang memadukan keunggulan akademik, kemandirian karakter berbasis alam, dan pembentukan pondasi keislaman yang kokoh. Komitmen kami adalah mencetak generasi yang berdaya saing dan berakhlak mulia.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. AKADEMIK, KURIKULUM & RITME HARIAN SANTRI ==================== -->
+    <section id="akademik" class="relative z-10 py-20 px-6 border-t border-[#f5eedc]/12">
+      <div class="max-w-6xl mx-auto space-y-12">
+        <div class="text-center sr-item">
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Standar Pembelajaran</span>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold mb-3"><span class="text-accent-mint">Akademik</span> &amp; Kurikulum</h2>
+          <p class="text-body-soft max-w-2xl mx-auto text-sm md:text-base leading-relaxed">Kombinasi kurikulum nasional terintegrasi dengan penguatan adab Islam dan kecakapan abad ke-21.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <article class="lg:col-span-2 annida-card annida-card-hover p-8 md:p-10 flex flex-col justify-between relative overflow-hidden sr-item" style="--sr-delay: 80ms;">
+            <!-- Subtle Rotating Geometric Octagram Halo -->
+            <svg class="geom-halo-spin absolute -right-16 -top-16 w-52 h-52 opacity-[0.10] text-[#d4a459] pointer-events-none" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <rect x="42" y="42" width="116" height="116" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="42" y="42" width="116" height="116" transform="rotate(45 100 100)" stroke="currentColor" stroke-width="1.2"/>
+              <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
+            </svg>
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-4 mb-4">
+                <span class="material-symbols-outlined text-3xl text-accent-mint">auto_stories</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-accent-gold bg-[#092018]/75 px-3 py-1 rounded-full border border-[#d4a459]/40">Program Utama</span>
+              </div>
+              <h3 class="font-serif-ed text-2xl font-bold mb-3">Islamic Studies &amp; Tahfidz Al-Qur'an</h3>
+              <p class="text-body-soft text-sm md:text-base leading-relaxed mb-6">
+                Pembinaan tahfidz dengan metode talaqqi terstruktur, perbaikan makharijul huruf dan tajwid bersanad, serta pemahaman fiqih praktis ibadah harian santri. Santri dibimbing intensif setiap pagi dan petang untuk mencapai target hafalan mutqin.
+              </p>
+            </div>
+            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-[#f5eedc]/15 text-xs">
+              <div>
+                <span class="text-body-muted block mb-1">Metode Hafalan</span>
+                <strong class="text-[#fbf5e6] text-sm">Talaqqi &amp; Tikrar</strong>
+              </div>
+              <div>
+                <span class="text-body-muted block mb-1">Target Santri</span>
+                <strong class="text-accent-gold text-sm">3 - 5 Juz Mutqin</strong>
+              </div>
+              <div>
+                <span class="text-body-muted block mb-1">Bahasa Pengantar</span>
+                <strong class="text-[#fbf5e6] text-sm">Arab &amp; Indonesia</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="annida-card annida-card-hover p-8 flex flex-col justify-between sr-item" style="--sr-delay: 160ms;">
+            <div>
+              <span class="material-symbols-outlined text-3xl text-accent-mint mb-4 block">science</span>
+              <h3 class="font-serif-ed text-xl font-bold mb-3">Kurikulum Merdeka</h3>
+              <p class="text-body-soft text-sm leading-relaxed">
+                Menerapkan pembelajaran berbasis proyek (P5) dan eksplorasi saintifik terbuka yang memacu nalar kritis, riset lingkungan, dan kemandirian berfikir.
+              </p>
+            </div>
+            <div class="pt-6 border-t border-[#f5eedc]/15 text-xs text-accent-gold font-semibold">
+              Fokus: Literasi, Numerasi, &amp; Karakter
+            </div>
+          </article>
+
+          <article class="lg:col-span-3 annida-card annida-card-hover p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 sr-item" style="--sr-delay: 200ms;">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-[#092018] border border-[#d4a459]/40 flex items-center justify-center text-accent-gold shrink-0">
+                <span class="material-symbols-outlined text-2xl">school</span>
+              </div>
+              <div>
+                <h3 class="font-serif-ed text-lg font-bold">Tenaga Pendidik Berdedikasi</h3>
+                <p class="text-body-soft text-sm mt-0.5">Guru dan ustadz lulusan perguruan tinggi terakreditasi dengan rasio pendampingan proporsional untuk memantau adab serta progres belajar santri.</p>
+              </div>
+            </div>
+            <a href="./pages/ppdb/about.html" class="shrink-0 text-xs font-bold text-accent-gold hover:text-white underline inline-flex items-center gap-1">
+              <span>Profil Guru &amp; Pengasuh</span>
+              <span class="material-symbols-outlined text-sm">chevron_right</span>
+            </a>
+          </article>
+        </div>
+
+        <!-- Animated Interactive Sun-to-Moon School Rhythm Arc -->
+        <div class="annida-card p-6 sm:p-8 space-y-6 sr-item" style="--sr-delay: 140ms;">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent-gold">Ritme Harian Santri</p>
+              <h3 class="font-serif-ed text-xl sm:text-2xl font-bold mt-1">Dari Subuh hingga Halaqah Maghrib</h3>
+            </div>
+            <p id="rhythm-live-caption" class="text-xs sm:text-sm text-accent-gold font-medium max-w-md">
+              05:00 Subuh &amp; Tahfidz: Setoran hafalan Al-Qur'an pagi dalam suasana asri Setu.
             </p>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-6 border-t border-slate-200 text-xs text-slate-600">
+
+          <div class="relative w-full overflow-hidden">
+            <svg class="w-full h-24 sm:h-28" viewBox="0 0 900 110" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="arcGrad" x1="0" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#d4a459" stop-opacity="0.35"/>
+                  <stop offset="50%" stop-color="#f27844" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#f2c97d" stop-opacity="0.45"/>
+                </linearGradient>
+              </defs>
+              <line x1="20" y1="92" x2="880" y2="92" stroke="rgba(245,238,220,0.16)" stroke-width="1" stroke-dasharray="4 6"/>
+              <path d="M 60 90 Q 450 -30 840 90" stroke="url(#arcGrad)" stroke-width="2.5" fill="none"/>
+              <circle cx="60" cy="90" r="5" fill="#d4a459"/>
+              <circle cx="255" cy="45" r="5" fill="#d4a459"/>
+              <circle cx="450" cy="30" r="5" fill="#f27844"/>
+              <circle cx="645" cy="45" r="5" fill="#d4a459"/>
+              <circle cx="840" cy="90" r="5" fill="#f2c97d"/>
+              <g id="rhythm-orb" style="transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);">
+                <circle cx="0" cy="0" r="14" fill="rgba(242,120,68,0.32)" class="sun-pulse"/>
+                <circle cx="0" cy="0" r="7" fill="#fbf5e6" stroke="#f27844" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" role="tablist" aria-label="Jadwal Harian SMP Annida">
+            <button type="button" data-rhythm="0" class="rhythm-node is-active text-left p-3 rounded-xl border border-[#f5eedc]/15 bg-[#092018]/65">
+              <span class="block text-[11px] font-bold text-accent-orange tabular">05:00</span>
+              <span class="block text-xs font-semibold text-[#fbf5e6] mt-0.5">Subuh &amp; Tahfidz</span>
+            </button>
+            <button type="button" data-rhythm="1" class="rhythm-node text-left p-3 rounded-xl border border-[#f5eedc]/15 bg-[#092018]/65">
+              <span class="block text-[11px] font-bold text-accent-gold tabular">07:30</span>
+              <span class="block text-xs font-semibold text-[#fbf5e6] mt-0.5">KBM Kurikulum</span>
+            </button>
+            <button type="button" data-rhythm="2" class="rhythm-node text-left p-3 rounded-xl border border-[#f5eedc]/15 bg-[#092018]/65">
+              <span class="block text-[11px] font-bold text-accent-gold tabular">12:30</span>
+              <span class="block text-xs font-semibold text-[#fbf5e6] mt-0.5">Dzuhur &amp; Sains</span>
+            </button>
+            <button type="button" data-rhythm="3" class="rhythm-node text-left p-3 rounded-xl border border-[#f5eedc]/15 bg-[#092018]/65">
+              <span class="block text-[11px] font-bold text-accent-gold tabular">15:30</span>
+              <span class="block text-xs font-semibold text-[#fbf5e6] mt-0.5">Ekskul &amp; Alam</span>
+            </button>
+            <button type="button" data-rhythm="4" class="rhythm-node col-span-2 sm:col-span-1 text-left p-3 rounded-xl border border-[#f5eedc]/15 bg-[#092018]/65">
+              <span class="block text-[11px] font-bold text-accent-gold tabular">18:30</span>
+              <span class="block text-xs font-semibold text-[#fbf5e6] mt-0.5">Halaqah Maghrib</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. KESISWAAN & FASILITAS ==================== -->
+    <section id="kesiswaan" class="relative z-10 py-20 px-6 border-t border-[#f5eedc]/12">
+      <div class="max-w-6xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-10 lg:gap-14 items-start">
+          <div class="annida-card annida-card-hover p-8 sr-item">
+            <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Kegiatan Santri</span>
+            <h2 class="font-serif-ed text-3xl font-bold mb-4"><span class="text-accent-mint">Kesiswaan</span> &amp; Ekstrakurikuler</h2>
+            <p class="text-body-soft mb-6 text-sm leading-relaxed">Wadah penyaluran bakat kepemimpinan, fisik, dan keagamaan untuk melatih kemandirian serta jiwa sosial santri.</p>
+            <ul class="space-y-3.5 text-sm text-[#fbf5e6]">
+              <li class="flex items-center gap-3"><span class="material-symbols-outlined text-accent-mint text-lg">check_circle</span><span>Organisasi Siswa Intra Sekolah (OSIS)</span></li>
+              <li class="flex items-center gap-3"><span class="material-symbols-outlined text-accent-mint text-lg">check_circle</span><span>Pramuka &amp; Kepanduan Karakter</span></li>
+              <li class="flex items-center gap-3"><span class="material-symbols-outlined text-accent-mint text-lg">check_circle</span><span>Rohani Islam (Rohis) &amp; Seni Hadroh</span></li>
+              <li class="flex items-center gap-3"><span class="material-symbols-outlined text-accent-mint text-lg">check_circle</span><span>Panahan Sunnah &amp; Futsal Prestasi</span></li>
+            </ul>
+          </div>
+
+          <div id="fasilitas" class="space-y-5 sr-item" style="--sr-delay: 120ms;">
             <div>
-              <span class="text-slate-500 block mb-1">Metode Hafalan</span>
-              <strong class="text-slate-900 text-sm">Talaqqi &amp; Tikrar</strong>
+              <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-1">Sarana Pendukung</span>
+              <h2 class="font-serif-ed text-3xl font-bold"><span class="text-accent-mint">Fasilitas</span> Kampus</h2>
             </div>
-            <div>
-              <span class="text-slate-500 block mb-1">Target Santri</span>
-              <strong class="text-slate-900 text-sm">3 - 5 Juz Mutqin</strong>
-            </div>
-            <div>
-              <span class="text-slate-500 block mb-1">Bahasa Pengantar</span>
-              <strong class="text-slate-900 text-sm">Arab &amp; Indonesia</strong>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="annida-card-soft p-5">
+                <span class="material-symbols-outlined text-accent-gold text-2xl mb-2 block">computer</span>
+                <div class="font-bold text-sm text-[#fbf5e6] mb-1">Lab Komputer &amp; CBT</div>
+                <div class="text-xs text-body-soft">Dukungan ujian digital mandiri dan literasi informatika.</div>
+              </div>
+              <div class="annida-card-soft p-5">
+                <span class="material-symbols-outlined text-accent-gold text-2xl mb-2 block">mosque</span>
+                <div class="font-bold text-sm text-[#fbf5e6] mb-1">Masjid &amp; Sentra Tahfidz</div>
+                <div class="text-xs text-body-soft">Pusat halaqah hafalan Qur'an dan shalat berjamaah harian.</div>
+              </div>
+              <div class="annida-card-soft p-5">
+                <span class="material-symbols-outlined text-accent-gold text-2xl mb-2 block">menu_book</span>
+                <div class="font-bold text-sm text-[#fbf5e6] mb-1">Ruang Baca &amp; Literasi</div>
+                <div class="text-xs text-body-soft">Koleksi referensi kitab kuning, ensiklopedia, dan sains.</div>
+              </div>
+              <div class="annida-card-soft p-5">
+                <span class="material-symbols-outlined text-accent-gold text-2xl mb-2 block">sports_soccer</span>
+                <div class="font-bold text-sm text-[#fbf5e6] mb-1">Area Olahraga Alam</div>
+                <div class="text-xs text-body-soft">Lapangan futsal, area panahan terbuka, dan outbound alam.</div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Pillar 2: Kurikulum Merdeka -->
-        <div class="surface-card p-8 rounded-2xl flex flex-col justify-between shadow-sm border border-slate-200 bg-white">
-          <div>
-            <span class="material-symbols-outlined text-3xl text-emerald-700 mb-4 block">science</span>
-            <h4 class="text-xl font-bold text-slate-900 mb-3">Kurikulum Merdeka</h4>
-            <p class="text-slate-600 text-sm leading-relaxed">
-              Menerapkan pembelajaran berbasis proyek (P5) dan eksplorasi saintifik terbuka yang memacu nalar kritis, riset lingkungan, dan kemandirian berfikir.
-            </p>
-          </div>
-          <div class="pt-6 border-t border-slate-200 text-xs text-slate-600 font-medium">
-            Fokus: Literasi, Numerasi, &amp; Karakter
-          </div>
+    <!-- ==================== 6. WARTA & PPDB ==================== -->
+    <section id="berita" class="relative z-10 py-20 px-6 border-t border-[#f5eedc]/12">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-10 sr-item">
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Pembaruan Resmi</span>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Warta</span> &amp; Informasi Sekolah</h2>
         </div>
-
-        <!-- Pillar 3: Tenaga Pendidik (Full Width Row on Desktop) -->
-        <div class="lg:col-span-3 surface-card p-6 md:p-8 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-200 shadow-sm bg-white">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-              <span class="material-symbols-outlined text-2xl">school</span>
+        <div class="annida-card annida-card-hover p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center justify-between sr-item" style="--sr-delay: 100ms;">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-[#092018] border border-[#d4a459]/45 flex items-center justify-center text-accent-orange shrink-0">
+              <span class="material-symbols-outlined text-2xl">campaign</span>
             </div>
             <div>
-              <h4 class="text-lg font-bold text-slate-900">Tenaga Pendidik Berdedikasi</h4>
-              <p class="text-slate-600 text-sm mt-0.5">Guru dan ustadz lulusan perguruan tinggi terakreditasi dengan rasio pendampingan proporsional untuk memantau adab serta progres belajar santri.</p>
+              <span class="text-xs font-bold text-accent-gold uppercase tracking-wider">Penerimaan Siswa Baru</span>
+              <h3 class="font-serif-ed text-xl font-bold mt-1 mb-2">Pendaftaran Santri Baru TP 2027/2028 Resmi Dibuka</h3>
+              <p class="text-body-soft text-xs md:text-sm leading-relaxed max-w-xl">Pendaftaran gelombang utama telah dibuka untuk Program Reguler dan Pondok Tahfidz. Kuota santri dibatasi untuk menjaga efektivitas pembinaan.</p>
             </div>
           </div>
-          <a href="./pages/ppdb/about.html" class="shrink-0 text-xs font-bold text-emerald-700 hover:text-emerald-800 underline flex items-center gap-1">
-            <span>Profil Guru &amp; Pengasuh</span>
-            <span class="material-symbols-outlined text-sm">chevron_right</span>
+          <a href="./pages/ppdb/index.html" class="cta-pill shrink-0 min-h-[44px] px-6 rounded-full text-sm font-bold inline-flex items-center whitespace-nowrap no-underline">
+            Daftar Sekarang
           </a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Kesiswaan & Fasilitas Section -->
-  <section id="kesiswaan" class="relative z-10 py-20 px-6 bg-slate-50/50 border-t border-slate-200">
-    <div class="max-w-6xl mx-auto">
-      <div class="grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
-        <!-- Kesiswaan -->
-        <div class="surface-card p-8 rounded-2xl shadow-sm border border-slate-200 bg-white">
-          <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-2">Kegiatan Santri</span>
-          <h2 class="font-headline-md text-3xl font-bold mb-4 text-slate-900"><span class="text-emerald-700">Kesiswaan</span> &amp; Ekstrakurikuler</h2>
-          <p class="text-slate-600 mb-6 text-sm leading-relaxed">Wadah penyaluran bakat kepemimpinan, fisik, dan keagamaan untuk melatih kemandirian serta jiwa sosial santri.</p>
-          <ul class="space-y-3.5 text-sm text-slate-700">
-            <li class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-emerald-700 text-lg">check_circle</span>
-              <span>Organisasi Siswa Intra Sekolah (OSIS)</span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-emerald-700 text-lg">check_circle</span>
-              <span>Pramuka &amp; Kepanduan Karakter</span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-emerald-700 text-lg">check_circle</span>
-              <span>Rohani Islam (Rohis) &amp; Seni Hadroh</span>
-            </li>
-            <li class="flex items-center gap-3">
-              <span class="material-symbols-outlined text-emerald-700 text-lg">check_circle</span>
-              <span>Panahan Sunnah &amp; Futsal Prestasi</span>
-            </li>
-          </ul>
+    <!-- ==================== 7. KONTAK & LOKASI KAMPUS ==================== -->
+    <section id="kontak" class="relative z-10 py-20 px-6 border-t border-[#f5eedc]/12">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-12 sr-item">
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Akses Komunikasi</span>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Kontak</span> &amp; Lokasi Kampus</h2>
         </div>
-
-        <!-- Fasilitas -->
-        <div id="fasilitas" class="space-y-4">
-          <div>
-            <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-1">Sarana Pendukung</span>
-            <h2 class="font-headline-md text-3xl font-bold mb-4 text-slate-900"><span class="text-emerald-700">Fasilitas</span> Kampus</h2>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="surface-card p-5 rounded-xl border border-slate-200 shadow-sm bg-white hover:border-emerald-500 transition-all">
-              <span class="material-symbols-outlined text-emerald-700 text-2xl mb-2 block">computer</span>
-              <div class="font-bold text-sm text-slate-900 mb-1">Lab Komputer &amp; CBT</div>
-              <div class="text-xs text-slate-600">Dukungan ujian digital mandiri dan literasi informatika.</div>
-            </div>
-            <div class="surface-card p-5 rounded-xl border border-slate-200 shadow-sm bg-white hover:border-emerald-500 transition-all">
-              <span class="material-symbols-outlined text-emerald-700 text-2xl mb-2 block">mosque</span>
-              <div class="font-bold text-sm text-slate-900 mb-1">Masjid &amp; Sentra Tahfidz</div>
-              <div class="text-xs text-slate-600">Pusat halaqah hafalan Qur'an dan shalat berjamaah harian.</div>
-            </div>
-            <div class="surface-card p-5 rounded-xl border border-slate-200 shadow-sm bg-white hover:border-emerald-500 transition-all">
-              <span class="material-symbols-outlined text-emerald-700 text-2xl mb-2 block">menu_book</span>
-              <div class="font-bold text-sm text-slate-900 mb-1">Ruang Baca &amp; Literasi</div>
-              <div class="text-xs text-slate-600">Koleksi referensi kitab kuning, ensiklopedia, dan sains.</div>
-            </div>
-            <div class="surface-card p-5 rounded-xl border border-slate-200 shadow-sm bg-white hover:border-emerald-500 transition-all">
-              <span class="material-symbols-outlined text-emerald-700 text-2xl mb-2 block">sports_soccer</span>
-              <div class="font-bold text-sm text-slate-900 mb-1">Area Olahraga Alam</div>
-              <div class="text-xs text-slate-600">Lapangan futsal, area panahan terbuka, dan outbound alam.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Berita Section -->
-  <section id="berita" class="relative z-10 py-20 px-6 border-t border-slate-200">
-    <div class="max-w-4xl mx-auto">
-      <div class="text-center mb-10">
-        <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-2">Pembaruan Resmi</span>
-        <h2 class="font-headline-md text-3xl md:text-4xl font-bold text-slate-900"><span class="text-emerald-700">Warta</span> &amp; Informasi Sekolah</h2>
-      </div>
-      <div class="surface-card p-6 md:p-8 rounded-2xl border border-slate-200 border-l-4 border-l-emerald-600 flex flex-col md:flex-row gap-6 items-center justify-between shadow-sm bg-white">
-        <div class="flex items-start gap-4">
-          <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-            <span class="material-symbols-outlined text-2xl">campaign</span>
-          </div>
-          <div>
-            <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Penerimaan Siswa Baru</span>
-            <h4 class="text-xl font-bold text-slate-900 mt-1 mb-2">Pendaftaran Santri Baru TP 2027/2028 Resmi Dibuka</h4>
-            <p class="text-slate-600 text-xs md:text-sm leading-relaxed max-w-xl">Pendaftaran gelombang utama telah dibuka untuk Program Reguler dan Pondok Tahfidz. Kuota santri dibatasi untuk menjaga efektivitas pembinaan.</p>
-          </div>
-        </div>
-        <a href="./pages/ppdb/index.html" class="shrink-0 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-6 rounded-xl text-sm transition-all shadow-sm whitespace-nowrap">
-          Daftar Sekarang
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Kontak & Lokasi Section -->
-  <section id="kontak" class="relative z-10 py-20 px-6 bg-slate-50/50 border-t border-slate-200">
-    <div class="max-w-6xl mx-auto">
-      <div class="text-center mb-12">
-        <span class="text-xs uppercase font-bold tracking-widest text-emerald-700 block mb-2">Akses Komunikasi</span>
-        <h2 class="font-headline-md text-3xl md:text-4xl font-bold text-slate-900"><span class="text-emerald-700">Kontak</span> &amp; Lokasi Kampus</h2>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        <!-- Contact details -->
-        <div class="surface-card rounded-2xl p-8 flex flex-col justify-between border border-slate-200 shadow-sm bg-white">
-          <div>
-            <h3 class="text-2xl font-bold text-slate-900 mb-4">Sekretariat Sekolah</h3>
-            <p class="text-slate-600 text-sm leading-relaxed mb-8">
-              Layanan informasi dan konsultasi pendaftaran terbuka setiap hari kerja (Senin - Sabtu, 08.00 - 15.30 WIB).
-            </p>
-            
-            <div class="space-y-4 text-sm">
-              <div class="flex items-start gap-3">
-                <span class="material-symbols-outlined text-emerald-700 mt-0.5">location_on</span>
-                <div>
-                  <span class="font-bold text-slate-900 block">Alamat Kampus</span>
-                  <span class="text-slate-600">Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp. Rawa Atug, Desa Cibening, Kec. Setu, Kabupaten Bekasi, Jawa Barat 17320</span>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          <div class="annida-card p-8 flex flex-col justify-between sr-item">
+            <div>
+              <h3 class="font-serif-ed text-2xl font-bold mb-4">Sekretariat Sekolah</h3>
+              <p class="text-body-soft text-sm leading-relaxed mb-8">
+                Layanan informasi dan konsultasi pendaftaran terbuka setiap hari kerja (Senin - Sabtu, 08.00 - 15.30 WIB).
+              </p>
+              <div class="space-y-4 text-sm">
+                <div class="flex items-start gap-3">
+                  <span class="material-symbols-outlined text-accent-gold mt-0.5">location_on</span>
+                  <div>
+                    <span class="font-bold text-[#fbf5e6] block">Alamat Sekolah &amp; Pesantren</span>
+                    <span class="text-body-soft">Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp. Rawa Atug, Desa Cibening, Kec. Setu, Kabupaten Bekasi, Jawa Barat 17320</span>
+                  </div>
                 </div>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <span class="material-symbols-outlined text-emerald-700">call</span>
-                <div>
-                  <span class="font-bold text-slate-900 block">Saluran Resmi</span>
-                  <span class="text-slate-600">+62 812-8957-5462 (Telepon &amp; WhatsApp Layanan)</span>
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-accent-gold">call</span>
+                  <div>
+                    <span class="font-bold text-[#fbf5e6] block">Saluran Resmi</span>
+                    <span class="text-body-soft">+62 819-1586-5383 (Ust. Alwan)</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          
-          <div class="border-t border-slate-200 pt-6 mt-8 flex flex-wrap gap-3 items-center">
-            <a href="https://wa.me/6281289575462" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-xl text-sm flex items-center gap-2 transition-all shadow-sm">
-              <span class="material-symbols-outlined text-base">chat</span>
-              <span>Hubungi WhatsApp</span>
-            </a>
-            <a href="tel:+6281289575462" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold py-2.5 px-5 rounded-xl text-sm transition-all flex items-center gap-2">
-              <span class="material-symbols-outlined text-base">phone</span>
-              <span>Panggilan Suara</span>
-            </a>
-            <a href="https://g.page/r/CZyYooMda2rDECE/review" target="_blank" rel="noopener noreferrer" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all flex items-center gap-1.5 shadow-sm">
-              <span class="material-symbols-outlined text-base">star</span>
-              <span>Ulasan Google</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Maps Facade Container (Zero Blocked Resources, Fast LCP) -->
-        <div class="surface-card rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white h-[380px] lg:h-auto min-h-[350px] relative flex flex-col items-center justify-center text-center p-6" id="map-container">
-          <div class="z-10 flex flex-col items-center max-w-sm">
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 mb-3 border border-emerald-200">
-              <span class="material-symbols-outlined text-2xl">pin_drop</span>
-            </div>
-            <h4 class="text-lg font-bold text-slate-900 mb-1">Lokasi Kampus SMP Annida</h4>
-            <p class="text-slate-600 text-xs mb-5 leading-relaxed">Gg. Al-Ikhlas No.47, Cibening, Setu, Bekasi, Jawa Barat</p>
-            <div class="flex flex-wrap gap-2 justify-center">
-              <button id="btn-load-map" type="button" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-4 rounded-xl text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer">
-                <span class="material-symbols-outlined text-sm">map</span>
-                <span>Buka Peta Interaktif</span>
-              </button>
-              <a href="https://maps.google.com/maps?q=Pondok%20Pesantren%20Annida%20Al%20Islamy%202%20Setu%20Bekasi" target="_blank" rel="noopener noreferrer" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold py-2 px-4 rounded-xl text-xs transition-all flex items-center gap-1">
-                <span>Buka di Google Maps</span>
-                <span class="material-symbols-outlined text-xs">open_in_new</span>
+            <div class="border-t border-[#f5eedc]/15 pt-6 mt-8 flex flex-wrap gap-3 items-center">
+              <a href="https://wa.me/6281915865383" target="_blank" rel="noopener noreferrer" class="cta-pill min-h-[44px] px-5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 no-underline">
+                <span class="material-symbols-outlined text-base">chat</span>
+                <span>Hubungi WhatsApp</span>
+              </a>
+              <a href="tel:+6281915865383" class="min-h-[44px] px-5 rounded-full border border-[#d4a459]/45 bg-[#092018]/65 hover:bg-[#133f30] text-[#fbf5e6] font-semibold text-xs sm:text-sm inline-flex items-center gap-2 no-underline transition-colors">
+                <span class="material-symbols-outlined text-base">phone</span>
+                <span>Panggilan Suara</span>
+              </a>
+              <a href="https://g.page/r/CZyYooMda2rDECE/review" target="_blank" rel="noopener noreferrer" class="min-h-[44px] px-4 rounded-full bg-[#d4a459]/20 border border-[#d4a459]/50 hover:bg-[#d4a459]/30 text-accent-gold font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 no-underline transition-colors">
+                <span class="material-symbols-outlined text-base">star</span>
+                <span>Ulasan Google</span>
               </a>
             </div>
           </div>
-          <div class="absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none" style="background-image: url('./assets/images/gedung_sekolah.webp');"></div>
+
+          <!-- Maps Facade Container -->
+          <div class="annida-card overflow-hidden h-[380px] lg:h-auto min-h-[350px] relative flex flex-col items-center justify-center text-center p-6 sr-item" style="--sr-delay: 120ms;" id="map-container">
+            <div class="relative z-10 flex flex-col items-center max-w-sm bg-[#092018]/80 backdrop-blur-md p-6 rounded-2xl border border-[#d4a459]/35">
+              <div class="w-12 h-12 rounded-xl bg-[#175c43]/60 flex items-center justify-center text-accent-gold mb-3 border border-[#d4a459]/40">
+                <span class="material-symbols-outlined text-2xl">pin_drop</span>
+              </div>
+              <h3 class="font-serif-ed text-lg font-bold mb-1">Lokasi Kampus SMP Annida</h3>
+              <p class="text-body-soft text-xs mb-5 leading-relaxed">Gg. Al-Ikhlas No.47, Cibening, Setu, Bekasi, Jawa Barat</p>
+              <div class="flex flex-wrap gap-2 justify-center">
+                <button id="btn-load-map" type="button" class="cta-pill min-h-[40px] px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm">map</span>
+                  <span>Buka Peta Interaktif</span>
+                </button>
+                <a href="https://maps.google.com/maps?q=Pondok%20Pesantren%20Annida%20Al%20Islamy%202%20Setu%20Bekasi" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-4 rounded-full border border-[#d4a459]/45 bg-[#092018]/75 hover:bg-[#133f30] text-[#fbf5e6] font-semibold text-xs inline-flex items-center gap-1 no-underline">
+                  <span>Buka di Google Maps</span>
+                  <span class="material-symbols-outlined text-xs">open_in_new</span>
+                </a>
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none" style="background-image: url('./assets/images/gedung_sekolah.webp');"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer class="relative z-10 py-8 text-center text-sm text-slate-600 bg-white border-t border-slate-200">
-    &copy; 2026 SMP Annida. Hak Cipta Dilindungi.<br>
-    <span class="text-xs mt-2 inline-block text-slate-500">Website Resmi Sistem Informasi Terpadu</span>
-  </footer>
+    <!-- ==================== 8. FOOTER WITH ARCHITECTURAL ARCH SKYLINE ==================== -->
+    <footer class="relative z-10 py-12 px-6 text-center text-sm text-body-soft border-t border-[#f5eedc]/15 bg-[#061510]/85 overflow-hidden">
+      <svg class="absolute inset-x-0 bottom-0 w-full h-24 opacity-[0.14] text-[#d4a459] pointer-events-none" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M0 120V78 C45 30 95 30 140 78 V120 M140 120V78 C185 30 235 30 280 78 V120 M280 120V78 C325 30 375 30 420 78 V120 M420 120V78 C465 30 515 30 560 78 V120 M560 120V78 C605 30 655 30 700 78 V120 M700 120V78 C745 30 795 30 840 78 V120 M840 120V78 C885 30 935 30 980 78 V120 M980 120V78 C1025 30 1075 30 1120 78 V120" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      <div class="relative z-10">
+        <p class="font-serif-ed text-base font-bold text-[#fbf5e6]">Yayasan Annida Al Islamy Setu</p>
+        <p class="text-xs text-body-muted mt-1">&copy; 2026 SMP Annida. Hak Cipta Dilindungi. Website Resmi Sistem Informasi Terpadu.</p>
+      </div>
+    </footer>
+  </div>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const sections = document.querySelectorAll('main#beranda, section[id], div#fasilitas');
-      const navLinks = document.querySelectorAll('.scroll-link');
-      
-      window.addEventListener('scroll', () => {
-        let current = '';
-        const scrollY = window.pageYOffset;
-        
-        sections.forEach(section => {
-          const sectionHeight = section.offsetHeight;
-          const sectionTop = section.offsetTop - 150; // offset untuk navbar yang melayang
-          if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-            current = section.getAttribute('id');
-          }
-        });
-        
-        if (scrollY < 100) current = 'beranda';
-        
-        navLinks.forEach(link => {
-          link.classList.remove('nav-neon-active');
-          link.classList.add('text-gray-200');
-          if (link.getAttribute('href') === '#' + current) {
-            link.classList.remove('text-gray-200');
-            link.classList.add('nav-neon-active');
-          }
-        });
-      });
-      
-      // Dynamic Map Loader (SEO-Friendly Facade)
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. Dynamic Map Loader (SEO-Friendly Facade)
       const mapContainer = document.getElementById('map-container');
       const btnLoadMap = document.getElementById('btn-load-map');
       if (btnLoadMap && mapContainer) {
@@ -632,39 +1129,132 @@
         });
       }
 
-      // Efek Transisi Keluar (Page Fade Out)
-      
-      
+      // 2. Interactive + Auto-Cycling Sun-to-Moon School Rhythm Arc
+      const stations = [
+        { x: 60,  y: 90, text: "05:00 Subuh & Tahfidz: Setoran hafalan Al-Qur'an pagi dalam suasana asri Setu." },
+        { x: 255, y: 45, text: "07:30 KBM Kurikulum: Pembelajaran SMP nasional, bahasa Arab, dan sains terapan." },
+        { x: 450, y: 30, text: "12:30 Dzuhur & Sains: Shalat berjamaah, makan siang teratur, dan praktik lab." },
+        { x: 645, y: 45, text: "15:30 Ekskul & Alam: Pramuka, panahan, olahraga, dan pembinaan karakter." },
+        { x: 840, y: 90, text: "18:30 Halaqah Maghrib: Murojaah hafalan santri pondok dan kajian adab malam." }
+      ];
+      const orb = document.getElementById('rhythm-orb');
+      const cap = document.getElementById('rhythm-live-caption');
+      const nodes = Array.from(document.querySelectorAll('.rhythm-node'));
+      if (orb && cap && nodes.length) {
+        let rIdx = 0;
+        let rTimer = null;
+        function setStation(i) {
+          rIdx = i;
+          const s = stations[i];
+          orb.style.transform = `translate(${s.x}px, ${s.y}px)`;
+          cap.textContent = s.text;
+          nodes.forEach((n, ni) => n.classList.toggle('is-active', ni === i));
+        }
+        function resetAuto() {
+          if (reduced) return;
+          clearInterval(rTimer);
+          rTimer = setInterval(() => setStation((rIdx + 1) % stations.length), 3600);
+        }
+        nodes.forEach((n, i) => n.addEventListener('click', () => { setStation(i); resetAuto(); }));
+        setStation(0);
+        resetAuto();
+      }
+
+      // 0. Preloader Curtain Exit + Trigger Hero Slow-Reveal
+      const preloader = document.getElementById('page-preloader');
+      function revealHeroAndHidePreloader() {
+        if (preloader) preloader.classList.add('is-done');
+        document.body.classList.add('hero-ready');
+      }
+      if (reduced) {
+        revealHeroAndHidePreloader();
+      } else {
+        const minWait = new Promise(r => setTimeout(r, 900));
+        const loadWait = document.readyState === 'complete'
+          ? Promise.resolve()
+          : new Promise(r => window.addEventListener('load', r, { once: true }));
+        Promise.race([
+          Promise.all([minWait, loadWait]),
+          new Promise(r => setTimeout(r, 1500))
+        ]).then(revealHeroAndHidePreloader);
+      }
+
+      // 3. Repeatable Scroll Reveal Observer (Replays cleanly when scrolling back up and down again!)
+      const srItems = document.querySelectorAll('.sr-item');
+      if (reduced || !('IntersectionObserver' in window)) {
+        srItems.forEach(el => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              en.target.classList.add('is-in');
+            } else if (en.boundingClientRect.top > window.innerHeight * 0.85) {
+              // Reset only when element leaves below the viewport so scrolling down again replays smoothly
+              en.target.classList.remove('is-in');
+            }
+          });
+        }, { threshold: 0.10, rootMargin: '0px 0px -24px 0px' });
+        srItems.forEach(el => io.observe(el));
+      }
+
+      // 4. Unified 60fps Deterministic Parallax + Active Chapter & Nav Scroll-Spy
+      const track = document.getElementById('beranda');
+      const sky = document.getElementById('px-sky');
+      const title = document.getElementById('px-title');
+      const bldg = document.getElementById('px-building');
+      const archL = document.getElementById('px-arch-left');
+      const archR = document.getElementById('px-arch-right');
+      const chDots = Array.from(document.querySelectorAll('.ch-dot'));
+      const navLinks = Array.from(document.querySelectorAll('.scroll-link'));
+      const navShell = document.getElementById('main-nav-shell');
+      const chIds = ['beranda', 'galeri', 'profil', 'akademik', 'kesiswaan', 'berita', 'kontak'];
+
+      let ticking = false;
+      function updateScroll() {
+        ticking = false;
+        const y = window.scrollY;
+        if (navShell) navShell.classList.toggle('is-scrolled', y > 36);
+
+        // Active Chapter & Navbar Link
+        const scrollMid = y + window.innerHeight * 0.4;
+        let activeId = 'beranda';
+        for (const cid of chIds) {
+          const el = document.getElementById(cid);
+          if (el && el.offsetTop <= scrollMid) activeId = cid;
+        }
+        chDots.forEach(d => d.classList.toggle('is-active', d.dataset.ch === activeId));
+        navLinks.forEach(link => {
+          link.classList.toggle('nav-neon-active', link.getAttribute('href') === '#' + activeId);
+        });
+
+        if (reduced) return;
+
+        // Hero Cinema Dolly-In & Multi-Speed Parallax (Computed from getBoundingClientRect so it is 100% identical on every scroll up & down!)
+        if (track && sky && title && bldg) {
+          const rect = track.getBoundingClientRect();
+          const maxTravel = Math.max(1, rect.height - window.innerHeight);
+          const p = Math.max(0, Math.min(1, -rect.top / maxTravel));
+          sky.style.transform = `translate3d(0, ${(p * 55).toFixed(1)}px, 0)`;
+          title.style.transform = `translate3d(0, ${(-p * 90).toFixed(1)}px, 0)`;
+          title.style.opacity = String(Math.max(0.08, 1 - p * 1.15).toFixed(2));
+          bldg.style.transform = `translate3d(0, ${(-p * 17).toFixed(2)}vh, 0) scale(${(1 + p * 0.08).toFixed(3)})`;
+        }
+
+        // Below-the-fold Islamic Arch Parallax Drift
+        const belowY = Math.max(0, y - window.innerHeight);
+        if (archL) archL.style.transform = `translate3d(0, ${(belowY * 0.14).toFixed(1)}px, 0)`;
+        if (archR) archR.style.transform = `translate3d(0, ${(-belowY * 0.10).toFixed(1)}px, 0)`;
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+      }, { passive: true });
+      updateScroll();
     });
   </script>
   <script type="module" src="./js/core/theme.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const menuBtn = document.getElementById('mobile-menu-btn');
-      const drawer = document.getElementById('mobile-nav-drawer');
-      const closeBtn = document.getElementById('mobile-drawer-close');
-      const mobileLinks = document.querySelectorAll('.mobile-nav-link');
-
-      if (menuBtn && drawer && closeBtn) {
-        menuBtn.addEventListener('click', () => {
-          drawer.classList.remove('hidden');
-          drawer.classList.add('flex');
-          document.body.style.overflow = 'hidden';
-        });
-
-        const closeDrawer = () => {
-          drawer.classList.add('hidden');
-          drawer.classList.remove('flex');
-          document.body.style.overflow = '';
-        };
-
-        closeBtn.addEventListener('click', closeDrawer);
-        mobileLinks.forEach(link => link.addEventListener('click', closeDrawer));
-      }
-    });
-  </script>
-
 </body>
 </html>
-
