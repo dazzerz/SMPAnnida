@@ -1290,14 +1290,21 @@ body,
     min-width: 236px !important;
     max-width: 236px !important;
     height: 100vh !important;
-    position: -webkit-sticky !important;
-    position: sticky !important;
+    position: fixed !important;
     top: 0 !important;
-    align-self: flex-start !important;
-    flex-shrink: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
     background: linear-gradient(180deg, #092018 0%, #061510 100%) !important;
     border-right: 1px solid rgba(212, 164, 89, 0.24) !important;
     box-shadow: 4px 0 24px rgba(6, 21, 16, 0.14) !important;
+  }
+
+  .sidebar.split-rail-container ~ .main-content {
+    margin-left: 236px !important;
+    width: calc(100% - 236px) !important;
+    max-width: calc(100% - 236px) !important;
   }
 
   .annida-sidebar-brand .sidebar-close-btn {
@@ -1539,26 +1546,30 @@ body,
 }
 
 .annida-user-widget {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-width: 0;
-  flex: 1;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
 }
 
-.annida-user-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(242, 201, 125, 0.16);
-  border: 1px solid rgba(242, 201, 125, 0.45);
-  color: #f2c97d;
-  font-weight: 800;
-  font-size: 0.78rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.annida-user-avatar,
+.sidebar .annida-user-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  background: rgba(242, 201, 125, 0.18) !important;
+  border: 1px solid rgba(242, 201, 125, 0.5) !important;
+  color: #f2c97d !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 
 .annida-user-info {
@@ -1566,18 +1577,20 @@ body,
   overflow: hidden;
 }
 
-.annida-user-name {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #fbf5e6;
+.annida-user-name,
+.sidebar #nav-user-name {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  color: #fbf5e6 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.annida-user-email {
-  font-size: 0.64rem;
-  color: #9ec0b1;
+.annida-user-email,
+.sidebar #nav-user-email {
+  font-size: 0.64rem !important;
+  color: #a8c7ba !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
