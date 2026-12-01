@@ -116,13 +116,18 @@
       --terracotta-dark: #b84822;
     }
 
-    html {
+    html#top-html {
       scroll-behavior: smooth;
       scroll-padding-top: 96px;
+      overflow-x: clip !important;
+      background-color: var(--pine-900) !important;
+      background-image: none !important;
     }
-    body#landing-root {
+    html#top-html body#landing-root {
       margin: 0;
-      background-color: var(--pine-900);
+      overflow-x: clip !important;
+      background-color: var(--pine-900) !important;
+      background-image: none !important;
       color: var(--cream);
       font-family: "Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       animation: pageFadeIn 0.4s ease-out forwards;
@@ -249,6 +254,7 @@
     .px-scroll-track {
       position: relative;
       height: 165vh;
+      background: #092018;
     }
     .px-sticky-stage {
       position: sticky;
