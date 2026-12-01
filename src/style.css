@@ -4,3 +4,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* R-39: Interaction affordances (override Tailwind preflight cursor: default on buttons) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast visible keyboard focus ring (5.02:1 on white, 6.81:1 on green sidebar) */
+  :is(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"]):focus-visible {
+    outline: 2px solid #15803d;
+    outline-offset: 2px;
+  }
+
+  :is(.sidebar, #student-sidebar, .student-bottom-nav) :is(a[href], button, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #f0fdf4;
+    outline-offset: 2px;
+  }
+}
+
+/* R-39: Respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

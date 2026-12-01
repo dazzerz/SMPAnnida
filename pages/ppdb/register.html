@@ -129,7 +129,7 @@
   <header class="bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border-b border-slate-200 dark:border-white/10 py-4 px-6 sticky top-0 z-50">
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <a class="flex items-center gap-2 font-headline-md text-2xl font-bold text-slate-900 dark:text-white" href="index.html">
-        <img src="../../assets/logo/1.webp" alt="Logo" class="h-9 w-auto object-contain">
+        <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" width="36" height="36" class="h-9 w-auto object-contain">
         <span>SMP Annida</span>
       </a>
       <div class="flex items-center gap-3">
@@ -278,30 +278,30 @@
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Program Reguler -->
-            <div class="prog-card border-2 border-emerald-600 bg-emerald-50/80 rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all" id="card-reguler" onclick="selectProgram('reguler')">
+            <button type="button" class="prog-card border-2 border-emerald-600 bg-emerald-50/80 rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all text-left w-full" id="card-reguler" onclick="selectProgram('reguler')">
               <div class="flex justify-between items-center mb-4">
-                <span class="material-symbols-outlined text-4xl text-emerald-700">school</span>
-                <span class="material-symbols-outlined text-2xl text-emerald-700 font-bold" id="check-reguler">check_circle</span>
+                <span class="material-symbols-outlined text-4xl text-emerald-700" aria-hidden="true">school</span>
+                <span class="material-symbols-outlined text-2xl text-emerald-700 font-bold" id="check-reguler" aria-hidden="true">check_circle</span>
               </div>
               <h4 class="text-lg font-bold text-slate-900 mb-2">Program Reguler</h4>
               <p class="text-xs text-slate-600 leading-normal mb-4">Pendidikan umum formal inklusif berbasis Sekolah Alam harian (pulang sore). Tanpa asrama.</p>
               <div class="text-xs text-emerald-800 font-bold border-t border-emerald-200 pt-3">
                 SPP Bulanan: Rp 425.000
               </div>
-            </div>
+            </button>
             
             <!-- Program Pondok -->
-            <div class="prog-card border border-slate-200 bg-slate-50/60 rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all" id="card-pondok" onclick="selectProgram('pondok')">
+            <button type="button" class="prog-card border border-slate-200 bg-slate-50/60 rounded-2xl p-6 cursor-pointer hover:shadow-xl transition-all text-left w-full" id="card-pondok" onclick="selectProgram('pondok')">
               <div class="flex justify-between items-center mb-4">
-                <span class="material-symbols-outlined text-4xl text-slate-500">home_work</span>
-                <span class="material-symbols-outlined text-2xl text-slate-400" id="check-pondok">radio_button_unchecked</span>
+                <span class="material-symbols-outlined text-4xl text-slate-500" aria-hidden="true">home_work</span>
+                <span class="material-symbols-outlined text-2xl text-slate-400" id="check-pondok" aria-hidden="true">radio_button_unchecked</span>
               </div>
               <h4 class="text-lg font-bold text-slate-900 mb-2">Program Pondok (Boarding)</h4>
               <p class="text-xs text-slate-600 leading-normal mb-4">Sekolah umum formal terintegrasi asrama 24 jam dengan fokus bimbingan Tahfidz Al-Qur'an intensif.</p>
               <div class="text-xs text-emerald-800 font-bold border-t border-slate-200 pt-3">
                 SPP Bulanan: Rp 1.100.000
               </div>
-            </div>
+            </button>
           </div>
         </div>
 
