@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="light" data-theme="light">
+<html id="login-html" lang="id" class="light" data-theme="light">
 <head>
   <script>/* Kill-switch: bebaskan perangkat dari Service Worker & cache PWA lama */if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(s=>s.unregister()))}if('caches' in window){caches.keys().then(k=>k.forEach(c=>caches.delete(c)))}</script>
   <!-- Defensive Content Security Policy & Security Meta -->
@@ -45,15 +45,20 @@
       font-family: 'Literata', serif;
     }
 
-    body {
-      background-color: #f8fafc;
-      color: #0f172a;
+    html#login-html,
+    html#login-html body#login-root {
+      background-color: #071913 !important;
+      background-image:
+        radial-gradient(ellipse 68% 45% at 15% 15%, rgba(212, 164, 89, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 85%, rgba(23, 92, 67, 0.28) 0%, transparent 65%),
+        linear-gradient(160deg, #071913 0%, #0c291f 52%, #061510 100%) !important;
+      color: #fbf5e6;
       min-height: 100vh;
-      animation: pageFadeIn 0.3s ease-out forwards;
+      animation: pageFadeIn 0.35s ease-out forwards;
     }
 
     @keyframes pageFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -62,33 +67,67 @@
       transition: opacity 0.25s ease-out;
     }
 
-    /* Ambient Glow */
-    .bg-mesh-pattern {
-      background-image: 
-        radial-gradient(at 15% 15%, rgba(16, 185, 129, 0.08) 0px, transparent 45%),
-        radial-gradient(at 85% 85%, rgba(6, 78, 59, 0.08) 0px, transparent 50%),
-        radial-gradient(at 50% 50%, #f8fafc 0px, #f8fafc 100%);
+    /* Subtle Twilight Building Backdrop */
+    .login-bg-photo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: url('./assets/images/gedung_hero_parallax.webp');
+      background-size: cover;
+      background-position: center bottom;
+      opacity: 0.22;
+      filter: blur(2px);
+      pointer-events: none;
     }
 
-    /* Light Theme Auth Card */
+    /* Floating Golden Star-Motes matching Landing Page */
+    @keyframes loginMote {
+      0%   { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      20%  { opacity: 0.9; }
+      80%  { opacity: 0.85; }
+      100% { transform: translate3d(12px, -130px, 0) scale(1.1); opacity: 0; }
+    }
+    .login-mote {
+      position: fixed;
+      width: var(--sz, 8px);
+      height: var(--sz, 8px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff8dc 0%, #f5d07a 45%, rgba(212, 164, 89, 0) 76%);
+      box-shadow: 0 0 12px 2px rgba(245, 208, 122, 0.45);
+      animation: loginMote var(--dur, 10s) ease-in-out var(--del, 0s) infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Unified 2-Column Editorial Auth Card */
     .login-main-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-      color: #0f172a;
+      background: #fcfaf4;
+      border: 1px solid rgba(212, 164, 89, 0.42);
+      box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.55);
+      color: #131c17;
     }
 
     .login-left-col {
-      background: #f8fafc;
-      border-color: #e2e8f0;
+      background: linear-gradient(170deg, #092018 0%, #0f2f24 62%, #081c15 100%);
+      border-color: rgba(212, 164, 89, 0.28);
+      color: #fbf5e6;
     }
 
-    /* Adaptive Input */
+    /* Double-ID specificity so css/theme/layout.css never turns left-column headings dark! */
+    html#login-html body#login-root .login-left-col h1,
+    html#login-html body#login-root .login-left-col h2 {
+      color: #fbf5e6 !important;
+    }
+    html#login-html body#login-root .login-right-col h3 {
+      color: #092018 !important;
+    }
+
+    /* Warm Ivory Adaptive Input */
     .auth-input {
       width: 100%;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
+      border: 1px solid #d4cbb8;
+      color: #131c17;
       padding: 0.85rem 1rem;
       min-height: 44px;
       border-radius: 0.75rem;
@@ -97,12 +136,24 @@
       transition: all 0.2s ease;
     }
     .auth-input:focus {
-      border-color: #15803d;
+      border-color: #0f3d2e;
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.2);
+      box-shadow: 0 0 0 3px rgba(212, 164, 89, 0.28);
     }
     .auth-input::placeholder {
-      color: #64748b;
+      color: #7c857e;
+    }
+
+    /* Double-ring editorial primary CTA matching Landing Page */
+    .btn-submit-annida {
+      background: #d95d32;
+      color: #fffaf2 !important;
+      box-shadow: 0 0 0 1px rgba(245, 238, 220, 0.6), 0 8px 20px rgba(217, 93, 50, 0.28);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+    .btn-submit-annida:hover {
+      background: #b84822;
+      transform: translateY(-1px);
     }
 
     /* Spinner Animation */
@@ -119,90 +170,98 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    @media (prefers-reduced-motion: reduce) {
+      .login-mote { animation: none !important; }
+    }
   </style>
 
   <!-- PWA & Mobile Meta -->
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#092018" />
   <link rel="apple-touch-icon" href="/logo_1x1.png" />
   <script type="module" src="/js/core/pwa.js"></script>
   <link rel="preload" href="css/theme.css" as="style">
 </head>
-<body class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8 relative overflow-x-hidden overflow-y-auto w-full">
+<body id="login-root" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 lg:p-8 relative overflow-x-hidden overflow-y-auto w-full">
 
-  <!-- Subtle Ambient Glow Orbs -->
-  <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-  <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none"></div>
+  <!-- Twilight School Building Backdrop + Floating Golden Star-Motes -->
+  <div class="login-bg-photo" aria-hidden="true"></div>
+  <span class="login-mote" style="left:8%; top:22%; --sz:8px; --dur:10s; --del:0s;" aria-hidden="true"></span>
+  <span class="login-mote" style="left:19%; top:76%; --sz:10px; --dur:12s; --del:1.4s;" aria-hidden="true"></span>
+  <span class="login-mote" style="left:84%; top:26%; --sz:9px; --dur:11s; --del:0.8s;" aria-hidden="true"></span>
+  <span class="login-mote" style="left:91%; top:68%; --sz:11px; --dur:13s; --del:2.2s;" aria-hidden="true"></span>
+  <span class="login-mote" style="left:48%; top:12%; --sz:7px; --dur:9.5s; --del:1.8s;" aria-hidden="true"></span>
+  <span class="login-mote" style="left:65%; top:88%; --sz:9px; --dur:11.5s; --del:0.5s;" aria-hidden="true"></span>
 
   <!-- UNIFIED 2-COLUMN CARD CONTAINER -->
-  <main class="max-w-5xl w-full mx-auto my-auto login-main-card backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:min-h-[580px] min-h-0 relative z-10">
+  <main class="max-w-5xl w-full mx-auto my-auto login-main-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:min-h-[580px] min-h-0 relative z-10">
     
     <!-- ========================================================================= -->
-    <!-- SISI KIRI (lg:col-span-5): BRANDING & INFORMASI SINGKAT -->
+    <!-- SISI KIRI (lg:col-span-5): BRANDING DEEP PINE & EMAS ANTIK -->
     <!-- ========================================================================= -->
     <div class="lg:col-span-5 login-left-col p-5 sm:p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r relative overflow-hidden">
       
       <!-- Top Branding -->
       <div class="space-y-3 lg:space-y-4">
         <div class="flex items-center gap-3">
-          <img src="/assets/logo/1.webp" alt="Logo SMP Annida" width="48" height="48" fetchpriority="high" class="w-10 h-10 lg:w-12 lg:h-12 object-contain drop-shadow" onerror="this.onerror=null; this.src='/logo_1x1.png';">
+          <img src="/assets/logo/1.webp" alt="Logo SMP Annida" width="48" height="48" fetchpriority="high" class="w-10 h-10 lg:w-12 lg:h-12 object-contain rounded-xl bg-white/95 p-1 shadow" onerror="this.onerror=null; this.src='/logo_1x1.png';">
           <div>
-            <h1 class="font-serif-annida text-base lg:text-lg font-bold text-slate-900 tracking-tight uppercase">SMP Annida</h1>
-            <span class="text-[0.65rem] uppercase tracking-wider font-bold text-emerald-700 block">Al-Islamy Setu Bekasi</span>
+            <h1 class="font-serif-annida text-base lg:text-lg font-bold tracking-tight uppercase">SMP Annida</h1>
+            <span class="text-[0.65rem] uppercase tracking-[0.18em] font-bold text-[#f2c97d] block">Al-Islamy Setu Bekasi</span>
           </div>
         </div>
         
         <div class="space-y-1">
-          <h2 class="text-xs lg:text-sm font-bold text-slate-800">Sistem Informasi Akademik Terpadu</h2>
-          <p class="text-[0.75rem] lg:text-xs text-slate-600 leading-relaxed hidden sm:block">
+          <h2 class="text-xs lg:text-sm font-bold">Sistem Informasi Akademik Terpadu</h2>
+          <p class="text-[0.75rem] lg:text-xs text-[#c7ddd2] leading-relaxed hidden sm:block">
             Akses satu pintu untuk seluruh civitas akademika dan layanan pendidikan Islam.
           </p>
         </div>
       </div>
 
-      <!-- Center Role Access Chips (Desktop Only: lg:block, completely hidden on mobile to avoid push-down) -->
+      <!-- Center Role Access Chips (Desktop Only) -->
       <div class="my-6 space-y-2.5 hidden lg:block">
-        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#061812]/65 border border-[#d4a459]/25">
+          <div class="w-7 h-7 rounded-lg bg-[#175c43]/60 text-[#f2c97d] flex items-center justify-center shrink-0 border border-[#d4a459]/35">
             <span class="material-symbols-outlined text-sm">school</span>
           </div>
           <div class="text-xs">
-            <span class="font-bold text-slate-900 block">Portal Siswa</span>
-            <span class="text-[0.68rem] text-slate-600">Jadwal, Presensi, Tahfidz & Materi</span>
+            <span class="font-bold text-[#fbf5e6] block">Portal Siswa</span>
+            <span class="text-[0.68rem] text-[#b9d4c7]">Jadwal, Presensi, Tahfidz &amp; Materi</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-200">
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#061812]/65 border border-[#d4a459]/25">
+          <div class="w-7 h-7 rounded-lg bg-[#175c43]/60 text-[#f2c97d] flex items-center justify-center shrink-0 border border-[#d4a459]/35">
             <span class="material-symbols-outlined text-sm">co_present</span>
           </div>
           <div class="text-xs">
-            <span class="font-bold text-slate-900 block">Portal Guru & Staf</span>
-            <span class="text-[0.68rem] text-slate-600">Jurnal Mengajar, Absensi & Rapor</span>
+            <span class="font-bold text-[#fbf5e6] block">Portal Guru &amp; Staf</span>
+            <span class="text-[0.68rem] text-[#b9d4c7]">Jurnal Mengajar, Absensi &amp; Rapor</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center shrink-0 border border-purple-200">
+        <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#061812]/65 border border-[#d4a459]/25">
+          <div class="w-7 h-7 rounded-lg bg-[#d95d32]/30 text-[#f2c97d] flex items-center justify-center shrink-0 border border-[#f27844]/40">
             <span class="material-symbols-outlined text-sm">family_restroom</span>
           </div>
           <div class="text-xs">
-            <span class="font-bold text-slate-900 block">Wali Murid PPDB</span>
-            <span class="text-[0.68rem] text-slate-600">Progres Seleksi & Registrasi</span>
+            <span class="font-bold text-[#fbf5e6] block">Wali Murid PPDB</span>
+            <span class="text-[0.68rem] text-[#b9d4c7]">Progres Seleksi &amp; Registrasi</span>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Actions & Links (Desktop Only: lg:flex) -->
-      <div class="pt-4 border-t border-slate-200 hidden lg:flex flex-col gap-2.5">
-        <a href="https://wa.me/6281289575462?text=Assalamu%27alaikum%20Admin%20SMP%20Annida,%20saya%20membutuhkan%20bantuan%20login%20akun." target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition-all shadow-sm">
+      <!-- Bottom Actions & Links (Desktop Only) -->
+      <div class="pt-4 border-t border-[#d4a459]/25 hidden lg:flex flex-col gap-2.5">
+        <a href="https://wa.me/6281915865383?text=Assalamu%27alaikum%20Ust.%20Alwan,%20saya%20membutuhkan%20bantuan%20login%20akun%20SMP%20Annida." target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl bg-[#133f30]/80 hover:bg-[#175c43] border border-[#d4a459]/35 text-[#fbf5e6] text-xs font-semibold transition-all">
           <span class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-sm text-emerald-700">support_agent</span>
+            <span class="material-symbols-outlined text-sm text-[#f2c97d]">support_agent</span>
             <span>Bantuan WhatsApp TU</span>
           </span>
-          <span class="text-[0.7rem] bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded font-bold">Chat</span>
+          <span class="text-[0.7rem] bg-[#d95d32] text-white px-2 py-0.5 rounded font-bold">Chat</span>
         </a>
 
-        <a href="/index.html" class="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-slate-600 hover:text-slate-900 transition-colors">
+        <a href="/index.html" class="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-[#c7ddd2] hover:text-[#f2c97d] transition-colors">
           <span class="material-symbols-outlined text-xs">arrow_back</span>
           <span>Kembali ke Website Utama</span>
         </a>
@@ -211,21 +270,21 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- SISI KANAN (lg:col-span-7): FORM AUTENTIKASI MASUK -->
+    <!-- SISI KANAN (lg:col-span-7): FORM AUTENTIKASI MASUK (WARM PAPER CREAM) -->
     <!-- ========================================================================= -->
-    <div class="lg:col-span-7 p-6 sm:p-8 md:p-10 flex flex-col justify-center relative bg-white">
+    <div class="lg:col-span-7 login-right-col p-6 sm:p-8 md:p-10 flex flex-col justify-center relative bg-[#fcfaf4]">
       
       <div class="w-full max-w-md mx-auto space-y-5">
         
         <!-- Header Form -->
         <div class="space-y-1">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[0.65rem] font-bold uppercase tracking-wider">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#092018] text-[#f2c97d] border border-[#d4a459]/40 text-[0.65rem] font-bold uppercase tracking-wider">
               Autentikasi Akun
             </span>
           </div>
-          <h3 class="text-2xl font-extrabold text-slate-900 tracking-tight font-serif-annida">Masuk ke Sistem</h3>
-          <p class="text-xs text-slate-600">Masukkan kredensial akun resmi Anda untuk melanjutkan.</p>
+          <h3 class="text-2xl font-extrabold tracking-tight font-serif-annida">Masuk ke Sistem</h3>
+          <p class="text-xs text-[#435048]">Masukkan kredensial akun resmi Anda untuk melanjutkan.</p>
         </div>
 
         <!-- Alert Container -->
@@ -236,7 +295,7 @@
           
           <!-- Input Username / Email -->
           <div class="space-y-1">
-            <label for="login-email" class="block text-xs font-bold text-slate-700">
+            <label for="login-email" class="block text-xs font-bold text-[#1f2e26]">
               Email Akun / No. WhatsApp / Akun Siswa
             </label>
             <div class="relative">
@@ -253,19 +312,19 @@
             </div>
             
             <!-- Compact Helper Hint Box -->
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[0.7rem] leading-relaxed">
-              <span class="font-bold text-emerald-900">Siswa:</span> Gunakan email <code>nama.depan@smpannida.sch.id</code><br>
-              <span class="font-bold text-emerald-900">Guru:</span> Email dinas &nbsp;|&nbsp; <span class="font-bold text-emerald-900">Wali:</span> No. WhatsApp terdaftar
+            <div class="p-2.5 rounded-xl bg-[#f3ede0] border border-[#ddd4bf] text-[#283c32] text-[0.7rem] leading-relaxed">
+              <span class="font-bold text-[#092018]">Siswa:</span> Gunakan email <code>nama.depan@smpannida.sch.id</code><br>
+              <span class="font-bold text-[#092018]">Guru:</span> Email dinas &nbsp;|&nbsp; <span class="font-bold text-[#092018]">Wali:</span> No. WhatsApp terdaftar
             </div>
           </div>
 
           <!-- Input Password -->
           <div class="space-y-1">
             <div class="flex items-center justify-between">
-              <label for="login-password" class="block text-xs font-bold text-slate-700">
+              <label for="login-password" class="block text-xs font-bold text-[#1f2e26]">
                 Kata Sandi (Password)
               </label>
-              <a href="https://wa.me/6281289575462?text=Assalamu%27alaikum%20Admin,%20saya%20lupa%20kata%20sandi%20akun%20saya." target="_blank" rel="noopener noreferrer" class="text-[0.7rem] text-emerald-700 hover:text-emerald-800 font-semibold hover:underline">
+              <a href="https://wa.me/6281915865383?text=Assalamu%27alaikum%20Ust.%20Alwan,%20saya%20lupa%20kata%20sandi%20akun%20SMP%20Annida." target="_blank" rel="noopener noreferrer" class="text-[0.7rem] text-[#b84822] hover:text-[#d95d32] font-semibold hover:underline">
                 Lupa Sandi?
               </a>
             </div>
@@ -295,7 +354,7 @@
             <button 
               type="submit" 
               id="login-btn" 
-              class="btn-submit w-full min-h-[46px] py-3.5 px-6 rounded-xl font-bold text-sm text-white bg-emerald-700 hover:bg-emerald-800 shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.99] disabled:opacity-50"
+              class="btn-submit btn-submit-annida w-full min-h-[46px] py-3.5 px-6 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] disabled:opacity-50"
             >
               <span id="btn-text">Masuk ke Portal</span>
               <span class="material-symbols-outlined text-sm">arrow_forward</span>
@@ -305,14 +364,14 @@
         </form>
 
         <!-- Bottom Links -->
-        <div class="pt-3 border-t border-slate-200 text-center space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="pt-3 border-t border-[#e5decb] text-center space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#435048]">
             <span>Calon siswa baru? 
-              <a href="/pages/ppdb/register.html" class="text-emerald-700 hover:text-emerald-800 font-bold hover:underline">
+              <a href="/pages/ppdb/register.html" class="text-[#0f3d2e] hover:text-[#d95d32] font-bold hover:underline">
                 Daftar PPDB ↗
               </a>
             </span>
-            <a href="https://wa.me/6281289575462?text=Assalamu%27alaikum%20Admin%20SMP%20Annida,%20saya%20butuh%20bantuan%20login." target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline flex items-center gap-1 font-semibold">
+            <a href="https://wa.me/6281915865383?text=Assalamu%27alaikum%20Ust.%20Alwan,%20saya%20butuh%20bantuan%20login%20SMP%20Annida." target="_blank" rel="noopener noreferrer" class="text-[#0f3d2e] hover:text-[#d95d32] hover:underline flex items-center gap-1 font-semibold">
               <span class="material-symbols-outlined text-sm">support_agent</span> Bantuan TU
             </a>
           </div>

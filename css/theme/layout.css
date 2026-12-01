@@ -26,16 +26,16 @@
   --bg-overlay-tint: transparent;
 
   /* Canvas Background: Warm White / Slate 50 (#f8fafc per DESIGN.md) */
-  --bg-canvas-color: #f8fafc;
-  --bg-canvas: #f8fafc;
+  --bg-canvas-color: #f6f2e8;
+  --bg-canvas: #f6f2e8;
   --bg-canvas-attachment: scroll;
 
   /* Solid Surfaces & Cards — White (#ffffff), Slate Border (#e2e8f0) */
-  --glass-bg: #ffffff;
-  --glass-bg-hover: #f8fafc;
-  --glass-bg-elevated: #ffffff;
-  --glass-border: #e2e8f0;
-  --glass-border-subtle: #f1f5f9;
+  --glass-bg: #fcfaf4;
+  --glass-bg-hover: #f4efe3;
+  --glass-bg-elevated: #fcfaf4;
+  --glass-border: #ddd6c5;
+  --glass-border-subtle: #ece5d5;
   --glass-blur: none;
   --glass-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
   --glass-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
@@ -47,11 +47,11 @@
   --text-inverse: #ffffff;
 
   /* Emerald Brand Accents (WCAG AA Compliant on Light) */
-  --primary: #15803d;            /* Green 700 — 4.8:1 contrast on #ffffff */
-  --primary-hover: #166534;      /* Green 800 */
-  --primary-light: #f0fdf4;      /* Green 50 */
-  --primary-focus: rgba(22, 163, 74, 0.25);
-  --accent: #15803d;
+  --primary: #0f3d2e;            /* Green 700 — 4.8:1 contrast on #ffffff */
+  --primary-hover: #092018;      /* Green 800 */
+  --primary-light: #eef4ef;      /* Green 50 */
+  --primary-focus: rgba(212, 164, 89, 0.32);
+  --accent: #d95d32;
 
   /* UI Status Badges (Light Theme Optimized) */
   --badge-success-bg: #dcfce7;
@@ -73,30 +73,30 @@
   /* Form Inputs & Controls */
   --input-bg: #ffffff;
   --input-border: #cbd5e1;
-  --input-border-focus: #15803d;
+  --input-border-focus: #0f3d2e;
   --input-text: #0f172a;
   --input-placeholder: #94a3b8;
-  --input-focus-shadow: 0 0 0 3px rgba(21, 128, 61, 0.18);
+  --input-focus-shadow: 0 0 0 3px rgba(15, 61, 46, 0.18);
 
   /* Tables */
-  --table-header-bg: #f1f5f9;
-  --table-row-hover: #f8fafc;
-  --table-border: #e2e8f0;
+  --table-header-bg: #efe9dc;
+  --table-row-hover: #f6f2e8;
+  --table-border: #ddd6c5;
   --table-text-head: #475569;
   --table-text-body: #0f172a;
 
   /* Sidebar (TETAP HIJAU TUA #166534 per DESIGN.md) */
-  --sidebar-bg: #166534;
-  --bg-sidebar: #166534;
-  --sidebar-border: rgba(16, 185, 129, 0.2);
-  --sidebar-item-hover: rgba(255, 255, 255, 0.1);
-  --sidebar-item-active: rgba(34, 197, 94, 0.22);
-  --sidebar-text: #e2e8f0;
-  --sidebar-text-active: #4ade80;
+  --sidebar-bg: #092018;
+  --bg-sidebar: #092018;
+  --sidebar-border: rgba(212, 164, 89, 0.28);
+  --sidebar-item-hover: rgba(242, 201, 125, 0.12);
+  --sidebar-item-active: rgba(212, 164, 89, 0.22);
+  --sidebar-text: #d6e7de;
+  --sidebar-text-active: #f2c97d;
 
   /* Topbar */
-  --topbar-bg: #ffffff;
-  --topbar-border: #e2e8f0;
+  --topbar-bg: #fcfaf4;
+  --topbar-border: #ddd6c5;
   --topbar-text: #0f172a;
 
   /* Chart Colors */
@@ -106,12 +106,12 @@
 
 /* ── BASE BACKGROUND: Canvas Color + Islamic Geometry & Botanical Pattern ── */
 html {
-  background-color: #f8fafc !important;
+  background-color: #f6f2e8 !important;
   color-scheme: light;
 }
 
 body {
-  background-color: #f8fafc !important;
+  background-color: #f6f2e8 !important;
   color: var(--text-primary);
   min-height: 100vh;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -135,7 +135,7 @@ body::before {
   background-repeat: repeat !important;
   background-attachment: fixed !important;
   background-size: 120px 120px !important;
-  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23bbf7d0' fill-opacity='0.35' stroke='%2386efac' stroke-width='1.2' stroke-opacity='0.6'%3E%3Cpolygon points='60,15 72,40 98,35 85,58 105,75 78,82 72,108 55,88 32,100 38,75 15,62 35,45 25,22 50,30' fill='none' stroke='%2386efac' stroke-width='1'/%3E%3Ccircle cx='60' cy='60' r='18' fill='%23bbf7d0' fill-opacity='0.25' stroke='%234ade80' stroke-width='1'/%3E%3Cpath d='M60 42 C66 48 66 54 60 60 C54 54 54 48 60 42 Z' fill='%2386efac'/%3E%3Cpath d='M60 60 C66 66 66 72 60 78 C54 72 54 66 60 60 Z' fill='%2386efac'/%3E%3Cpath d='M42 60 C48 66 54 66 60 60 C54 54 48 54 42 60 Z' fill='%2386efac'/%3E%3Cpath d='M60 60 C66 54 72 54 78 60 C72 66 66 66 60 60 Z' fill='%2386efac'/%3E%3Cpath d='M0 0 L15 15 M120 0 L105 15 M0 120 L15 105 M120 120 L105 105' stroke='%23bbf7d0' stroke-width='1' fill='none'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23d4a459' fill-opacity='0.35' stroke='%2386efac' stroke-width='1.2' stroke-opacity='0.6'%3E%3Cpolygon points='60,15 72,40 98,35 85,58 105,75 78,82 72,108 55,88 32,100 38,75 15,62 35,45 25,22 50,30' fill='none' stroke='%2386efac' stroke-width='1'/%3E%3Ccircle cx='60' cy='60' r='18' fill='%23d4a459' fill-opacity='0.25' stroke='%234ade80' stroke-width='1'/%3E%3Cpath d='M60 42 C66 48 66 54 60 60 C54 54 54 48 60 42 Z' fill='%2386efac'/%3E%3Cpath d='M60 60 C66 66 66 72 60 78 C54 72 54 66 60 60 Z' fill='%2386efac'/%3E%3Cpath d='M42 60 C48 66 54 66 60 60 C54 54 48 54 42 60 Z' fill='%2386efac'/%3E%3Cpath d='M60 60 C66 54 72 54 78 60 C72 66 66 66 60 60 Z' fill='%2386efac'/%3E%3Cpath d='M0 0 L15 15 M120 0 L105 15 M0 120 L15 105 M120 120 L105 105' stroke='%23d4a459' stroke-width='1' fill='none'/%3E%3C/g%3E%3C/svg%3E") !important;
 }
 
 /* Ensure containers are transparent so the fixed pseudo-element layer shines through */
@@ -185,7 +185,7 @@ body::before {
   color: #475569;
 }
 .budget-summary-value {
-  color: #15803d;
+  color: #0f3d2e;
   font-weight: 800;
 }
 .budget-summary-sub {
@@ -198,7 +198,7 @@ body::before {
   font-weight: 700;
 }
 .budget-spent {
-  color: #15803d;
+  color: #0f3d2e;
   font-weight: 800;
 }
 .budget-total,
@@ -291,8 +291,8 @@ option {
 /* Sidebar & Topbar */
 .sidebar,
 #student-sidebar {
-  background: #166534 !important;
-  border-right: 1px solid #15803d !important;
+  background: #092018 !important;
+  border-right: 1px solid rgba(212, 164, 89, 0.28) !important;
   position: relative;
   overflow-x: hidden;
   isolation: isolate;
@@ -414,7 +414,7 @@ option {
   max-width: 52px !important;
   height: 100vh !important;
   background: #14532d !important;
-  border-right: 1px solid #15803d !important;
+  border-right: 1px solid rgba(212, 164, 89, 0.28) !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
@@ -468,11 +468,11 @@ option {
   padding: 0;
 }
 .rail-btn:hover {
-  background: #166534;
+  background: #092018;
   color: #ffffff;
 }
 .rail-btn.active {
-  background: #166534;
+  background: #092018;
   color: #ffffff;
   border-color: #34d399;
 }
@@ -496,7 +496,7 @@ option {
   width: 100%;
   flex-shrink: 0;
   padding-top: 0.5rem;
-  border-top: 1px solid #15803d;
+  border-top: 1px solid rgba(212, 164, 89, 0.25);
 }
 
 /* LAPISAN 2: Context Submenu Panel (200px) */
@@ -505,8 +505,8 @@ option {
   min-width: 200px !important;
   max-width: 200px !important;
   height: 100vh !important;
-  background: #166534 !important;
-  border-right: 1px solid #15803d !important;
+  background: #092018 !important;
+  border-right: 1px solid rgba(212, 164, 89, 0.28) !important;
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
@@ -548,7 +548,7 @@ option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #15803d;
+  border-bottom: 1px solid rgba(212, 164, 89, 0.25);
   flex-shrink: 0;
 }
 .split-rail-panel-title {
@@ -627,7 +627,7 @@ option {
 
 .split-rail-panel-footer {
   padding: 0.65rem 0.75rem;
-  border-top: 1px solid #15803d;
+  border-top: 1px solid rgba(212, 164, 89, 0.25);
   flex-shrink: 0;
 }
 
@@ -646,7 +646,7 @@ option {
     max-width: 252px !important;
     z-index: var(--z-drawer, 1200) !important;
     box-shadow: 0 0 35px rgba(0, 0, 0, 0.8) !important;
-    background: #166534 !important;
+    background: #092018 !important;
     visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -741,7 +741,7 @@ option {
 .bento-stat-num {
   font-size: 2rem !important;
   font-weight: 800 !important;
-  color: #15803d !important; /* Green 700 — WCAG AAA 4.8:1 on #ffffff */
+  color: #0f3d2e !important; /* Green 700 — WCAG AAA 4.8:1 on #ffffff */
   line-height: 1.1 !important;
   margin-top: 0.5rem !important;
   margin-bottom: 0.25rem !important;
@@ -800,7 +800,7 @@ option {
 }
 .time-badge {
   background: #dcfce7 !important;
-  color: #15803d !important;
+  color: #0f3d2e !important;
   border: 1px solid #86efac !important;
   border-radius: 6px;
 }
@@ -1089,7 +1089,7 @@ main .bg-slate-950:not(.sidebar *):not(#student-sidebar *),
 .pendaftar-item,
 .bento-card .p-2,
 .bento-card .p-2\.5 {
-  background-color: #f8fafc !important;
+  background-color: #f6f2e8 !important;
   border-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
@@ -1119,7 +1119,7 @@ main .bg-slate-950:not(.sidebar *):not(#student-sidebar *),
 .text-emerald-400:not(.sidebar *):not(#student-sidebar *),
 .text-emerald-300:not(.sidebar *):not(#student-sidebar *),
 .text-green-400:not(.sidebar *):not(#student-sidebar *) {
-  color: #15803d !important;
+  color: #0f3d2e !important;
 }
 
 /* Amber 400 / Yellow 500 on white -> Amber 700 (4.6:1 contrast, AA compliant) */
@@ -1196,7 +1196,7 @@ label {
 a.link-accent,
 .quick-access-link,
 a.hover\:text-emerald-400:hover {
-  color: #15803d !important;
+  color: #0f3d2e !important;
   text-decoration: underline;
 }
 
@@ -1236,8 +1236,8 @@ button.bg-emerald-500 .text-white {
   left: 0 !important;
   right: 0 !important;
   height: 64px !important;
-  background-color: #166534 !important;
-  border-top: 1px solid #15803d !important;
+  background-color: #092018 !important;
+  border-top: 1px solid rgba(212, 164, 89, 0.28) !important;
   z-index: var(--z-sidebar) !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25) !important;
 }
@@ -1262,7 +1262,7 @@ button.bg-emerald-500 .text-white {
 }
 
 .bottom-sheet-panel {
-  background-color: #166534 !important;
-  border-top: 2px solid #15803d !important;
+  background-color: #092018 !important;
+  border-top: 2px solid rgba(212, 164, 89, 0.45) !important;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4) !important;
 }
