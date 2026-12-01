@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html id="top-html" lang="id">
 <head>
   <!-- Defensive Content Security Policy & Security Meta -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; frame-src 'self' https://www.google.com https://maps.google.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co;" />
@@ -144,11 +144,18 @@
     }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Guarantee crisp high-contrast headings inside #landing-root (beats legacy layout.css light h2 rules) */
-    #landing-root h1,
-    #landing-root h2,
-    #landing-root h3,
-    #landing-root h4 {
+    /* Guarantee crisp high-contrast headings inside #landing-root (double-ID specificity 2,1,3 strictly beats css/theme/layout.css :not(#student-sidebar *)!) */
+    html#top-html body#landing-root h1,
+    html#top-html body#landing-root h2,
+    html#top-html body#landing-root h3,
+    html#top-html body#landing-root h4,
+    html#top-html body#landing-root .landing-below h1,
+    html#top-html body#landing-root .landing-below h2,
+    html#top-html body#landing-root .landing-below h3,
+    html#top-html body#landing-root .landing-below h4,
+    html#top-html body#landing-root .annida-card h2,
+    html#top-html body#landing-root .annida-card h3,
+    html#top-html body#landing-root .annida-card h4 {
       color: var(--cream) !important;
     }
     #landing-root .text-accent-orange { color: #f27844 !important; }
@@ -560,26 +567,15 @@
     </div>
   </div>
 
-  <!-- Vertical Chapter Progress Rail (Desktop) -->
-  <nav class="chapter-rail" aria-label="Navigasi Bab Halaman">
-    <a href="#beranda" data-ch="beranda" class="ch-dot is-active" title="Beranda"></a>
-    <a href="#galeri" data-ch="galeri" class="ch-dot" title="Gallery Sekolah"></a>
-    <a href="#profil" data-ch="profil" class="ch-dot" title="Profil Sekolah"></a>
-    <a href="#akademik" data-ch="akademik" class="ch-dot" title="Akademik &amp; Ritme Santri"></a>
-    <a href="#kesiswaan" data-ch="kesiswaan" class="ch-dot" title="Kesiswaan &amp; Fasilitas"></a>
-    <a href="#berita" data-ch="berita" class="ch-dot" title="Warta &amp; PPDB"></a>
-    <a href="#kontak" data-ch="kontak" class="ch-dot" title="Kontak &amp; Lokasi"></a>
-  </nav>
-
   <!-- Floating Animated Glassmorphism Navbar (Selalu Muncul di Semua Lebar Layar) -->
   <header class="fixed top-4 left-0 right-0 z-50 px-3 sm:px-6 lg:px-8 pointer-events-none">
-    <div id="main-nav-shell" class="nav-shell pointer-events-auto max-w-7xl mx-auto flex flex-wrap md:flex-nowrap justify-between items-center gap-x-3 gap-y-2 px-3.5 sm:px-5 lg:px-6 py-2.5 rounded-2xl bg-[#092018]/88 backdrop-blur-md border border-[#d4a459]/35 shadow-lg">
-      <a class="flex items-center gap-2 font-serif-ed text-sm lg:text-lg font-bold text-[#fbf5e6] hover:opacity-90 transition-opacity no-underline shrink-0" href="./index.html">
+    <div id="main-nav-shell" class="nav-shell pointer-events-auto max-w-7xl mx-auto flex flex-wrap md:grid md:grid-cols-[1fr_auto_1fr] justify-between items-center gap-x-3 gap-y-2 px-3.5 sm:px-5 lg:px-6 py-2.5 rounded-2xl bg-[#092018]/88 backdrop-blur-md border border-[#d4a459]/35 shadow-lg">
+      <a class="flex items-center gap-2 font-serif-ed text-sm lg:text-lg font-bold text-[#fbf5e6] hover:opacity-90 transition-opacity no-underline shrink-0 justify-self-start" href="./index.html">
         <img src="./assets/logo/1.webp" alt="Logo SMP Annida" width="36" height="36" fetchpriority="high" class="h-7 sm:h-8 lg:h-9 w-auto object-contain rounded-md bg-white/95 p-0.5">
         <span class="tracking-wide uppercase">SMP ANNIDA</span>
       </a>
 
-      <nav class="no-scrollbar order-3 md:order-2 w-full md:w-auto flex items-center justify-between sm:justify-center gap-2 sm:gap-5 lg:gap-7 overflow-x-auto text-[11px] sm:text-xs lg:text-[0.88rem] font-semibold text-[#d6e7de] pt-1.5 md:pt-0 border-t border-[#d4a459]/15 md:border-t-0" aria-label="Navigasi Utama">
+      <nav class="no-scrollbar order-3 md:order-2 w-full md:w-auto flex items-center justify-between sm:justify-center gap-2 sm:gap-5 lg:gap-7 overflow-x-auto text-[11px] sm:text-xs lg:text-[0.88rem] font-semibold text-[#d6e7de] pt-1.5 md:pt-0 border-t border-[#d4a459]/15 md:border-t-0 justify-self-center" aria-label="Navigasi Utama">
         <a class="scroll-link nav-item-link nav-neon-active pb-1 whitespace-nowrap" href="#beranda">Beranda</a>
         <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#profil">Tentang Kami</a>
         <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#akademik">Akademik</a>
@@ -588,7 +584,7 @@
         <a class="scroll-link nav-item-link pb-1 whitespace-nowrap" href="#kontak">Kontak</a>
       </nav>
 
-      <div class="order-2 md:order-3 flex items-center gap-2 shrink-0">
+      <div class="order-2 md:order-3 flex items-center gap-2 shrink-0 justify-self-end">
         <a href="./login.html" class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs lg:text-sm font-semibold bg-[#133f30]/90 border border-[#d4a459]/45 text-[#fbf5e6] hover:bg-[#175c43] hover:-translate-y-0.5 px-3 lg:px-4 py-1.5 lg:py-2 rounded-xl transition-all no-underline whitespace-nowrap">
           <span class="material-symbols-outlined text-[15px]">lock</span>
           <span>Login Portal</span>
@@ -618,16 +614,8 @@
         <span class="gold-mote" style="left:88%; top:66%; --sz:9px;  --dur:11.2s; --del:0.9s;"></span>
       </div>
 
-      <!-- Vertical Gold Edge Tabs (Desktop) -->
-      <a href="#profil" class="scroll-link hidden md:flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 z-20 px-2 py-5 bg-[#092018]/80 border border-l-0 border-[#d4a459]/70 rounded-r-md text-[11px] font-serif-ed text-[#d4a459] hover:bg-[#0f2f24] no-underline edge-tab">
-        PROGRAM
-      </a>
-      <a href="./login.html" class="hidden md:flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 z-20 px-2 py-5 bg-[#092018]/80 border border-r-0 border-[#d4a459]/70 rounded-l-md text-[11px] font-serif-ed text-[#d4a459] hover:bg-[#0f2f24] no-underline edge-tab">
-        PORTAL
-      </a>
-
-      <!-- Layer 2: Giant Editorial Headline sitting cleanly in the upper twilight sky (Staggered slow-reveal!) -->
-      <div id="px-title" class="px-title-layer max-w-5xl mx-auto px-5 text-center pt-28 md:pt-24 pb-[50vh] sm:pb-[53vh] space-y-2.5 sm:space-y-3">
+      <!-- Layer 2: Giant Editorial Headline sitting cleanly in the upper twilight sky (Dead-center & Staggered slow-reveal!) -->
+      <div id="px-title" class="px-title-layer w-full max-w-5xl mx-auto px-5 text-center pt-28 md:pt-24 pb-[50vh] sm:pb-[53vh] space-y-2.5 sm:space-y-3">
         <p class="hero-stagger text-[11px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-accent-gold" style="--hs-delay: 80ms;">
           Sekolah Alam &amp; Tahfidz Al-Qur'an Terpadu • Setu, Bekasi
         </p>
@@ -743,7 +731,7 @@
     <section id="galeri" class="relative z-10 py-16 px-4 sm:px-6 overflow-hidden">
       <div class="max-w-7xl mx-auto space-y-7">
         <div class="text-center space-y-2 sr-item">
-          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block">Dokumentasi Asli Kampus</span>
+          <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block">Dokumentasi Asli Sekolah</span>
           <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Gallery</span> Sekolah</h2>
           <p class="text-sm text-body-soft max-w-xl mx-auto">Kegiatan belajar outdoor, halaqah tahfidz, praktik sains alam, dan kebersamaan santri SMP Annida Setu.</p>
         </div>
@@ -978,7 +966,7 @@
           <div id="fasilitas" class="space-y-5 sr-item" style="--sr-delay: 120ms;">
             <div>
               <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-1">Sarana Pendukung</span>
-              <h2 class="font-serif-ed text-3xl font-bold"><span class="text-accent-mint">Fasilitas</span> Kampus</h2>
+              <h2 class="font-serif-ed text-3xl font-bold"><span class="text-accent-mint">Fasilitas</span> Sekolah</h2>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="annida-card-soft p-5">
@@ -1037,7 +1025,7 @@
       <div class="max-w-6xl mx-auto">
         <div class="text-center mb-12 sr-item">
           <span class="text-xs uppercase font-bold tracking-[0.22em] text-accent-gold block mb-2">Akses Komunikasi</span>
-          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Kontak</span> &amp; Lokasi Kampus</h2>
+          <h2 class="font-serif-ed text-3xl md:text-4xl font-bold"><span class="text-accent-mint">Kontak</span> &amp; Lokasi Sekolah</h2>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
           <div class="annida-card p-8 flex flex-col justify-between sr-item">
@@ -1085,7 +1073,7 @@
               <div class="w-12 h-12 rounded-xl bg-[#175c43]/60 flex items-center justify-center text-accent-gold mb-3 border border-[#d4a459]/40">
                 <span class="material-symbols-outlined text-2xl">pin_drop</span>
               </div>
-              <h3 class="font-serif-ed text-lg font-bold mb-1">Lokasi Kampus SMP Annida</h3>
+              <h3 class="font-serif-ed text-lg font-bold mb-1">Lokasi Sekolah SMP Annida</h3>
               <p class="text-body-soft text-xs mb-5 leading-relaxed">Gg. Al-Ikhlas No.47, Cibening, Setu, Bekasi, Jawa Barat</p>
               <div class="flex flex-wrap gap-2 justify-center">
                 <button id="btn-load-map" type="button" class="cta-pill min-h-[40px] px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
