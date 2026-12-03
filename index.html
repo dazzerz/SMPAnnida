@@ -1315,11 +1315,11 @@
 
       function syncNav(y) {
         if (navShell) navShell.classList.toggle('is-scrolled', y > 36);
-        const scrollMid = y + window.innerHeight * 0.4;
+        const triggerLine = window.innerHeight * 0.35;
         let activeId = 'beranda';
         for (const cid of chIds) {
           const el = document.getElementById(cid);
-          if (el && el.offsetTop <= scrollMid) activeId = cid;
+          if (el && el.getBoundingClientRect().top <= triggerLine) activeId = cid;
         }
         chDots.forEach(d => d.classList.toggle('is-active', d.dataset.ch === activeId));
         navLinks.forEach(link => {

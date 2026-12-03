@@ -1274,26 +1274,24 @@
       const navLinks = document.querySelectorAll('.scroll-link');
       
       window.addEventListener('scroll', () => {
-        let current = '';
-        const scrollY = window.pageYOffset;
-        
+        let current = 'home';
+        const triggerLine = window.innerHeight * 0.35;
+
         sections.forEach(section => {
-          const sectionHeight = section.offsetHeight;
-          const sectionTop = section.offsetTop - 150;
-          if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-            current = section.getAttribute('id');
+          if (section.getBoundingClientRect().top <= triggerLine) {
+            current = section.getAttribute('id') || current;
           }
         });
-        
-        if (scrollY < 100) current = 'home';
-        
+
+        if (window.scrollY < 100) current = 'home';
+
         navLinks.forEach(link => {
           link.classList.remove('nav-neon-active');
           if (link.getAttribute('href') === '#' + current) {
             link.classList.add('nav-neon-active');
           }
         });
-      });
+      }, { passive: true });
     });
   </script>
   <script>

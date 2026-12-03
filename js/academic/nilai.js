@@ -39,21 +39,74 @@ async function populateStudentsDropdown(kelas, selectElement) {
     }
 }
 
-async function populateLegerDropdowns(kelasSelect, mapelSelect) {
-    try {
-        if (kelasSelect && kelasSelect.options.length <= 1) {
+const DEFAULT_MAPEL_LIST = [
+    'Pendidikan Agama Islam & Budi Pekerti',
+    'Pendidikan Pancasila',
+    'Bahasa Indonesia',
+    'Matematika',
+    'Ilmu Pengetahuan Alam (IPA)',
+    'Ilmu Pengetahuan Sosial (IPS)',
+    'Bahasa Inggris',
+    'PJOK',
+    'Informatika',
+    'Tahfidz Al-Qur\'an',
+    'Bahasa Arab'
+];
+
+async function populateAcademicDropdowns({ kelasSelects = [], mapelSelects = [], tahunSelects = [], semesterSelects = [] }) {
+    // 1. Tahun Ajaran & Semester defaults (never empty)
+    const defaultYears = ['2025/2026', '2026/2027', '2027/2028'];
+    tahunSelects.filter(Boolean).forEach((sel) => {
+        if (sel.options.length <= 1) {
+            defaultYears.forEach((y) => {
+                sel.insertAdjacentHTML('beforeend', `<option value="${y}">${y}</option>`);
+            });
+            sel.value = window.activeTahunAjaran && defaultYears.includes(window.activeTahunAjaran) ? window.activeTahunAjaran : '2026/2027';
+        }
+    });
+    semesterSelects.filter(Boolean).forEach((sel) => {
+        if (sel.options.length <= 1) {
+            sel.insertAdjacentHTML('beforeend', '<option value="Ganjil">Ganjil</option><option value="Genap">Genap</option>');
+            sel.value = window.activeSemester || 'Ganjil';
+        }
+    });
+
+    // 2. Kelas dari tabel classes (fallback ke distinct students.kelas jika classes kosong)
+    const needKelas = kelasSelects.filter(s => s && s.options.length <= 1);
+    if (needKelas.length > 0) {
+        let kelasList = [];
+        try {
             const { data: cls } = await db.from('classes').select('nama_kelas').order('nama_kelas');
-            (cls || []).forEach((c) => {
-                kelasSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(c.nama_kelas)}">${escapeHTML(c.nama_kelas)}</option>`);
-            });
+            kelasList = (cls || []).map(c => c.nama_kelas).filter(Boolean);
+        } catch (_) {}
+        if (kelasList.length === 0) {
+            try {
+                const { data: sts } = await db.from('students').select('kelas');
+                kelasList = Array.from(new Set((sts || []).map(s => s.kelas).filter(Boolean))).sort();
+            } catch (_) {}
         }
-        if (mapelSelect && mapelSelect.options.length <= 1) {
+        needKelas.forEach((sel) => {
+            kelasList.forEach((k) => {
+                sel.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(k)}">${escapeHTML(k)}</option>`);
+            });
+        });
+    }
+
+    // 3. Mapel dari tabel subjects (fallback ke DEFAULT_MAPEL_LIST jika subjects kosong)
+    const needMapel = mapelSelects.filter(s => s && s.options.length <= 1);
+    if (needMapel.length > 0) {
+        let mapelList = [];
+        try {
             const { data: subjs } = await db.from('subjects').select('nama_mapel').order('nama_mapel');
-            (subjs || []).forEach((m) => {
-                mapelSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(m.nama_mapel)}">${escapeHTML(m.nama_mapel)}</option>`);
+            mapelList = (subjs || []).map(m => m.nama_mapel).filter(Boolean);
+        } catch (_) {}
+        if (mapelList.length === 0) mapelList = DEFAULT_MAPEL_LIST;
+        needMapel.forEach((sel) => {
+            mapelList.forEach((m) => {
+                sel.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`);
             });
-        }
-    } catch (_) {}
+        });
+    }
 }
 
 function initNilaiTab() {
@@ -71,7 +124,12 @@ function initNilaiTab() {
     const statusLeger = document.getElementById('status-leger-nilai');
     const tbodyLeger = document.getElementById('tbody-leger-nilai');
 
-    populateLegerDropdowns(legerKelas, legerMapel);
+    populateAcademicDropdowns({
+        kelasSelects: [legerKelas, document.getElementById('select-kelas-nilai'), document.getElementById('filter-kelas-rekap')],
+        mapelSelects: [legerMapel, document.getElementById('input-mapel-nilai')],
+        tahunSelects: [legerTahun],
+        semesterSelects: [legerSemester]
+    });
 
     if (legerTahun && window.activeTahunAjaran) {
         const matchOpt = Array.from(legerTahun.options).find(o => o.value === window.activeTahunAjaran || o.value.startsWith(normalizeTahunAjaran(window.activeTahunAjaran)));
@@ -343,6 +401,12 @@ function initRaporTab() {
     const raporSemester = document.getElementById('rapor-semester');
     const raporKelas = document.getElementById('rapor-kelas');
     const raporSiswa = document.getElementById('rapor-siswa');
+
+    populateAcademicDropdowns({
+        kelasSelects: [raporKelas],
+        tahunSelects: [raporTahun],
+        semesterSelects: [raporSemester]
+    });
     const btnTampilkanRapor = document.getElementById('btn-tampilkan-rapor');
     const btnCetakRapor = document.getElementById('btn-cetak-rapor');
     const btnSimpanDraft = document.getElementById('btn-simpan-draft-rapor');
@@ -810,7 +874,7 @@ function initRaporTab() {
     }
 }
 
-function initNilaiSection() {
+export function initNilaiSection() {
     initNilaiTab();
     initRaporTab();
 }

@@ -151,7 +151,7 @@ export async function handleAcademicHashChange() {
             let fileName = `${hash}.html`;
             if (hash === 'guru' || hash === 'data-guru') fileName = 'guru.html';
 
-            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20260927`);
+            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20261203`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const htmlData = await res.text();
             const contentArea = document.querySelector('.content-area') || document.querySelector('main');
@@ -160,7 +160,6 @@ export async function handleAcademicHashChange() {
             }
             targetSection = document.getElementById(targetId);
 
-            // Trigger initialization hook berdasarkan hash/modul
             // Trigger initialization hook berdasarkan hash/modul
             if (hash === 'data-siswa') {
                 import('./siswa.js').then(m => m.initStudentSection?.() || (typeof window.loadStudents === 'function' && window.loadStudents()));
@@ -173,9 +172,9 @@ export async function handleAcademicHashChange() {
             } else if (hash === 'absensi') {
                 import('./attendance.js').then(m => m.initAttendanceSection?.() || (typeof window.loadStudentAttendance === 'function' && window.loadStudentAttendance()));
             } else if (hash === 'nilai') {
-                import('./nilai.js').then(m => m.initNilaiSection?.() || (typeof window.loadNilai === 'function' && window.loadNilai()));
+                import('./nilai.js').then(m => m.initNilaiSection?.() || (typeof window.loadGrades === 'function' && window.loadGrades()));
             } else if (hash === 'rapor') {
-                import('./dashboard.js').then(m => m.initRaporSection?.() || (typeof window.loadRapor === 'function' && window.loadRapor()));
+                import('./nilai.js').then(m => m.initNilaiSection?.() || (typeof window.loadGrades === 'function' && window.loadGrades()));
             } else if (hash === 'jadwal') {
                 import('./jadwal.js').then(m => m.initJadwalSection?.() || (typeof window.loadJadwal === 'function' && window.loadJadwal()));
             } else if (hash === 'mata-pelajaran') {
