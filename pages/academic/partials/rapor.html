@@ -1,7 +1,182 @@
 <section id="rapor" class="page-section aca-inline-11">
-                    <h1>Rapor Digital Siswa</h1>
+                    <h1>Rapor Siswa (Digital &amp; Manual)</h1>
                     
+                    <style id="rapor-dynamic-page-style">
+                        @page {
+                            size: 215mm 330mm;
+                            margin: 12mm 14mm 12mm 22mm;
+                        }
+                    </style>
                     <style>
+                        .rapor-toolbar {
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                            align-items: center;
+                            justify-content: space-between;
+                            margin-bottom: 14px;
+                            padding-bottom: 12px;
+                            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+                        }
+                        .rapor-toolbar-group {
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                            align-items: center;
+                        }
+                        .rapor-btn-sm {
+                            padding: 7px 12px;
+                            font-size: 12px;
+                            font-weight: 600;
+                            border-radius: 8px;
+                            border: 1px solid rgba(15, 23, 42, 0.18);
+                            background: #f8fafc;
+                            color: #0f172a;
+                            cursor: pointer;
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 5px;
+                        }
+                        .rapor-btn-sm:hover { background: #e2e8f0; }
+                        .rapor-btn-sm.is-active {
+                            background: #14532d;
+                            color: #ffffff;
+                            border-color: #14532d;
+                        }
+                        .rapor-paper-badge {
+                            font-size: 11px;
+                            font-weight: 700;
+                            padding: 4px 10px;
+                            border-radius: 999px;
+                            background: #ecfdf5;
+                            color: #065f46;
+                            border: 1px solid #a7f3d0;
+                        }
+                        #rapor-content {
+                            background: #ffffff;
+                            color: #111827;
+                            margin: 0 auto;
+                            padding: 20px 24px 20px 30px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 6px;
+                            box-sizing: border-box;
+                            transition: max-width 0.2s ease;
+                        }
+                        #rapor-content[data-paper="F4"] {
+                            max-width: 812px;
+                        }
+                        #rapor-content[data-paper="A4"] {
+                            max-width: 794px;
+                        }
+                        .rapor-kop {
+                            display: flex;
+                            align-items: center;
+                            gap: 14px;
+                            padding-bottom: 10px;
+                            margin-bottom: 14px;
+                            border-bottom: 3px double #111827;
+                        }
+                        .rapor-kop-logo {
+                            width: 64px;
+                            height: 64px;
+                            object-fit: contain;
+                            flex-shrink: 0;
+                        }
+                        .rapor-kop-text {
+                            flex: 1;
+                            text-align: center;
+                        }
+                        .rapor-kop-text .yayasan {
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 0.08em;
+                            text-transform: uppercase;
+                            margin: 0;
+                        }
+                        .rapor-kop-text h2 {
+                            font-size: 16px;
+                            font-weight: 800;
+                            margin: 2px 0;
+                            color: #111827 !important;
+                        }
+                        .rapor-kop-text h3 {
+                            font-size: 13px;
+                            font-weight: 700;
+                            margin: 0 0 3px 0;
+                            color: #14532d !important;
+                        }
+                        .rapor-kop-text p {
+                            font-size: 10.5px;
+                            margin: 0;
+                            color: #374151;
+                        }
+                        .rapor-section-title {
+                            font-size: 12px;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            margin: 14px 0 6px 0;
+                            color: #111827 !important;
+                        }
+                        .rapor-grid-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 12px;
+                            margin-bottom: 10px;
+                        }
+                        .rapor-grid-table th,
+                        .rapor-grid-table td {
+                            border: 1px solid #334155;
+                            padding: 6px 8px;
+                            vertical-align: top;
+                        }
+                        .rapor-grid-table th {
+                            background: #f1f5f9;
+                            font-weight: 700;
+                            text-align: left;
+                            color: #0f172a;
+                        }
+                        .rapor-editable[contenteditable="true"] {
+                            background: #fefce8;
+                            outline: 1px dashed #ca8a04;
+                            border-radius: 3px;
+                            padding: 1px 4px;
+                        }
+                        .rapor-manual-only { display: none; }
+                        #rapor-content.is-manual .rapor-manual-only { display: inline-flex; }
+                        #rapor-content.is-manual th.rapor-manual-col,
+                        #rapor-content.is-manual td.rapor-manual-col { display: table-cell; }
+                        th.rapor-manual-col, td.rapor-manual-col { display: none; width: 34px; text-align: center; }
+                        .rapor-catatan-box {
+                            border: 1px solid #334155;
+                            padding: 8px 10px;
+                            min-height: 46px;
+                            font-size: 12px;
+                            margin-bottom: 10px;
+                            white-space: pre-wrap;
+                        }
+                        .rapor-ttd-grid {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 24px;
+                            margin-top: 18px;
+                            font-size: 12px;
+                            text-align: center;
+                        }
+                        .rapor-ttd-kepsek {
+                            margin-top: 14px;
+                            text-align: center;
+                            font-size: 12px;
+                        }
+                        .rapor-ttd-space { height: 54px; }
+                        .rapor-del-btn {
+                            background: #fee2e2;
+                            color: #b91c1c;
+                            border: 1px solid #fca5a5;
+                            border-radius: 4px;
+                            padding: 2px 6px;
+                            font-size: 11px;
+                            cursor: pointer;
+                        }
                         @media print {
                             body * { visibility: hidden; }
                             #rapor-content, #rapor-content * { visibility: visible; }
@@ -10,21 +185,47 @@
                                 left: 0;
                                 top: 0;
                                 width: 100%;
-                                padding: 0;
-                                margin: 0;
+                                max-width: none !important;
+                                padding: 0 !important;
+                                margin: 0 !important;
+                                border: none !important;
+                                box-shadow: none !important;
                             }
                             #rapor-preview-container {
-                                box-shadow: none;
-                                border: none;
-                                background: none;
+                                box-shadow: none !important;
+                                border: none !important;
+                                background: none !important;
+                                padding: 0 !important;
+                            }
+                            .rapor-no-print,
+                            .rapor-manual-only,
+                            th.rapor-manual-col,
+                            td.rapor-manual-col {
+                                display: none !important;
+                            }
+                            .rapor-editable[contenteditable="true"] {
+                                background: transparent !important;
+                                outline: none !important;
+                                padding: 0 !important;
                             }
                         }
                     </style>
 
                     <div class="aca-inline-102">
-                        <!-- Bagian Kiri: Filter -->
-                        <div class="card glass" id="rapor-filter-container">
-                            <h2 class="aca-inline-103">Filter Rapor</h2>
+                        <!-- Bagian Kiri: Filter & Pengaturan Cetak -->
+                        <div class="card glass rapor-no-print" id="rapor-filter-container">
+                            <h2 class="aca-inline-103">Pengaturan Rapor</h2>
+
+                            <div class="form-group">
+                                <label>Ukuran Kertas Cetak</label>
+                                <select id="rapor-paper-size" class="input-control">
+                                    <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                                    <option value="A4">A4 Standar (210 × 297 mm)</option>
+                                </select>
+                            </div>
+
+                            <hr style="margin:12px 0; border-color:rgba(15,23,42,0.1);" />
+
                             <div class="form-group">
                                 <label>Tahun Ajaran</label>
                                 <select id="rapor-tahun" class="input-control">
@@ -49,115 +250,159 @@
                                     <option value="">-- Pilih Siswa --</option>
                                 </select>
                             </div>
-                            <button id="btn-tampilkan-rapor" class="btn-primary aca-inline-27">Tampilkan Rapor</button>
+                            <button id="btn-tampilkan-rapor" class="btn-primary aca-inline-27" type="button">Tarik dari Database</button>
+
+                            <hr style="margin:14px 0; border-color:rgba(15,23,42,0.1);" />
+
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <button id="btn-toggle-manual" class="rapor-btn-sm" type="button" style="justify-content:center; width:100%;">
+                                    <span class="material-symbols-outlined text-sm">edit_document</span>
+                                    <span>Aktifkan Mode Edit Manual</span>
+                                </button>
+                                <button id="btn-preset-annida" class="rapor-btn-sm" type="button" style="justify-content:center; width:100%;">
+                                    <span class="material-symbols-outlined text-sm">playlist_add</span>
+                                    <span>Isi Preset Mapel SMP Annida</span>
+                                </button>
+                            </div>
                         </div>
                         
-                        <!-- Bagian Kanan: Preview Rapor -->
-                        <div class="card glass" id="rapor-preview-container" class="aca-inline-104">
-                            <div id="rapor-content" class="aca-inline-105">
-                                <!-- Identitas Sekolah & Siswa -->
-                                <div class="aca-inline-106">
-                                    <div class="aca-inline-107">
-                                        <!-- Placeholder Logo -->
-                                        <div class="aca-inline-108">LOGO</div>
+                        <!-- Bagian Kanan: Preview & Lembar Cetak Rapor -->
+                        <div class="card glass aca-inline-104" id="rapor-preview-container">
+                            <div class="rapor-toolbar rapor-no-print">
+                                <div class="rapor-toolbar-group">
+                                    <span id="rapor-paper-badge" class="rapor-paper-badge">Kertas: F4 (215 × 330 mm)</span>
+                                    <span id="rapor-mode-badge" class="rapor-paper-badge" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">Mode: Preview</span>
+                                </div>
+                                <div class="rapor-toolbar-group">
+                                    <button id="btn-add-mapel-row" class="rapor-btn-sm" type="button" style="display:none;">+ Mapel</button>
+                                    <button id="btn-add-ekskul-row" class="rapor-btn-sm" type="button" style="display:none;">+ Ekskul</button>
+                                    <button id="btn-cetak-rapor" class="btn-primary aca-inline-28 flex items-center gap-1.5 justify-center" type="button">
+                                        <span class="material-symbols-outlined text-sm">print</span>
+                                        <span>Cetak / Simpan PDF</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="rapor-content" data-paper="F4">
+                                <!-- Kop Resmi SMP Annida Al-Islamy -->
+                                <div class="rapor-kop">
+                                    <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" class="rapor-kop-logo" />
+                                    <div class="rapor-kop-text">
+                                        <p class="yayasan">Yayasan Annida Al Islamy Setu</p>
+                                        <h2>LAPORAN HASIL BELAJAR PESERTA DIDIK</h2>
+                                        <h3>SMP ANNIDA AL-ISLAMY</h3>
+                                        <p>Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp. Rawa Atug, Desa Cibening, Kec. Setu, Kab. Bekasi 17320</p>
                                     </div>
-                                    <div class="aca-inline-109">
-                                        <h2 class="aca-inline-110">LAPORAN HASIL BELAJAR SISWA</h2>
-                                        <h3 class="aca-inline-111">SMP ANNIDA INTEGRATED SYSTEM</h3>
-                                        <p class="aca-inline-112">Jl. Pendidikan No. 1, Kota Cerdas, Indonesia | Telp: (021) 1234567</p>
-                                    </div>
-                                    <div class="aca-inline-113"></div>
+                                    <div style="width:64px; flex-shrink:0;"></div>
                                 </div>
                                 
-                                <div class="aca-inline-114">
+                                <!-- Identitas Siswa -->
+                                <div class="aca-inline-114" style="font-size:12px; margin-bottom:12px;">
                                     <div>
                                         <table class="aca-inline-27">
-                                            <tr><td class="aca-inline-115">Nama Siswa</td><td>: <strong id="rapor-nama">-</strong></td></tr>
-                                            <tr><td>NIS/NISN</td><td>: <span id="rapor-nis">-</span></td></tr>
-                                            <tr><td>Wali Kelas</td><td>: <span id="rapor-wali">-</span></td></tr>
+                                            <tr><td class="aca-inline-115">Nama Siswa</td><td>: <strong id="rapor-nama" class="rapor-editable">-</strong></td></tr>
+                                            <tr><td>NIS / NISN</td><td>: <span id="rapor-nis" class="rapor-editable">-</span></td></tr>
+                                            <tr><td>Wali Kelas</td><td>: <span id="rapor-wali" class="rapor-editable">-</span></td></tr>
                                         </table>
                                     </div>
                                     <div>
                                         <table class="aca-inline-27">
-                                            <tr><td class="aca-inline-115">Kelas</td><td>: <strong id="rapor-kelas-lbl">-</strong></td></tr>
-                                            <tr><td>Semester</td><td>: <span id="rapor-semester-lbl">-</span></td></tr>
-                                            <tr><td>Tahun Ajaran</td><td>: <span id="rapor-tahun-lbl">-</span></td></tr>
+                                            <tr><td class="aca-inline-115">Kelas</td><td>: <strong id="rapor-kelas-lbl" class="rapor-editable">-</strong></td></tr>
+                                            <tr><td>Semester</td><td>: <span id="rapor-semester-lbl" class="rapor-editable">-</span></td></tr>
+                                            <tr><td>Tahun Ajaran</td><td>: <span id="rapor-tahun-lbl" class="rapor-editable">-</span></td></tr>
                                         </table>
                                     </div>
                                 </div>
 
-                                <!-- Tabel Nilai -->
-                                <table class="aca-inline-116" id="rapor-table">
+                                <!-- A. Tabel Nilai Intrakurikuler & Kepesantrenan -->
+                                <h4 class="rapor-section-title">A. Capaian Hasil Belajar</h4>
+                                <table class="rapor-grid-table" id="rapor-table">
                                     <thead>
-                                        <tr class="aca-inline-117">
-                                            <th class="aca-inline-118">Mata Pelajaran</th>
-                                            <th class="aca-inline-119">Nilai</th>
-                                            <th class="aca-inline-120">Predikat</th>
-                                            <th class="aca-inline-118">Deskripsi</th>
+                                        <tr>
+                                            <th style="width:34px; text-align:center;">No</th>
+                                            <th style="width:30%;">Mata Pelajaran</th>
+                                            <th style="width:64px; text-align:center;">Nilai</th>
+                                            <th style="width:68px; text-align:center;">Predikat</th>
+                                            <th>Capaian Kompetensi</th>
+                                            <th class="rapor-manual-col">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody id="rapor-tbody">
-                                        <tr><td colspan="4" class="aca-inline-121">Silakan pilih siswa dan klik Tampilkan Rapor</td></tr>
+                                        <tr><td colspan="5" style="text-align:center; color:#64748b; padding:14px;">Pilih siswa lalu klik "Tarik dari Database", atau aktifkan "Mode Edit Manual".</td></tr>
                                     </tbody>
                                 </table>
 
-                                <!-- Statistik & Kehadiran -->
-                                <div class="aca-inline-122">
-                                    <!-- Kiri: Statistik Nilai -->
+                                <!-- B. Ekstrakurikuler -->
+                                <h4 class="rapor-section-title">B. Ekstrakurikuler</h4>
+                                <table class="rapor-grid-table" id="rapor-ekskul-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:34px; text-align:center;">No</th>
+                                            <th style="width:32%;">Kegiatan Ekstrakurikuler</th>
+                                            <th style="width:90px; text-align:center;">Predikat</th>
+                                            <th>Keterangan</th>
+                                            <th class="rapor-manual-col">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rapor-ekskul-tbody">
+                                        <tr>
+                                            <td style="text-align:center;">1</td>
+                                            <td class="rapor-editable">Pramuka</td>
+                                            <td class="rapor-editable" style="text-align:center;">Baik</td>
+                                            <td class="rapor-editable">Aktif mengikuti kegiatan kepramukaan dan kerja sama tim.</td>
+                                            <td class="rapor-manual-col"><button type="button" class="rapor-del-btn" data-del-row="ekskul">&times;</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <!-- C. Ringkasan Nilai & Ketidakhadiran -->
+                                <div class="aca-inline-122" style="margin-top:10px;">
                                     <div>
-                                        <h4 class="aca-inline-123">Ringkasan Nilai</h4>
-                                        <table class="aca-inline-124">
-                                            <tr><td class="aca-inline-125">Jumlah Mapel</td><td class="aca-inline-126" id="rapor-jml-mapel">-</td></tr>
-                                            <tr><td class="aca-inline-125">Nilai Tertinggi</td><td class="aca-inline-126" id="rapor-max">-</td></tr>
-                                            <tr><td class="aca-inline-125">Nilai Terendah</td><td class="aca-inline-126" id="rapor-min">-</td></tr>
-                                            <tr><td class="aca-inline-127">Rata-rata</td><td class="aca-inline-128" id="rapor-rata">-</td></tr>
-                                            <tr><td class="aca-inline-125">Predikat Akhir</td><td class="aca-inline-128" id="rapor-predikat-akhir">-</td></tr>
-                                            <tr><td class="aca-inline-125">Ranking Kelas</td><td class="aca-inline-128" id="rapor-rank">-</td></tr>
+                                        <h4 class="rapor-section-title" style="margin-top:4px;">C. Ringkasan Nilai</h4>
+                                        <table class="rapor-grid-table">
+                                            <tr><td>Jumlah Mapel</td><td style="text-align:center; width:90px;" id="rapor-jml-mapel">-</td></tr>
+                                            <tr><td>Nilai Tertinggi / Terendah</td><td style="text-align:center;"><span id="rapor-max">-</span> / <span id="rapor-min">-</span></td></tr>
+                                            <tr><td><strong>Rata-rata</strong></td><td style="text-align:center;"><strong id="rapor-rata">-</strong></td></tr>
+                                            <tr><td>Predikat Akhir</td><td style="text-align:center;" id="rapor-predikat-akhir">-</td></tr>
+                                            <tr><td>Peringkat Kelas</td><td style="text-align:center;" id="rapor-rank" class="rapor-editable">-</td></tr>
                                         </table>
                                     </div>
                                     
-                                    <!-- Kanan: Kehadiran & Jurnal -->
                                     <div>
-                                        <h4 class="aca-inline-123">Ketidakhadiran & Catatan</h4>
-                                        <table class="aca-inline-129">
-                                            <tr><td class="aca-inline-125">Hadir</td><td class="aca-inline-130" id="rapor-hadir">-</td><td class="aca-inline-131">hari</td></tr>
-                                            <tr><td class="aca-inline-125">Sakit</td><td class="aca-inline-126" id="rapor-sakit">-</td><td class="aca-inline-125">hari</td></tr>
-                                            <tr><td class="aca-inline-125">Izin</td><td class="aca-inline-126" id="rapor-izin">-</td><td class="aca-inline-125">hari</td></tr>
-                                            <tr><td class="aca-inline-125">Tanpa Keterangan</td><td class="aca-inline-126" id="rapor-alpha">-</td><td class="aca-inline-125">hari</td></tr>
+                                        <h4 class="rapor-section-title" style="margin-top:4px;">D. Ketidakhadiran</h4>
+                                        <table class="rapor-grid-table">
+                                            <tr><td>Sakit</td><td style="text-align:center; width:70px;" id="rapor-sakit" class="rapor-editable">0</td><td style="width:45px;">hari</td></tr>
+                                            <tr><td>Izin</td><td style="text-align:center;" id="rapor-izin" class="rapor-editable">0</td><td>hari</td></tr>
+                                            <tr><td>Tanpa Keterangan</td><td style="text-align:center;" id="rapor-alpha" class="rapor-editable">0</td><td>hari</td></tr>
+                                            <tr class="rapor-no-print"><td>Hadir (Rekap Sistem)</td><td style="text-align:center;" id="rapor-hadir">-</td><td>hari</td></tr>
+                                            <tr class="rapor-no-print"><td>Total Jurnal Kelas</td><td style="text-align:center;" id="rapor-jurnal-count">-</td><td>sesi</td></tr>
                                         </table>
-                                        <div class="aca-inline-132">
-                                            <div class="aca-inline-133">Total Jurnal Terkait Kelas:</div>
-                                            <div class="aca-inline-134" id="rapor-jurnal-count">-</div>
-                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Tanda Tangan -->
-                                <div class="aca-inline-135">
+                                <!-- E. Catatan Wali Kelas -->
+                                <h4 class="rapor-section-title">E. Catatan Wali Kelas</h4>
+                                <div id="rapor-catatan-wali" class="rapor-catatan-box rapor-editable">Ananda menunjukkan perkembangan belajar dan adab yang baik. Terus tingkatkan kedisiplinan serta murojaah hafalan Al-Qur'an di rumah.</div>
+
+                                <!-- Blok Tanda Tangan Resmi -->
+                                <div class="rapor-ttd-grid">
                                     <div>
-                                        <p class="aca-inline-136">Mengetahui,<br>Orang Tua / Wali Siswa</p>
-                                        <p class="aca-inline-137">( ........................................... )</p>
+                                        <p style="margin:0;">Mengetahui,<br>Orang Tua / Wali Siswa</p>
+                                        <div class="rapor-ttd-space"></div>
+                                        <p style="margin:0; font-weight:700;">( ........................................... )</p>
                                     </div>
                                     <div>
-                                        <p class="aca-inline-136" id="rapor-date-lbl">Jakarta, -<br>Wali Kelas</p>
-                                        <p class="aca-inline-137" id="rapor-ttd-wali">( ........................................... )</p>
+                                        <p style="margin:0;"><span id="rapor-date-lbl" class="rapor-editable">Bekasi, -</span><br>Wali Kelas</p>
+                                        <div class="rapor-ttd-space"></div>
+                                        <p style="margin:0; font-weight:700;" id="rapor-ttd-wali" class="rapor-editable">( ........................................... )</p>
                                     </div>
                                 </div>
-                                <div class="aca-inline-138">
-                                    <div>
-                                        <p class="aca-inline-136">Mengesahkan,<br>Kepala Sekolah</p>
-                                        <p class="aca-inline-137">Dr. Ahmad Fathoni, M.Pd.</p>
-                                    </div>
+                                <div class="rapor-ttd-kepsek">
+                                    <p style="margin:0;">Mengetahui,<br>Kepala Sekolah SMP Annida Al-Islamy</p>
+                                    <div class="rapor-ttd-space"></div>
+                                    <p style="margin:0; font-weight:700; text-decoration:underline;" id="rapor-ttd-kepsek" class="rapor-editable">Muhammad Alwan, S.Pd.I</p>
                                 </div>
-                            </div>
-                            
-                            <div class="aca-inline-139">
-                                <button id="btn-cetak-rapor" class="btn-primary aca-inline-28 flex items-center gap-1.5 justify-center" disabled>
-                                    <span class="material-symbols-outlined text-sm">print</span>
-                                    <span>Cetak PDF</span>
-                                </button>
                             </div>
                         </div>
                     </div>
                 </section>
-

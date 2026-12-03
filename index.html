@@ -261,6 +261,7 @@
       position: sticky;
       top: 0;
       height: 100vh;
+      height: 100svh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -305,7 +306,7 @@
       background: linear-gradient(180deg, rgba(9, 32, 24, 0) 0%, rgba(9, 32, 24, 0.78) 68%, #092018 100%);
     }
     @media (max-width: 767px) {
-      .px-scroll-track { height: 140vh; }
+      .px-scroll-track { height: 160vh; height: 160svh; }
       .px-building-layer { height: 52vh; bottom: -5vh; object-position: center 14%; }
       .px-bottom-seam { height: 90px; }
     }
@@ -1305,8 +1306,12 @@
       spawnStars(starFar, 28, 3, 5);
       spawnStars(starNear, 20, 5, 7);
 
-      let targetY = window.scrollY;
-      let smoothY = window.scrollY;
+      function getScrollY() {
+        return window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      }
+
+      let targetY = getScrollY();
+      let smoothY = targetY;
 
       function syncNav(y) {
         if (navShell) navShell.classList.toggle('is-scrolled', y > 36);
@@ -1322,19 +1327,24 @@
         });
       }
 
-      window.addEventListener('scroll', () => {
-        targetY = window.scrollY;
+      const onScrollSync = () => {
+        targetY = getScrollY();
         syncNav(targetY);
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', onScrollSync, { passive: true });
+      window.addEventListener('touchmove', onScrollSync, { passive: true });
 
       function tickParallax() {
-        smoothY += (targetY - smoothY) * 0.10;
+        targetY = getScrollY();
+        const isMobile = window.innerWidth < 768;
+        const lerp = isMobile ? 0.18 : 0.10;
+        smoothY += (targetY - smoothY) * lerp;
         if (!reduced) {
           const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
           const pagePct = Math.max(0, Math.min(1, smoothY / maxScroll));
+          const heroSpan = track ? Math.max(1, track.offsetHeight - window.innerHeight) : window.innerHeight * 0.6;
 
           if (track && sky && title && bldg) {
-            const heroSpan = Math.max(1, track.offsetHeight - window.innerHeight);
             const p = Math.max(0, Math.min(1, smoothY / heroSpan));
             sky.style.transform = `translate3d(0, ${(p * 55).toFixed(2)}px, 0)`;
             title.style.transform = `translate3d(0, ${(-p * 95).toFixed(2)}px, 0)`;
@@ -1342,25 +1352,26 @@
             bldg.style.transform = `translate3d(0, ${(-p * 17).toFixed(2)}vh, 0) scale(${(1 + p * 0.12).toFixed(4)})`;
           }
 
-          if (starFar) starFar.style.transform = `translate3d(0, ${(-pagePct * 75).toFixed(2)}px, 0)`;
-          if (starNear) starNear.style.transform = `translate3d(0, ${(-pagePct * 160).toFixed(2)}px, 0)`;
-          if (silBack) silBack.style.transform = `translate3d(0, ${(40 - pagePct * 55).toFixed(2)}px, 0)`;
-          if (silFront) silFront.style.transform = `translate3d(0, ${(20 - pagePct * 30).toFixed(2)}px, 0)`;
+          if (starFar) starFar.style.transform = `translate3d(0, ${(-pagePct * (isMobile ? 220 : 90)).toFixed(2)}px, 0)`;
+          if (starNear) starNear.style.transform = `translate3d(0, ${(-pagePct * (isMobile ? 420 : 190)).toFixed(2)}px, 0)`;
+          if (silBack) silBack.style.transform = `translate3d(0, ${(40 - pagePct * (isMobile ? 90 : 60)).toFixed(2)}px, 0)`;
+          if (silFront) silFront.style.transform = `translate3d(0, ${(20 - pagePct * (isMobile ? 50 : 35)).toFixed(2)}px, 0)`;
           if (aurora1) aurora1.style.transform = `translate3d(${(pagePct * 90).toFixed(1)}px, ${(pagePct * 60).toFixed(1)}px, 0)`;
           if (aurora2) aurora2.style.transform = `translate3d(${(-pagePct * 80).toFixed(1)}px, ${(-pagePct * 50).toFixed(1)}px, 0)`;
 
+          const showAmbient = smoothY > heroSpan * 0.65;
           let activePhoto = 0;
-          if (pagePct > 0.68) activePhoto = 2;
-          else if (pagePct > 0.38) activePhoto = 1;
+          if (pagePct > 0.65) activePhoto = 2;
+          else if (pagePct > 0.34) activePhoto = 1;
           bgPhotos.forEach((el, idx) => {
-            el.classList.toggle('is-active', pagePct > 0.14 && idx === activePhoto);
-            el.style.transform = `translate3d(0, ${(-pagePct * 36).toFixed(2)}px, 0) scale(1.06)`;
+            el.classList.toggle('is-active', showAmbient && idx === activePhoto);
+            el.style.transform = `translate3d(0, ${(-pagePct * (isMobile ? 70 : 40)).toFixed(2)}px, 0) scale(1.06)`;
           });
         }
         requestAnimationFrame(tickParallax);
       }
 
-      syncNav(window.scrollY);
+      syncNav(getScrollY());
       requestAnimationFrame(tickParallax);
     });
   </script>
