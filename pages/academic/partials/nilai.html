@@ -1,9 +1,74 @@
 <section id="nilai" class="page-section aca-inline-11">
-                    <h1>Manajemen Nilai & Rapor</h1>
-                    
-                    <!-- Form Input Nilai -->
+                    <h1>Manajemen Nilai &amp; Leger Kelas</h1>
+
+                    <!-- 1. INPUT LEGER MASSAL 1 KELAS (ALUR CEPAT GURU MAPEL) -->
                     <div class="card glass aca-inline-18">
-                        <h2 class="aca-inline-91">Input Nilai Baru</h2>
+                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+                            <div>
+                                <h2 class="aca-inline-91" style="margin-bottom:2px;">Input Leger Nilai per Kelas (Terintegrasi Rapor)</h2>
+                                <p style="font-size:12px; color:var(--text-muted); margin:0;">Pilih Tahun Ajaran, Semester, Kelas, dan Mapel untuk mengisi nilai seluruh siswa sekaligus.</p>
+                            </div>
+                        </div>
+
+                        <div class="aca-inline-93">
+                            <div class="form-group">
+                                <label>Tahun Ajaran</label>
+                                <select id="leger-tahun-nilai" class="input-control">
+                                    <option value="2025/2026">2025/2026</option>
+                                    <option value="2026/2027" selected>2026/2027</option>
+                                    <option value="2027/2028">2027/2028</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Semester</label>
+                                <select id="leger-semester-nilai" class="input-control">
+                                    <option value="Ganjil">Ganjil</option>
+                                    <option value="Genap">Genap</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Kelas</label>
+                                <select id="leger-kelas-nilai" class="input-control">
+                                    <option value="">-- Pilih Kelas --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Mata Pelajaran</label>
+                                <select id="leger-mapel-nilai" class="input-control">
+                                    <option value="">-- Pilih Mapel --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+                            <button id="btn-muat-leger" class="btn-primary" type="button">Muat Siswa Kelas</button>
+                            <button id="btn-simpan-leger" class="btn-primary" type="button" style="background:#15803d;" disabled>Simpan Semua Nilai Kelas</button>
+                            <span id="status-leger-nilai" style="font-size:12px; font-weight:600;"></span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table" id="table-leger-nilai">
+                                <thead>
+                                    <tr>
+                                        <th style="width:40px; text-align:center;">No</th>
+                                        <th>Nama Siswa</th>
+                                        <th style="width:92px; text-align:center;">Tugas</th>
+                                        <th style="width:92px; text-align:center;">UH</th>
+                                        <th style="width:92px; text-align:center;">UTS</th>
+                                        <th style="width:92px; text-align:center;">UAS</th>
+                                        <th style="width:96px; text-align:center;">Nilai Akhir</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-leger-nilai">
+                                    <tr><td colspan="7" class="aca-inline-77">Pilih kelas dan mata pelajaran, lalu klik "Muat Siswa Kelas".</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. FORM INPUT SATUAN CEPAT -->
+                    <div class="card glass aca-inline-18">
+                        <h2 class="aca-inline-91">Input Nilai Satuan</h2>
                         <div class="aca-inline-93">
                             <div class="form-group">
                                 <label>Pilih Kelas</label>
@@ -37,13 +102,13 @@
                                 <input type="number" id="input-angka-nilai" class="input-control" min="0" max="100" placeholder="0">
                             </div>
                         </div>
-                        <button id="btn-simpan-nilai" class="btn-primary aca-inline-21">Simpan Nilai</button>
+                        <button id="btn-simpan-nilai" class="btn-primary aca-inline-21" type="button">Simpan Nilai</button>
                         <div id="status-simpan-nilai" class="aca-inline-84"></div>
                     </div>
 
-                    <!-- Tampilan Rapor Sederhana -->
+                    <!-- 3. REKAP NILAI PER SISWA -->
                     <div class="card glass">
-                        <h2 class="aca-inline-91">Lihat Rekap Nilai Siswa (Rapor)</h2>
+                        <h2 class="aca-inline-91">Lihat Rekap Nilai Siswa</h2>
                         <div class="aca-inline-94">
                             <div class="form-group aca-inline-19">
                                 <label>Kelas</label>
@@ -57,7 +122,7 @@
                                     <option value="">-- Pilih --</option>
                                 </select>
                             </div>
-                            <button id="btn-lihat-rekap" class="btn-primary aca-inline-23">Tampilkan</button>
+                            <button id="btn-lihat-rekap" class="btn-primary aca-inline-23" type="button">Tampilkan</button>
                         </div>
                         <div class="table-responsive">
                             <table class="data-table">
@@ -78,4 +143,3 @@
                         </div>
                     </div>
                 </section>
-

@@ -3,13 +3,255 @@ import supabaseClient from '../core/supabase.js';
 import { escapeHTML } from '../core/utils.js';
 const db = supabaseClient;
 
-let isNilaiSectionInitialized = false;
+let isNilaiTabInitialized = false;
+let isRaporTabInitialized = false;
 
-function initNilaiSection() {
-    const nilaiSec = document.getElementById('nilai') || document.getElementById('rapor');
-    if (!nilaiSec || isNilaiSectionInitialized) return;
-    isNilaiSectionInitialized = true;
+function normalizeTahunAjaran(val) {
+    const raw = String(val || '').trim();
+    if (!raw) return String(new Date().getFullYear());
+    return raw.split('/')[0].trim();
+}
 
+function tahunAjaranVariants(val) {
+    const raw = String(val || '').trim();
+    const shortYear = normalizeTahunAjaran(raw);
+    const set = new Set([shortYear]);
+    if (raw) set.add(raw);
+    const num = parseInt(shortYear, 10);
+    if (Number.isFinite(num)) set.add(`${num}/${num + 1}`);
+    return Array.from(set);
+}
+
+async function populateStudentsDropdown(kelas, selectElement) {
+    if (!selectElement) return;
+    selectElement.innerHTML = '<option value="">Memuat...</option>';
+    selectElement.disabled = true;
+    try {
+        const { data, error } = await db.from('students').select('id, nama_lengkap').eq('kelas', kelas).order('nama_lengkap');
+        if (error) throw error;
+        selectElement.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+        (data || []).forEach(student => {
+            selectElement.insertAdjacentHTML('beforeend', `<option value="${student.id}">${escapeHTML(student.nama_lengkap)}</option>`);
+        });
+        selectElement.disabled = false;
+    } catch (_) {
+        selectElement.innerHTML = '<option value="">Gagal</option>';
+    }
+}
+
+async function populateLegerDropdowns(kelasSelect, mapelSelect) {
+    try {
+        if (kelasSelect && kelasSelect.options.length <= 1) {
+            const { data: cls } = await db.from('classes').select('nama_kelas').order('nama_kelas');
+            (cls || []).forEach((c) => {
+                kelasSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(c.nama_kelas)}">${escapeHTML(c.nama_kelas)}</option>`);
+            });
+        }
+        if (mapelSelect && mapelSelect.options.length <= 1) {
+            const { data: subjs } = await db.from('subjects').select('nama_mapel').order('nama_mapel');
+            (subjs || []).forEach((m) => {
+                mapelSelect.insertAdjacentHTML('beforeend', `<option value="${escapeHTML(m.nama_mapel)}">${escapeHTML(m.nama_mapel)}</option>`);
+            });
+        }
+    } catch (_) {}
+}
+
+function initNilaiTab() {
+    const nilaiSec = document.getElementById('nilai');
+    if (!nilaiSec || isNilaiTabInitialized) return;
+    isNilaiTabInitialized = true;
+
+    // 1. LEGER MASSAL 1 KELAS
+    const legerTahun = document.getElementById('leger-tahun-nilai');
+    const legerSemester = document.getElementById('leger-semester-nilai');
+    const legerKelas = document.getElementById('leger-kelas-nilai');
+    const legerMapel = document.getElementById('leger-mapel-nilai');
+    const btnMuatLeger = document.getElementById('btn-muat-leger');
+    const btnSimpanLeger = document.getElementById('btn-simpan-leger');
+    const statusLeger = document.getElementById('status-leger-nilai');
+    const tbodyLeger = document.getElementById('tbody-leger-nilai');
+
+    populateLegerDropdowns(legerKelas, legerMapel);
+
+    if (legerTahun && window.activeTahunAjaran) {
+        const matchOpt = Array.from(legerTahun.options).find(o => o.value === window.activeTahunAjaran || o.value.startsWith(normalizeTahunAjaran(window.activeTahunAjaran)));
+        if (matchOpt) legerTahun.value = matchOpt.value;
+    }
+    if (legerSemester && window.activeSemester) {
+        legerSemester.value = window.activeSemester;
+    }
+
+    const recalcLegerRow = (tr) => {
+        const inputs = Array.from(tr.querySelectorAll('input[data-jenis]'));
+        let sum = 0, cnt = 0;
+        inputs.forEach((inp) => {
+            const v = parseFloat(inp.value);
+            if (Number.isFinite(v)) { sum += v; cnt++; }
+        });
+        const avgCell = tr.querySelector('[data-leger-avg]');
+        if (avgCell) avgCell.textContent = cnt > 0 ? String(Math.round(sum / cnt)) : '-';
+    };
+
+    if (tbodyLeger) {
+        tbodyLeger.addEventListener('input', (e) => {
+            if (e.target && e.target.matches('input[data-jenis]')) {
+                const tr = e.target.closest('tr');
+                if (tr) recalcLegerRow(tr);
+            }
+        });
+    }
+
+    if (btnMuatLeger && tbodyLeger) {
+        btnMuatLeger.addEventListener('click', async () => {
+            const kelas = legerKelas ? legerKelas.value : '';
+            const mapel = legerMapel ? legerMapel.value : '';
+            const semester = legerSemester ? legerSemester.value : 'Ganjil';
+            const tahunVal = legerTahun ? legerTahun.value : (window.activeTahunAjaran || '');
+            const tahunList = tahunAjaranVariants(tahunVal);
+
+            if (!kelas || !mapel) {
+                if (window.showToast) window.showToast('Pilih kelas dan mata pelajaran terlebih dahulu.', 'warning');
+                return;
+            }
+
+            btnMuatLeger.disabled = true;
+            if (btnSimpanLeger) btnSimpanLeger.disabled = true;
+            if (statusLeger) { statusLeger.textContent = 'Memuat siswa & nilai...'; statusLeger.style.color = 'var(--text-muted)'; }
+            tbodyLeger.innerHTML = '<tr><td colspan="7" style="text-align:center;">Memuat data kelas...</td></tr>';
+
+            try {
+                const { data: students, error: sErr } = await db
+                    .from('students')
+                    .select('id, nama_lengkap')
+                    .eq('kelas', kelas)
+                    .order('nama_lengkap');
+                if (sErr) throw sErr;
+
+                if (!students || students.length === 0) {
+                    tbodyLeger.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada siswa di kelas ini.</td></tr>';
+                    if (statusLeger) statusLeger.textContent = '';
+                    return;
+                }
+
+                const studentIds = students.map(s => s.id);
+                const { data: existingGrades, error: gErr } = await db
+                    .from('grades')
+                    .select('student_id, jenis_penilaian, nilai')
+                    .in('student_id', studentIds)
+                    .eq('mata_pelajaran', mapel)
+                    .eq('semester', semester)
+                    .in('tahun_ajaran', tahunList);
+                if (gErr) throw gErr;
+
+                const byStudent = {};
+                (existingGrades || []).forEach((g) => {
+                    if (!byStudent[g.student_id]) byStudent[g.student_id] = {};
+                    byStudent[g.student_id][g.jenis_penilaian] = g.nilai;
+                });
+
+                tbodyLeger.innerHTML = students.map((st, idx) => {
+                    const g = byStudent[st.id] || {};
+                    const vTugas = g['Tugas'] ?? '';
+                    const vUh = g['Ulangan Harian'] ?? '';
+                    const vUts = g['UTS'] ?? '';
+                    const vUas = g['UAS'] ?? '';
+                    const nums = [vTugas, vUh, vUts, vUas].filter(v => v !== '' && Number.isFinite(Number(v))).map(Number);
+                    const avg = nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : '-';
+                    return `
+                        <tr data-student-id="${escapeHTML(st.id)}">
+                            <td style="text-align:center;">${idx + 1}</td>
+                            <td><strong>${escapeHTML(st.nama_lengkap)}</strong></td>
+                            <td><input type="number" min="0" max="100" class="input-control" data-jenis="Tugas" value="${escapeHTML(String(vTugas))}" style="width:78px; text-align:center; padding:4px 6px;"></td>
+                            <td><input type="number" min="0" max="100" class="input-control" data-jenis="Ulangan Harian" value="${escapeHTML(String(vUh))}" style="width:78px; text-align:center; padding:4px 6px;"></td>
+                            <td><input type="number" min="0" max="100" class="input-control" data-jenis="UTS" value="${escapeHTML(String(vUts))}" style="width:78px; text-align:center; padding:4px 6px;"></td>
+                            <td><input type="number" min="0" max="100" class="input-control" data-jenis="UAS" value="${escapeHTML(String(vUas))}" style="width:78px; text-align:center; padding:4px 6px;"></td>
+                            <td data-leger-avg style="text-align:center; font-weight:700; color:var(--primary);">${avg}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                if (btnSimpanLeger) btnSimpanLeger.disabled = false;
+                if (statusLeger) {
+                    statusLeger.textContent = `${students.length} siswa dimuat (${mapel} - ${semester} ${tahunVal}).`;
+                    statusLeger.style.color = 'var(--success)';
+                }
+            } catch (err) {
+                console.error(err);
+                tbodyLeger.innerHTML = '<tr><td colspan="7" style="color:var(--danger); text-align:center;">Gagal memuat leger kelas.</td></tr>';
+                if (statusLeger) { statusLeger.textContent = 'Gagal memuat data.'; statusLeger.style.color = 'var(--danger)'; }
+            } finally {
+                btnMuatLeger.disabled = false;
+            }
+        });
+    }
+
+    if (btnSimpanLeger && tbodyLeger) {
+        btnSimpanLeger.addEventListener('click', async () => {
+            const mapel = legerMapel ? legerMapel.value : '';
+            const semester = legerSemester ? legerSemester.value : 'Ganjil';
+            const tahunVal = legerTahun ? legerTahun.value : (window.activeTahunAjaran || '');
+            const yearStr = normalizeTahunAjaran(tahunVal);
+            const tahunList = tahunAjaranVariants(tahunVal);
+            const rows = Array.from(tbodyLeger.querySelectorAll('tr[data-student-id]'));
+
+            if (!mapel || rows.length === 0) return;
+
+            btnSimpanLeger.disabled = true;
+            if (statusLeger) { statusLeger.textContent = 'Menyimpan semua nilai kelas...'; statusLeger.style.color = 'var(--text-muted)'; }
+
+            try {
+                const studentIds = rows.map(r => r.getAttribute('data-student-id'));
+                const recordsToInsert = [];
+
+                rows.forEach((tr) => {
+                    const studentId = tr.getAttribute('data-student-id');
+                    tr.querySelectorAll('input[data-jenis]').forEach((inp) => {
+                        const raw = inp.value.trim();
+                        if (raw === '') return;
+                        const num = Math.max(0, Math.min(100, Math.round(parseFloat(raw))));
+                        if (!Number.isFinite(num)) return;
+                        recordsToInsert.push({
+                            student_id: studentId,
+                            mata_pelajaran: mapel,
+                            jenis_penilaian: inp.getAttribute('data-jenis'),
+                            nilai: num,
+                            semester,
+                            tahun_ajaran: yearStr
+                        });
+                    });
+                });
+
+                // Hapus nilai lama mapel+semester+tahun ini agar tidak duplikat saat update
+                const { error: delErr } = await db
+                    .from('grades')
+                    .delete()
+                    .in('student_id', studentIds)
+                    .eq('mata_pelajaran', mapel)
+                    .eq('semester', semester)
+                    .in('tahun_ajaran', tahunList);
+                if (delErr) throw delErr;
+
+                if (recordsToInsert.length > 0) {
+                    const { error: insErr } = await db.from('grades').insert(recordsToInsert);
+                    if (insErr) throw insErr;
+                }
+
+                if (statusLeger) {
+                    statusLeger.textContent = `Berhasil menyimpan ${recordsToInsert.length} entri nilai ke database (siap ditarik di Rapor).`;
+                    statusLeger.style.color = 'var(--success)';
+                }
+                if (window.showToast) window.showToast(`Leger ${mapel} berhasil disimpan!`, 'success');
+            } catch (err) {
+                console.error(err);
+                if (statusLeger) { statusLeger.textContent = 'Gagal menyimpan leger kelas.'; statusLeger.style.color = 'var(--danger)'; }
+                if (window.showToast) window.showToast('Gagal menyimpan leger kelas.', 'error');
+            } finally {
+                btnSimpanLeger.disabled = false;
+            }
+        });
+    }
+
+    // 2. INPUT SATUAN & REKAP SISWA
     const selectKelasNilai = document.getElementById('select-kelas-nilai');
     const selectSiswaNilai = document.getElementById('select-siswa-nilai');
     const btnSimpanNilai = document.getElementById('btn-simpan-nilai');
@@ -19,73 +261,91 @@ function initNilaiSection() {
     const btnLihatRekap = document.getElementById('btn-lihat-rekap');
     const tbodyRekapNilai = document.getElementById('tbody-rekap-nilai');
 
-    async function populateStudentsDropdown(kelas, selectElement) {
-        selectElement.innerHTML = '<option value="">Memuat...</option>';
-        selectElement.disabled = true;
-        try {
-            const { data, error } = await db.from('students').select('id, nama_lengkap').eq('kelas', kelas).order('nama_lengkap');
-            if (error) throw error;
-            selectElement.innerHTML = '<option value="">-- Pilih Siswa --</option>';
-            data.forEach(student => {
-                selectElement.insertAdjacentHTML('beforeend', `<option value="${student.id}">${escapeHTML(student.nama_lengkap)}</option>`);
-            });
-            selectElement.disabled = false;
-        } catch (err) { selectElement.innerHTML = '<option value="">Gagal</option>'; }
-    }
+    if (selectKelasNilai) selectKelasNilai.addEventListener('change', (e) => e.target.value ? populateStudentsDropdown(e.target.value, selectSiswaNilai) : (selectSiswaNilai.innerHTML = '<option value="">-- Pilih Siswa --</option>', selectSiswaNilai.disabled = true));
+    if (filterKelasRekap) filterKelasRekap.addEventListener('change', (e) => e.target.value ? populateStudentsDropdown(e.target.value, filterSiswaRekap) : (filterSiswaRekap.innerHTML = '<option value="">-- Pilih Siswa --</option>', filterSiswaRekap.disabled = true));
 
-    if(selectKelasNilai) selectKelasNilai.addEventListener('change', (e) => e.target.value ? populateStudentsDropdown(e.target.value, selectSiswaNilai) : (selectSiswaNilai.innerHTML = '<option value="">-- Pilih Siswa --</option>', selectSiswaNilai.disabled = true));
-    if(filterKelasRekap) filterKelasRekap.addEventListener('change', (e) => e.target.value ? populateStudentsDropdown(e.target.value, filterSiswaRekap) : (filterSiswaRekap.innerHTML = '<option value="">-- Pilih Siswa --</option>', filterSiswaRekap.disabled = true));
-
-    if(btnSimpanNilai) {
+    if (btnSimpanNilai) {
         btnSimpanNilai.addEventListener('click', async () => {
-            const studentId = selectSiswaNilai.value, mapel = document.getElementById('input-mapel-nilai').value.trim(), jenis = document.getElementById('select-jenis-nilai').value, nilai = document.getElementById('input-angka-nilai').value;
-            if (!studentId || !mapel || !nilai) return statusSimpanNilai.textContent = "Mohon lengkapi semua data.", statusSimpanNilai.style.color = "var(--danger)";
-            btnSimpanNilai.disabled = true; statusSimpanNilai.textContent = "Menyimpan..."; statusSimpanNilai.style.color = "var(--text-muted)";
+            const studentId = selectSiswaNilai.value;
+            const mapel = document.getElementById('input-mapel-nilai').value.trim();
+            const jenis = document.getElementById('select-jenis-nilai').value;
+            const nilai = document.getElementById('input-angka-nilai').value;
+            if (!studentId || !mapel || !nilai) {
+                statusSimpanNilai.textContent = 'Mohon lengkapi semua data.';
+                statusSimpanNilai.style.color = 'var(--danger)';
+                return;
+            }
+            btnSimpanNilai.disabled = true;
+            statusSimpanNilai.textContent = 'Menyimpan...';
+            statusSimpanNilai.style.color = 'var(--text-muted)';
             try {
-                const actSmt = window.activeSemester || 'Ganjil';
-                const actThn = window.activeTahunAjaran || new Date().getFullYear().toString();
-                const { error } = await db.from('grades').insert([{ student_id: studentId, mata_pelajaran: mapel, jenis_penilaian: jenis, nilai: parseInt(nilai), semester: actSmt, tahun_ajaran: actThn }]);
+                const actSmt = (legerSemester && legerSemester.value) || window.activeSemester || 'Ganjil';
+                const actThn = normalizeTahunAjaran((legerTahun && legerTahun.value) || window.activeTahunAjaran);
+                const { error } = await db.from('grades').insert([{
+                    student_id: studentId,
+                    mata_pelajaran: mapel,
+                    jenis_penilaian: jenis,
+                    nilai: parseInt(nilai, 10),
+                    semester: actSmt,
+                    tahun_ajaran: actThn
+                }]);
                 if (error) throw error;
-                statusSimpanNilai.textContent = "Disimpan!"; statusSimpanNilai.style.color = "var(--success)"; document.getElementById('input-angka-nilai').value = '';
-            } catch (err) { statusSimpanNilai.textContent = "Gagal."; statusSimpanNilai.style.color = "var(--danger)"; } finally { btnSimpanNilai.disabled = false; }
+                statusSimpanNilai.textContent = 'Disimpan!';
+                statusSimpanNilai.style.color = 'var(--success)';
+                document.getElementById('input-angka-nilai').value = '';
+            } catch (err) {
+                statusSimpanNilai.textContent = 'Gagal.';
+                statusSimpanNilai.style.color = 'var(--danger)';
+            } finally {
+                btnSimpanNilai.disabled = false;
+            }
         });
     }
 
-    if(btnLihatRekap) {
+    if (btnLihatRekap) {
         btnLihatRekap.addEventListener('click', async () => {
             const studentId = filterSiswaRekap.value;
-            if (!studentId) return showToast("Pilih siswa!", 'info');
+            if (!studentId) return window.showToast && window.showToast('Pilih siswa!', 'info');
             tbodyRekapNilai.innerHTML = '<tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>';
             try {
                 const { data, error } = await db.from('grades').select('*').eq('student_id', studentId);
                 if (error) throw error;
-                if (data.length === 0) return tbodyRekapNilai.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada data.</td></tr>';
+                if (!data || data.length === 0) {
+                    tbodyRekapNilai.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada data.</td></tr>';
+                    return;
+                }
                 const mapelGroups = {};
                 data.forEach(g => {
                     if (!mapelGroups[g.mata_pelajaran]) mapelGroups[g.mata_pelajaran] = { Tugas: '-', UH: '-', UTS: '-', UAS: '-' };
-                    let key = g.jenis_penilaian === 'Ulangan Harian' ? 'UH' : g.jenis_penilaian;
+                    const key = g.jenis_penilaian === 'Ulangan Harian' ? 'UH' : g.jenis_penilaian;
                     mapelGroups[g.mata_pelajaran][key] = g.nilai;
                 });
                 tbodyRekapNilai.innerHTML = '';
                 for (const [mapel, n] of Object.entries(mapelGroups)) {
                     let total = 0, count = 0;
-                    ['Tugas', 'UH', 'UTS', 'UAS'].forEach(k => { if (n[k] !== '-') total += n[k], count++; });
+                    ['Tugas', 'UH', 'UTS', 'UAS'].forEach(k => { if (n[k] !== '-') { total += n[k]; count++; } });
                     const rata = count > 0 ? (total / count).toFixed(1) : '-';
                     tbodyRekapNilai.insertAdjacentHTML('beforeend', `<tr><td><strong>${escapeHTML(mapel)}</strong></td><td>${n.Tugas}</td><td>${n.UH}</td><td>${n.UTS}</td><td>${n.UAS}</td><td style="color:var(--primary);font-weight:bold;">${rata}</td></tr>`);
                 }
-            } catch (err) { tbodyRekapNilai.innerHTML = '<tr><td colspan="6" style="color:var(--danger);">Gagal</td></tr>'; }
+            } catch (_) {
+                tbodyRekapNilai.innerHTML = '<tr><td colspan="6" style="color:var(--danger);">Gagal</td></tr>';
+            }
         });
     }
+}
 
-    // ==========================================
-    // RAPOR DIGITAL & MANUAL LOGIC (F4 / A4)
-    // ==========================================
+function initRaporTab() {
+    const raporSec = document.getElementById('rapor');
+    if (!raporSec || isRaporTabInitialized) return;
+    isRaporTabInitialized = true;
+
     const raporTahun = document.getElementById('rapor-tahun');
     const raporSemester = document.getElementById('rapor-semester');
     const raporKelas = document.getElementById('rapor-kelas');
     const raporSiswa = document.getElementById('rapor-siswa');
     const btnTampilkanRapor = document.getElementById('btn-tampilkan-rapor');
     const btnCetakRapor = document.getElementById('btn-cetak-rapor');
+    const btnSimpanDraft = document.getElementById('btn-simpan-draft-rapor');
     const paperSelect = document.getElementById('rapor-paper-size');
     const paperBadge = document.getElementById('rapor-paper-badge');
     const modeBadge = document.getElementById('rapor-mode-badge');
@@ -96,7 +356,6 @@ function initNilaiSection() {
     const btnAddMapelRow = document.getElementById('btn-add-mapel-row');
     const btnAddEkskulRow = document.getElementById('btn-add-ekskul-row');
 
-    // Identitas
     const lblNama = document.getElementById('rapor-nama');
     const lblNis = document.getElementById('rapor-nis');
     const lblWali = document.getElementById('rapor-wali');
@@ -105,8 +364,9 @@ function initNilaiSection() {
     const lblTahun = document.getElementById('rapor-tahun-lbl');
     const lblDate = document.getElementById('rapor-date-lbl');
     const lblTtdWali = document.getElementById('rapor-ttd-wali');
+    const lblTtdKepsek = document.getElementById('rapor-ttd-kepsek');
+    const lblCatatanWali = document.getElementById('rapor-catatan-wali');
 
-    // Stats & Attendance
     const lblRata = document.getElementById('rapor-rata');
     const lblMax = document.getElementById('rapor-max');
     const lblMin = document.getElementById('rapor-min');
@@ -244,12 +504,95 @@ function initNilaiSection() {
     const buildEkskulRowHTML = (idx, kegiatan, predikat, keterangan) => `
         <tr data-row="ekskul">
             <td style="text-align:center;">${idx}</td>
-            <td class="rapor-editable">${escapeHTML(kegiatan)}</td>
-            <td class="rapor-editable" style="text-align:center;">${escapeHTML(predikat)}</td>
-            <td class="rapor-editable">${escapeHTML(keterangan)}</td>
+            <td class="rapor-editable" data-col="kegiatan">${escapeHTML(kegiatan)}</td>
+            <td class="rapor-editable" data-col="predikat" style="text-align:center;">${escapeHTML(predikat)}</td>
+            <td class="rapor-editable" data-col="keterangan">${escapeHTML(keterangan)}</td>
             <td class="rapor-manual-col"><button type="button" class="rapor-del-btn" data-del-row="ekskul">&times;</button></td>
         </tr>
     `;
+
+    const getDraftKey = () => {
+        const yr = normalizeTahunAjaran(raporTahun ? raporTahun.value : '');
+        const smt = (raporSemester && raporSemester.value) || 'Ganjil';
+        const sid = (raporSiswa && raporSiswa.value) || 'manual';
+        return `smpannida_rapor_draft:${yr}:${smt}:${sid}`;
+    };
+
+    const saveCurrentDraft = () => {
+        try {
+            const mapelRows = Array.from(raporTbody.querySelectorAll('tr[data-row="mapel"]')).map((tr) => ({
+                mapel: tr.querySelector('[data-col="mapel"]')?.textContent.trim() || '',
+                nilai: tr.querySelector('[data-col="nilai"]')?.textContent.trim() || '',
+                predikat: tr.querySelector('[data-col="predikat"]')?.textContent.trim() || '-',
+                deskripsi: tr.querySelector('[data-col="deskripsi"]')?.textContent.trim() || ''
+            }));
+            const ekskulRows = Array.from(ekskulTbody.querySelectorAll('tr')).map((tr) => {
+                const tds = tr.querySelectorAll('td');
+                return {
+                    kegiatan: tds[1]?.textContent.trim() || '',
+                    predikat: tds[2]?.textContent.trim() || '',
+                    keterangan: tds[3]?.textContent.trim() || ''
+                };
+            }).filter(r => r.kegiatan);
+
+            const payload = {
+                nama: lblNama?.textContent || '-',
+                nis: lblNis?.textContent || '-',
+                wali: lblWali?.textContent || '-',
+                kelas: lblKelas?.textContent || '-',
+                semester: lblSemester?.textContent || '-',
+                tahun: lblTahun?.textContent || '-',
+                date: lblDate?.textContent || '',
+                ttdWali: lblTtdWali?.textContent || '',
+                ttdKepsek: lblTtdKepsek?.textContent || 'Muhammad Alwan, S.Pd.I',
+                rank: lblRank?.textContent || '-',
+                sakit: lblSakit?.textContent || '0',
+                izin: lblIzin?.textContent || '0',
+                alpha: lblAlpha?.textContent || '0',
+                catatan: lblCatatanWali?.textContent || '',
+                mapelRows,
+                ekskulRows
+            };
+            localStorage.setItem(getDraftKey(), JSON.stringify(payload));
+            if (window.showToast) window.showToast('Draft rapor siswa tersimpan.', 'success');
+        } catch (err) {
+            console.error(err);
+            if (window.showToast) window.showToast('Gagal menyimpan draft lokal.', 'error');
+        }
+    };
+
+    const loadDraftIfExists = () => {
+        try {
+            const raw = localStorage.getItem(getDraftKey());
+            if (!raw) return false;
+            const d = JSON.parse(raw);
+            if (lblNama && d.nama) lblNama.textContent = d.nama;
+            if (lblNis && d.nis) lblNis.textContent = d.nis;
+            if (lblWali && d.wali) lblWali.textContent = d.wali;
+            if (lblKelas && d.kelas) lblKelas.textContent = d.kelas;
+            if (lblSemester && d.semester) lblSemester.textContent = d.semester;
+            if (lblTahun && d.tahun) lblTahun.textContent = d.tahun;
+            if (lblDate && d.date) lblDate.textContent = d.date;
+            if (lblTtdWali && d.ttdWali) lblTtdWali.textContent = d.ttdWali;
+            if (lblTtdKepsek && d.ttdKepsek) lblTtdKepsek.textContent = d.ttdKepsek;
+            if (lblRank && d.rank) lblRank.textContent = d.rank;
+            if (lblSakit && d.sakit != null) lblSakit.textContent = d.sakit;
+            if (lblIzin && d.izin != null) lblIzin.textContent = d.izin;
+            if (lblAlpha && d.alpha != null) lblAlpha.textContent = d.alpha;
+            if (lblCatatanWali && d.catatan != null) lblCatatanWali.textContent = d.catatan;
+            if (Array.isArray(d.mapelRows) && d.mapelRows.length > 0 && raporTbody) {
+                raporTbody.innerHTML = d.mapelRows.map((r, i) => buildMapelRowHTML(i + 1, r.mapel, r.nilai, r.predikat, r.deskripsi)).join('');
+            }
+            if (Array.isArray(d.ekskulRows) && d.ekskulRows.length > 0 && ekskulTbody) {
+                ekskulTbody.innerHTML = d.ekskulRows.map((r, i) => buildEkskulRowHTML(i + 1, r.kegiatan, r.predikat, r.keterangan)).join('');
+            }
+            recalcRaporSummary();
+            syncEditableState();
+            return true;
+        } catch (_) {
+            return false;
+        }
+    };
 
     const PRESET_MAPEL_ANNIDA = [
         'Pendidikan Agama Islam & Budi Pekerti',
@@ -264,6 +607,8 @@ function initNilaiSection() {
         'Tahfidz Al-Qur\'an',
         'Bahasa Arab'
     ];
+
+    if (btnSimpanDraft) btnSimpanDraft.addEventListener('click', saveCurrentDraft);
 
     if (btnToggleManual) {
         btnToggleManual.addEventListener('click', () => {
@@ -332,6 +677,14 @@ function initNilaiSection() {
         });
     }
 
+    if (raporSiswa) {
+        raporSiswa.addEventListener('change', () => {
+            if (raporSiswa.value && loadDraftIfExists() && window.showToast) {
+                window.showToast('Draft rapor tersimpan untuk siswa ini dimuat otomatis.', 'info');
+            }
+        });
+    }
+
     if (btnTampilkanRapor) {
         btnTampilkanRapor.addEventListener('click', async () => {
             const tahun = raporTahun.value;
@@ -349,20 +702,21 @@ function initNilaiSection() {
             raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data nilai...</td></tr>';
 
             try {
-                const yearStr = tahun.split('/')[0];
+                const yearStr = normalizeTahunAjaran(tahun);
+                const tahunList = tahunAjaranVariants(tahun);
                 let startDate = '', endDate = '';
                 if (semester === 'Ganjil') {
                     startDate = `${yearStr}-07-01`;
                     endDate = `${yearStr}-12-31`;
                 } else {
-                    startDate = `${parseInt(yearStr) + 1}-01-01`;
-                    endDate = `${parseInt(yearStr) + 1}-06-30`;
+                    startDate = `${parseInt(yearStr, 10) + 1}-01-01`;
+                    endDate = `${parseInt(yearStr, 10) + 1}-06-30`;
                 }
 
                 const [resStudents, resRanking, resStudentGrades, resAttendance, resJournals, resClass] = await Promise.all([
                     db.from('students').select('id, nama_lengkap, nisn').eq('kelas', kelas),
                     db.rpc('get_class_ranking', { p_kelas: kelas, p_tahun_ajaran: yearStr, p_semester: semester }),
-                    db.from('grades').select('student_id, mata_pelajaran, nilai').eq('student_id', studentId).eq('semester', semester).eq('tahun_ajaran', yearStr),
+                    db.from('grades').select('student_id, mata_pelajaran, nilai').eq('student_id', studentId).eq('semester', semester).in('tahun_ajaran', tahunList),
                     db.from('attendance_students').select('status').eq('student_id', studentId).gte('attendance_date', startDate).lte('attendance_date', endDate),
                     db.from('teacher_journals').select('id, classes!inner(nama_kelas)', { count: 'exact', head: true }).eq('classes.nama_kelas', kelas).gte('date', startDate).lte('date', endDate),
                     db.from('classes').select('nama_kelas, teachers(nama)').eq('nama_kelas', kelas).single()
@@ -381,7 +735,7 @@ function initNilaiSection() {
 
                 const rankingData = resRanking.data || [];
                 const studentRankData = rankingData.find(r => r.student_id === studentId);
-                const currentRank = studentRankData ? parseInt(studentRankData.rank) : '-';
+                const currentRank = studentRankData ? parseInt(studentRankData.rank, 10) : '-';
                 const totalStudentsWithGrades = rankingData.filter(r => parseFloat(r.avg_nilai) > 0).length;
 
                 const studentGrades = resStudentGrades.data || [];
@@ -395,7 +749,7 @@ function initNilaiSection() {
                 raporTbody.innerHTML = '';
 
                 if (Object.keys(mapelMap).length === 0) {
-                    raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada nilai di semester ini. Gunakan "Mode Edit Manual" atau "Isi Preset Mapel SMP Annida".</td></tr>';
+                    raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada nilai di semester ini. Input di tab Nilai atau gunakan "Mode Edit Manual".</td></tr>';
                     lblRank.textContent = '-';
                 } else {
                     let rowIdx = 1;
@@ -412,7 +766,7 @@ function initNilaiSection() {
                 syncEditableState();
 
                 let h = 0, i = 0, s = 0, a = 0;
-                resAttendance.data.forEach(att => {
+                (resAttendance.data || []).forEach(att => {
                     if (att.status === 'Hadir') h++;
                     else if (att.status === 'Izin') i++;
                     else if (att.status === 'Sakit') s++;
@@ -438,7 +792,7 @@ function initNilaiSection() {
                 lblTtdWali.textContent = `( ${waliName} )`;
                 lblDate.textContent = `Bekasi, ${formatterDate.format(new Date())}`;
 
-                if (window.showToast) window.showToast('Rapor berhasil dimuat. Anda bisa langsung cetak atau aktifkan Mode Edit Manual.', 'success');
+                if (window.showToast) window.showToast('Rapor berhasil dimuat dari database.', 'success');
             } catch (err) {
                 console.error(err);
                 raporTbody.innerHTML = '<tr><td colspan="5" style="color:var(--danger); text-align:center;">Gagal memuat rapor dari database. Anda tetap dapat menggunakan Mode Edit Manual.</td></tr>';
@@ -456,11 +810,19 @@ function initNilaiSection() {
     }
 }
 
-// Listen for DOM, sectionLoaded, and hashchange
+function initNilaiSection() {
+    initNilaiTab();
+    initRaporTab();
+}
+
 document.addEventListener('DOMContentLoaded', initNilaiSection);
 window.addEventListener('sectionLoaded', (e) => {
-    if (e.detail && (e.detail.id === 'nilai' || e.detail.id === 'rapor')) {
-        initNilaiSection();
+    if (e.detail && e.detail.id === 'nilai') {
+        isNilaiTabInitialized = false;
+        initNilaiTab();
+    } else if (e.detail && e.detail.id === 'rapor') {
+        isRaporTabInitialized = false;
+        initRaporTab();
     }
 });
 if (document.getElementById('nilai') || document.getElementById('rapor')) {
@@ -468,6 +830,3 @@ if (document.getElementById('nilai') || document.getElementById('rapor')) {
 }
 
 window.loadGrades = initNilaiSection;
-export { initNilaiSection };
-
-
