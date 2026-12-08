@@ -50,7 +50,7 @@ export async function fetchTransactions(userId, filters = {}, page = 1, pageSize
 
 // ── Monthly summary ───────────────────────────────
 export async function fetchMonthlySummary(userId, year, month) {
-  let query = supabaseClient.from('transactions').select('amount, type, sumber_dana');
+  let query = supabaseClient.from('transactions').select('amount, type, sumber_dana').range(0, 4999);
   if (year && month) {
     const mm = String(month).padStart(2, '0');
     const start = `${year}-${mm}-01`;

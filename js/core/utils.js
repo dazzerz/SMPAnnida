@@ -23,12 +23,14 @@ export function escapeAttr(str) {
 
 // Format currency IDR
 export function formatCurrency(amount) {
+  const num = Number(amount) || 0;
+  const hasCents = Math.abs(num - Math.round(num)) > 0.004;
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount || 0);
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+  }).format(num);
 }
 
 // Format date to Indonesian locale

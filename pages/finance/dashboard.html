@@ -365,19 +365,23 @@
               <label class="form-label">Bulan</label>
               <select class="form-select" id="report-month"><option value="">Semua Bulan (All Time)</option></select>
             </div>
-            <button class="btn btn-primary flex items-center gap-1.5" id="generate-report-btn" class="fin-inline-38">
+            <button class="btn btn-primary flex items-center gap-1.5 fin-inline-38" id="generate-report-btn">
               <span class="material-symbols-outlined text-sm">refresh</span>
               <span>Tampilkan Laporan</span>
             </button>
-            <button class="btn btn-success flex items-center gap-1.5" id="export-pdf-btn-2" class="fin-inline-38">
+            <button class="btn btn-outline flex items-center gap-1.5 fin-inline-38" id="reconcile-balance-btn" type="button">
+              <span class="material-symbols-outlined text-sm">balance</span>
+              <span>Sesuaikan Saldo</span>
+            </button>
+            <button class="btn btn-success flex items-center gap-1.5 fin-inline-38" id="export-pdf-btn-2">
               <span class="material-symbols-outlined text-sm">picture_as_pdf</span>
               <span>Export PDF</span>
             </button>
           </div>
           <div class="report-summary-grid stagger">
-            <div class="report-summary-card"><div class="report-summary-value" id="report-income" class="fin-inline-39">Rp0</div><div class="report-summary-label">Total Pemasukan</div></div>
-            <div class="report-summary-card"><div class="report-summary-value" id="report-expense" class="fin-inline-40">Rp0</div><div class="report-summary-label">Total Pengeluaran</div></div>
-            <div class="report-summary-card"><div class="report-summary-value" id="report-balance" class="fin-inline-41">Rp0</div><div class="report-summary-label">Saldo Bersih</div></div>
+            <div class="report-summary-card"><div class="report-summary-value fin-inline-39" id="report-income">Rp0</div><div class="report-summary-label">Total Pemasukan</div></div>
+            <div class="report-summary-card"><div class="report-summary-value fin-inline-40" id="report-expense">Rp0</div><div class="report-summary-label">Total Pengeluaran</div></div>
+            <div class="report-summary-card"><div class="report-summary-value fin-inline-41" id="report-balance">Rp0</div><div class="report-summary-label">Saldo Bersih</div></div>
           </div>
           <div class="report-chart-grid">
             <div class="chart-card"><div class="chart-header"><div class="chart-title">Tren 6 Bulan Terakhir</div></div><div class="chart-canvas-wrapper fin-inline-10"><canvas id="report-bar-chart"></canvas></div></div>
@@ -756,6 +760,56 @@
           <button class="btn btn-primary" id="import-done-btn">Selesai</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ── RECONCILE / PENYESUAIAN SALDO MODAL ── -->
+  <div class="modal-overlay" id="reconcile-modal" role="dialog" aria-modal="true" aria-labelledby="reconcile-modal-title">
+    <div class="modal" style="background:#ffffff;">
+      <div class="modal-header">
+        <h2 class="fin-inline-63" id="reconcile-modal-title">Sesuaikan Saldo Real (Rekonsiliasi)</h2>
+        <button type="button" class="btn-icon btn-ghost flex items-center justify-center" id="reconcile-modal-close" aria-label="Tutup">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <form id="reconcile-form">
+        <div class="modal-body">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; font-size:0.85rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="color:#475569;">Saldo Tercatat di Sistem (All Time):</span>
+              <strong id="reconcile-current-val">Rp 0</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:#475569;">Selisih Penyesuaian Otomatis:</span>
+              <strong id="reconcile-diff-val" style="color:#0f766e;">Rp 0</strong>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reconcile-target-amount">Sisa Uang / Saldo Real Saat Ini (Rp) *</label>
+            <input type="text" inputmode="decimal" class="form-input" id="reconcile-target-amount" value="11173993.51" placeholder="Contoh: 11173993.51" required />
+            <small style="color:#64748b; font-size:0.75rem;">Bisa pakai desimal titik (contoh: 11173993.51). Sistem otomatis mencatat 1 entri selisih agar laporan sama persis.</small>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reconcile-sumber">Sumber Dana</label>
+            <select class="form-select" id="reconcile-sumber">
+              <option value="bank">Bank</option>
+              <option value="kas">Kas Tunai</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reconcile-date">Tanggal Pencatatan</label>
+            <input type="date" class="form-input" id="reconcile-date" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reconcile-note">Keterangan</label>
+            <input type="text" class="form-input" id="reconcile-note" value="Penyesuaian / Saldo Awal Rekonsiliasi Rekening" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="reconcile-modal-cancel">Batal</button>
+          <button type="submit" class="btn btn-primary" id="reconcile-submit-btn">Samakan Saldo Sekarang</button>
+        </div>
+      </form>
     </div>
   </div>
 

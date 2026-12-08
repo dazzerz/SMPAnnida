@@ -589,6 +589,108 @@ async function initReports() {
     catch (err) { showToast('Gagal export PDF: ' + err.message, 'error'); }
   }
 
+  // ── Rekonsiliasi / Sesuaikan Saldo Real ────────────────
+  let allTimeBalanceCache = 0;
+
+  function parseFlexibleMoney(raw) {
+    let s = String(raw || '').trim().replace(/[^\d.,-]/g, '');
+    if (!s) return NaN;
+    // Handle both 11,173,993.51 (en) and 11.173.993,51 (id)
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (s.includes(',')) {
+      const parts = s.split(',');
+      if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
+      else s = s.replace(/,/g, '');
+    }
+    return parseFloat(s);
+  }
+
+  function updateReconcilePreview() {
+    const targetInput = document.getElementById('reconcile-target-amount');
+    const diffEl = document.getElementById('reconcile-diff-val');
+    const targetVal = parseFlexibleMoney(targetInput?.value);
+    if (!diffEl) return;
+    if (!Number.isFinite(targetVal)) {
+      diffEl.textContent = '-';
+      return;
+    }
+    const diff = Math.round((targetVal - allTimeBalanceCache) * 100) / 100;
+    if (Math.abs(diff) < 0.01) {
+      diffEl.textContent = 'Sudah Sama (Selisih Rp 0)';
+      diffEl.style.color = '#15803d';
+    } else if (diff > 0) {
+      diffEl.textContent = `+${formatCurrency(diff)} (Dicatat Pemasukan)`;
+      diffEl.style.color = '#15803d';
+    } else {
+      diffEl.textContent = `-${formatCurrency(Math.abs(diff))} (Dicatat Pengeluaran)`;
+      diffEl.style.color = '#dc2626';
+    }
+  }
+
+  async function openReconcileModal() {
+    const allSummary = await fetchMonthlySummary(userId, null, null);
+    allTimeBalanceCache = Math.round((allSummary.income - allSummary.expense) * 100) / 100;
+    const curEl = document.getElementById('reconcile-current-val');
+    if (curEl) curEl.textContent = formatCurrency(allTimeBalanceCache);
+    const dateInput = document.getElementById('reconcile-date');
+    if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
+    updateReconcilePreview();
+    document.getElementById('reconcile-modal')?.classList.add('active');
+  }
+
+  function closeReconcileModal() {
+    document.getElementById('reconcile-modal')?.classList.remove('active');
+  }
+
+  document.getElementById('reconcile-balance-btn')?.addEventListener('click', openReconcileModal);
+  document.getElementById('reconcile-modal-close')?.addEventListener('click', closeReconcileModal);
+  document.getElementById('reconcile-modal-cancel')?.addEventListener('click', closeReconcileModal);
+  document.getElementById('reconcile-modal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeReconcileModal();
+  });
+  document.getElementById('reconcile-target-amount')?.addEventListener('input', updateReconcilePreview);
+
+  document.getElementById('reconcile-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const targetVal = parseFlexibleMoney(document.getElementById('reconcile-target-amount')?.value);
+    if (!Number.isFinite(targetVal)) {
+      showToast('Masukkan angka saldo yang valid.', 'warning');
+      return;
+    }
+    const diff = Math.round((targetVal - allTimeBalanceCache) * 100) / 100;
+    if (Math.abs(diff) < 0.01) {
+      showToast('Saldo di laporan sudah sama persis!', 'success');
+      closeReconcileModal();
+      return;
+    }
+    const submitBtn = document.getElementById('reconcile-submit-btn');
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Menyimpan...'; }
+    try {
+      await addTransaction(userId, {
+        type: diff > 0 ? 'income' : 'expense',
+        amount: Math.abs(diff),
+        date: document.getElementById('reconcile-date')?.value || new Date().toISOString().split('T')[0],
+        description: document.getElementById('reconcile-note')?.value.trim() || 'Penyesuaian / Rekonsiliasi Saldo',
+        category_id: null,
+        sumber_dana: document.getElementById('reconcile-sumber')?.value || 'bank',
+      });
+      showToast(`Saldo berhasil disamakan ke ${formatCurrency(targetVal)}!`, 'success');
+      closeReconcileModal();
+      const monthSel = document.getElementById('report-month');
+      if (monthSel) monthSel.value = '';
+      await generateReport();
+    } catch (err) {
+      showToast('Gagal menyesuaikan saldo: ' + err.message, 'error');
+    } finally {
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Samakan Saldo Sekarang'; }
+    }
+  });
+
   populateMonthFilter();
   document.getElementById('generate-report-btn')?.addEventListener('click', generateReport);
   document.getElementById('export-pdf-btn')?.addEventListener('click', handleExportPDF);
@@ -719,7 +821,7 @@ async function main() {
               .table-actions { display: none; }
               #transactions-table th:last-child, #transactions-table td:last-child, 
               #budget-table th:last-child, #budget-table td:last-child { display: none; }
-              #add-transaction-btn, #add-budget-btn, #import-excel-btn, #generate-report-btn { display: none; }
+              #add-transaction-btn, #add-budget-btn, #import-excel-btn, #generate-report-btn, #reconcile-balance-btn { display: none; }
               #settings-form button[type="submit"] { display: none; }
           `;
           document.head.appendChild(style);
