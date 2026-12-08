@@ -203,14 +203,7 @@ export async function parseExcelFile(file) {
 
           const simplifyEnglishDescription = (desc) => {
             if (!desc) return '';
-            let s = String(desc).trim();
-            if (s.includes('Trf Ke -')) {
-              return s.split('Trf Ke -')[1].trim();
-            }
-            if (s.includes('Trf Dari -')) {
-              return s.split('Trf Dari -')[1].trim();
-            }
-            return s;
+            return String(desc).replace(/\s+/g, ' ').trim();
           };
 
           dataRows.forEach(row => {

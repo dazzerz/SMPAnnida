@@ -282,8 +282,17 @@ function initTransactions() {
         tbody.addEventListener('click', async (e) => {
           const editBtn = e.target.closest('[data-action="edit-import"]');
           const saveBtn = e.target.closest('[data-action="save-import"]');
-          if (editBtn) editImportRow(parseInt(editBtn.getAttribute('data-idx')));
-          if (saveBtn) saveImportRow(parseInt(saveBtn.getAttribute('data-idx')));
+          const delBtn = e.target.closest('[data-action="delete-import"]');
+          if (editBtn) editImportRow(parseInt(editBtn.getAttribute('data-idx'), 10));
+          if (saveBtn) saveImportRow(parseInt(saveBtn.getAttribute('data-idx'), 10));
+          if (delBtn) {
+            const delIdx = parseInt(delBtn.getAttribute('data-idx'), 10);
+            parsedRows.splice(delIdx, 1);
+            const validCount = parsedRows.filter(r => r.valid).length;
+            document.getElementById('import-count').textContent = validCount;
+            document.getElementById('import-confirm-btn').style.display = validCount > 0 ? 'flex' : 'none';
+            renderImportPreview();
+          }
         });
         tbody.dataset.listenerAdded = 'true';
       }
@@ -308,14 +317,15 @@ function initTransactions() {
       const isIncome = r.type === 'income';
       const tooltip = r.errors.length ? r.errors.map(e => escapeAttr(e)).join(' | ') : '';
       return `<tr class="${rowClass}" title="${tooltip}" id="import-row-${i}">
-        <td><div class="row-status ${statusClass}">${statusIcon}</div></td>
-        <td id="preview-date-${i}">${escapeHTML(r.date) || '—'}</td>
-        <td id="preview-desc-${i}" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(r.description) || '—'}</td>
-        <td id="preview-type-${i}"><span class="badge ${isIncome ? 'badge-income' : 'badge-expense'}" style="font-size:.7rem">${isIncome ? '↑ Masuk' : '↓ Keluar'}</span></td>
-        <td id="preview-cat-${i}">${escapeHTML(r.categoryIcon)} ${escapeHTML(r.categoryName)}</td>
-        <td id="preview-amount-${i}" style="text-align:right;font-weight:600;color:var(--${isIncome?'income':'expense'}-color)">${isIncome?'+':'-'}${escapeHTML(formatCurrency(r.amount))}</td>
-        <td style="text-align:center;" id="preview-action-${i}">
+        <td style="text-align:center;"><div class="row-status ${statusClass}" style="margin:0 auto;">${statusIcon}</div></td>
+        <td id="preview-date-${i}" style="white-space:nowrap;">${escapeHTML(r.date) || '—'}</td>
+        <td id="preview-desc-${i}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeAttr(r.description || '')}">${escapeHTML(r.description) || '—'}</td>
+        <td id="preview-type-${i}"><span class="badge ${isIncome ? 'badge-income' : 'badge-expense'}" style="font-size:.72rem;white-space:nowrap;">${isIncome ? '↑ Masuk' : '↓ Keluar'}</span></td>
+        <td id="preview-cat-${i}" style="white-space:nowrap;">${escapeHTML(r.categoryIcon)} ${escapeHTML(r.categoryName)}</td>
+        <td id="preview-amount-${i}" style="text-align:right;font-weight:600;white-space:nowrap;color:var(--${isIncome?'income':'expense'}-color)">${isIncome?'+':'-'}${escapeHTML(formatCurrency(r.amount))}</td>
+        <td style="text-align:center;white-space:nowrap;" id="preview-action-${i}">
           <button type="button" class="btn-icon btn-ghost btn-sm" data-action="edit-import" data-idx="${i}" title="Edit">✏️</button>
+          <button type="button" class="btn-icon btn-ghost btn-sm" data-action="delete-import" data-idx="${i}" title="Hapus baris">🗑️</button>
         </td>
       </tr>`;
     }).join('');
@@ -326,11 +336,11 @@ function initTransactions() {
     if (!row) return;
     const categories = getAllCategories();
     const catOptions = categories.map(c => `<option value="${escapeAttr(c.id)}" ${row.category_id === c.id ? 'selected' : ''}>${escapeHTML(c.icon)} ${escapeHTML(c.name)}</option>`).join('');
-    document.getElementById(`preview-date-${idx}`).innerHTML = `<input type="date" id="edit-date-${idx}" value="${escapeAttr(row.date)}" style="width:110px;padding:2px;font-size:0.8rem;"/>`;
-    document.getElementById(`preview-desc-${idx}`).innerHTML = `<input type="text" id="edit-desc-${idx}" value="${escapeAttr(row.description || '')}" style="width:100%;padding:2px;font-size:0.8rem;"/>`;
-    document.getElementById(`preview-type-${idx}`).innerHTML = `<select id="edit-type-${idx}" style="width:100px;padding:2px;font-size:0.8rem;"><option value="expense" ${row.type==='expense'?'selected':''}>Pengeluaran</option><option value="income" ${row.type==='income'?'selected':''}>Pemasukan</option></select>`;
-    document.getElementById(`preview-cat-${idx}`).innerHTML = `<select id="edit-cat-${idx}" style="width:100%;padding:2px;font-size:0.8rem;"><option value="">- Kategori -</option>${catOptions}</select>`;
-    document.getElementById(`preview-amount-${idx}`).innerHTML = `<input type="number" id="edit-amount-${idx}" value="${escapeAttr(row.amount ?? '')}" style="width:80px;padding:2px;font-size:0.8rem;text-align:right;"/>`;
+    document.getElementById(`preview-date-${idx}`).innerHTML = `<input type="date" id="edit-date-${idx}" value="${escapeAttr(row.date)}" style="width:120px;padding:4px 6px;font-size:0.8rem;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;"/>`;
+    document.getElementById(`preview-desc-${idx}`).innerHTML = `<input type="text" id="edit-desc-${idx}" value="${escapeAttr(row.description || '')}" style="width:100%;min-width:170px;padding:4px 6px;font-size:0.8rem;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;"/>`;
+    document.getElementById(`preview-type-${idx}`).innerHTML = `<select id="edit-type-${idx}" style="width:108px;padding:4px 6px;font-size:0.8rem;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;"><option value="expense" ${row.type==='expense'?'selected':''}>Pengeluaran</option><option value="income" ${row.type==='income'?'selected':''}>Pemasukan</option></select>`;
+    document.getElementById(`preview-cat-${idx}`).innerHTML = `<select id="edit-cat-${idx}" style="width:145px;padding:4px 6px;font-size:0.8rem;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;"><option value="">- Kategori -</option>${catOptions}</select>`;
+    document.getElementById(`preview-amount-${idx}`).innerHTML = `<input type="number" id="edit-amount-${idx}" value="${escapeAttr(row.amount ?? '')}" style="width:110px;padding:4px 6px;font-size:0.8rem;text-align:right;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;"/>`;
     document.getElementById(`preview-action-${idx}`).innerHTML = `<button type="button" class="btn-icon btn-ghost btn-sm" data-action="save-import" data-idx="${idx}" title="Simpan" style="color:var(--income-color);">💾</button>`;
   }
 
@@ -338,17 +348,22 @@ function initTransactions() {
     const row = parsedRows[idx];
     if (!row) return;
     row.date = document.getElementById(`edit-date-${idx}`).value;
-    row.description = document.getElementById(`edit-desc-${idx}`).value;
+    row.description = document.getElementById(`edit-desc-${idx}`).value.trim();
     row.type = document.getElementById(`edit-type-${idx}`).value;
     row.amount = parseFloat(document.getElementById(`edit-amount-${idx}`).value);
-    row.category_id = document.getElementById(`edit-cat-${idx}`).value;
+    row.category_id = document.getElementById(`edit-cat-${idx}`).value || null;
     const categories = getAllCategories();
     const cat = categories.find(c => c.id === row.category_id);
-    if (cat) { row.categoryName = cat.name; row.categoryIcon = cat.icon; }
+    if (cat) {
+      row.categoryName = cat.name;
+      row.categoryIcon = cat.icon;
+    } else {
+      row.categoryName = '-';
+      row.categoryIcon = '💰';
+    }
     const errors = [];
     if (!row.date) errors.push('Tanggal kosong');
     if (!row.amount || row.amount <= 0) errors.push('Jumlah tidak valid');
-    if (!cat) errors.push('Kategori tidak valid');
     row.errors = errors;
     row.valid = errors.length === 0;
     const importable = parsedRows.filter(r => r.valid).length;

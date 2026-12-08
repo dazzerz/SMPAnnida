@@ -1472,9 +1472,16 @@
 .import-summary-item.warning .import-summary-num { color: var(--accent-warning); }
 .import-summary-item.error .import-summary-num { color: var(--expense-color); }
 
-/* Import modal wider */
+/* Import modal wider & solid clean surface */
 #import-modal .modal {
-  max-width: 680px;
+  max-width: 1120px;
+  width: 96vw;
+  background: #ffffff;
+}
+#import-modal .transactions-table th,
+#import-modal .transactions-table td {
+  padding: 0.55rem 0.6rem;
+  font-size: 0.82rem;
 }
 
 /* Template download banner */

@@ -701,7 +701,7 @@
         <div id="import-step-1">
           <div class="template-banner fin-inline-22">
             <div class="template-banner-text"><strong>Belum punya template?</strong> Download template Excel, isi datanya, lalu upload kembali di sini.</div>
-            <button class="btn btn-outline btn-sm flex items-center gap-1" id="download-template-btn" class="fin-inline-34">
+            <button class="btn btn-outline btn-sm flex items-center gap-1 fin-inline-34" id="download-template-btn">
               <span class="material-symbols-outlined text-sm">download</span>
               <span>Download Template</span>
             </button>
@@ -731,8 +731,18 @@
             </div>
           </div>
           <div class="fin-inline-69">
-            <table class="transactions-table fin-inline-23">
-              <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Tipe</th><th>Kategori</th><th>Jumlah</th><th class="fin-inline-70">Aksi</th></tr></thead>
+            <table class="transactions-table fin-inline-23" style="width:100%;">
+              <thead>
+                <tr>
+                  <th style="width:52px; text-align:center;">Status</th>
+                  <th style="width:118px;">Tanggal</th>
+                  <th>Keterangan</th>
+                  <th style="width:105px;">Tipe</th>
+                  <th style="width:140px;">Kategori</th>
+                  <th style="width:120px; text-align:right;">Jumlah</th>
+                  <th class="fin-inline-70" style="width:82px; text-align:center;">Aksi</th>
+                </tr>
+              </thead>
               <tbody id="import-preview-tbody"></tbody>
             </table>
           </div>
