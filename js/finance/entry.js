@@ -27,19 +27,10 @@ const sectionInited = {};
 
 // ── Topbar titles per section ──────────────────────
 const TOPBAR_CONFIG = {
-  transactions: {
-    greeting: 'Kelola', title: 'Transaksi',
-    rightHtml: `<button class="btn btn-ghost btn-sm" id="import-excel-btn" style="gap:0.4rem;">📥 Import Excel</button> <button class="btn btn-primary btn-sm" id="add-transaction-btn">＋ Tambah Transaksi</button>`
-  },
-  budget: {
-    greeting: 'Kelola', title: 'Budget Bulanan',
-    rightHtml: `<button class="btn btn-primary btn-sm" id="add-budget-btn">＋ Tambah Budget</button>`
-  },
+  transactions: { greeting: 'Kelola', title: 'Transaksi', rightHtml: '' },
+  budget: { greeting: 'Kelola', title: 'Budget Bulanan', rightHtml: '' },
   rab: { greeting: 'Perencanaan', title: 'RAB Kelas Annida 2', rightHtml: '' },
-  reports: {
-    greeting: 'Lihat & Export', title: 'Laporan Keuangan',
-    rightHtml: `<button class="btn btn-success btn-sm" id="export-pdf-btn" style="gap:0.4rem;">📄 Export PDF</button>`
-  },
+  reports: { greeting: 'Lihat & Export', title: 'Laporan Keuangan', rightHtml: '' },
   settings: { greeting: 'Kelola', title: 'Pengaturan', rightHtml: '' },
 };
 

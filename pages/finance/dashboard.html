@@ -94,10 +94,20 @@
         <!-- SECTION: TRANSACTIONS -->
         <!-- ═══════════════════════════════════════════ -->
         <section id="sec-transactions" class="page-section active">
-          <div class="page-header">
+          <div class="page-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
               <h1 class="page-title">Semua Transaksi</h1>
-              <p class="page-subtitle">Catat dan pantau setiap pemasukan & pengeluaranmu</p>
+              <p class="page-subtitle">Catat dan pantau setiap pemasukan &amp; pengeluaranmu</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" class="btn btn-ghost btn-sm flex items-center gap-1.5" id="import-excel-btn">
+                <span class="material-symbols-outlined text-sm">upload_file</span>
+                <span>Import Excel</span>
+              </button>
+              <button type="button" class="btn btn-primary btn-sm flex items-center gap-1.5" id="add-transaction-btn">
+                <span class="material-symbols-outlined text-sm">add</span>
+                <span>Tambah Transaksi</span>
+              </button>
             </div>
           </div>
           <div class="filter-bar">
@@ -151,13 +161,17 @@
         <!-- SECTION: BUDGET -->
         <!-- ═══════════════════════════════════════════ -->
         <section id="sec-budget" class="page-section">
-          <div class="page-header">
+          <div class="page-header" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
             <div>
               <h2 class="page-title">Anggaran Bulanan</h2>
               <p class="page-subtitle">Atur berapa banyak kamu boleh belanjakan per kategori</p>
             </div>
-            <div class="flex items-center gap-md">
-              <input type="month" class="filter-select" id="budget-month" class="fin-inline-29" />
+            <div class="flex items-center gap-md flex-wrap">
+              <input type="month" class="filter-select fin-inline-29" id="budget-month" />
+              <button type="button" class="btn btn-primary btn-sm flex items-center gap-1.5" id="add-budget-btn">
+                <span class="material-symbols-outlined text-sm">add</span>
+                <span>Tambah Budget</span>
+              </button>
             </div>
           </div>
           <div class="budget-summary" id="budget-banner">
