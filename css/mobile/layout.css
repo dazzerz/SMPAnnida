@@ -387,7 +387,8 @@
    ========================================================================= */
 
 /* Universal Modal Overlay Controls */
-.modal, .modal-backdrop {
+.modal-backdrop,
+.modal:not(.modal-overlay > .modal) {
   display: none;
   position: fixed;
   inset: 0;
@@ -407,6 +408,13 @@
 .modal.is-active,
 .modal-overlay.active {
   display: flex;
+}
+
+.modal-overlay.active > .modal {
+  display: block;
+  position: relative;
+  inset: auto;
+  z-index: 1;
 }
 
 .modal.hidden,

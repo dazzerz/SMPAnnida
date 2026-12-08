@@ -450,8 +450,13 @@ img {
   pointer-events: all;
 }
 
+.modal-overlay > .modal,
 .modal {
-  background: var(--bg-card);
+  display: block;
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  background: var(--bg-card, #ffffff);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   width: 100%;
@@ -463,7 +468,9 @@ img {
   box-shadow: var(--shadow-lg);
 }
 
+.modal-overlay.active > .modal,
 .modal-overlay.active .modal {
+  display: block;
   transform: scale(1) translateY(0);
 }
 
