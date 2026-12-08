@@ -79,8 +79,8 @@ function updateGreeting(user) {
         }
       });
     }
-    
-    }
+  }
+}
 
 // ── Sidebar ───────────────────────────────────────
 // Drawer mobile dikendalikan tunggal oleh js/core/layout.js (setSidebar +
@@ -163,12 +163,10 @@ async function loadDashboard(user) {
   // Also apply lock overlay to the summary grid if locked user
   const summaryGrid = document.querySelector('.summary-grid');
   if (summaryGrid) {
-     const existingSummaryLock = summaryGrid.querySelector('.summary-locked-overlay');
-     if (existingSummaryLock) existingSummaryLock.remove();
-     
-       }
-
-  
+    const existingSummaryLock = summaryGrid.querySelector('.summary-locked-overlay');
+    if (existingSummaryLock) existingSummaryLock.remove();
+  }
+}
 
 // ── Transaction Modal ─────────────────────────────
 let editingId = null;
@@ -323,21 +321,6 @@ async function main() {
       window.open(url, '_blank');
     } catch (err) {
       showToast('Gagal mengambil data hari ini: ' + err.message, 'error');
-    } finally {
-      btn.innerHTML = originalText;
-    }
-  });
-
-  
-
-      if (error) throw error;
-
-      sessionStorage.setItem('finance_stats', JSON.stringify(data));
-      showToast('Kunci berhasil dibuka!', 'success');
-      btn.style.display = 'none';
-      loadDashboard(currentUser); // Reload dashboard to show numbers
-    } catch (err) {
-      showToast(err.message || 'Password salah atau gagal membuka kunci', 'error');
     } finally {
       btn.innerHTML = originalText;
     }

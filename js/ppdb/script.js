@@ -1,4 +1,5 @@
 import { injectSidebar, injectTopbar } from '../core/layout.js';
+import { showToast } from '../core/utils.js';
 injectSidebar('sidebar');
 
 const isSiswa = window.location.pathname.includes('siswa');
@@ -220,21 +221,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // 3. Score Calculator & Ranking Update Mock
-        const calcInputs = document.querySelectorAll('.val-input');
-        calcInputs.forEach(input => {
-            input.addEventListener('input', calculateLiveScore);
-        });
-
         window.calculateLiveScore = function() {
-            const akademik = parseFloat(document.getElementById('val-akademik').value) || 0;
-            const tahfidz = parseFloat(document.getElementById('val-tahfidz').value) || 0;
-            const interview = parseFloat(document.getElementById('val-interview').value) || 0;
-            const admin = parseFloat(document.getElementById('val-admin').value) || 0;
+            const akademik = parseFloat(document.getElementById('val-akademik')?.value) || 0;
+            const tahfidz = parseFloat(document.getElementById('val-tahfidz')?.value) || 0;
+            const interview = parseFloat(document.getElementById('val-interview')?.value) || 0;
+            const admin = parseFloat(document.getElementById('val-admin')?.value) || 0;
             
             // Weightage: 40%, 30%, 20%, 10%
             const total = (akademik * 0.4) + (tahfidz * 0.3) + (interview * 0.2) + (admin * 0.1);
-            document.getElementById('calculated-total-score').innerText = total.toFixed(1);
-        }
+            const target = document.getElementById('calculated-total-score');
+            if (target) target.innerText = total.toFixed(1);
+        };
+
+        const calcInputs = document.querySelectorAll('.val-input');
+        calcInputs.forEach(input => {
+            input.addEventListener('input', window.calculateLiveScore);
+        });
 
         window.saveSeleksiGrade = function() {
             const student = document.getElementById('seleksi-student-select').value;

@@ -1,5 +1,6 @@
-﻿import fs from 'fs';
+import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 
 let passed = 0;
 let failed = 0;
@@ -103,6 +104,41 @@ const res4 = calculateEstimate('reguler', 4);
 assert(res4.entry === 17500000 && res4.monthly === 800000, '4 Children Reguler calculation multiplied correctly');
 const resPondok3 = calculateEstimate('pondok', 3);
 assert(resPondok3.entry === 20475000 && resPondok3.monthly === 3150000, '3 Children Boarding calculation multiplied correctly');
+
+// Test 6: Static JS Integrity Guard (Zero Syntax Errors & Zero Missing Core Helper Imports)
+console.log('\n[TEST 6] Static JS syntax & missing helper imports:');
+const helperNames = ['showToast', 'escapeHTML', 'escapeAttr', 'formatRupiah', 'requireAuth', 'handleLogout'];
+const jsFiles = [];
+(function collectJs(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectJs(full);
+    else if (entry.isFile() && full.endsWith('.js') && !full.endsWith('.test.js')) jsFiles.push(full);
+  }
+})('js');
+
+let syntaxErrors = [];
+let missingImports = [];
+for (const file of jsFiles) {
+  try {
+    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+  } catch (err) {
+    syntaxErrors.push(file);
+  }
+  const src = fs.readFileSync(file, 'utf8');
+  for (const sym of helperNames) {
+    const callRe = new RegExp(`(?<![.\\w$])${sym}\\s*\\(`, 'g');
+    if (!callRe.test(src)) continue;
+    const isImported = new RegExp(`import[^;]*\\b${sym}\\b`).test(src);
+    const isDeclared = new RegExp(`(function\\s+${sym}\\b|(const|let|var)\\s+${sym}\\b|export\\s+(async\\s+)?function\\s+${sym}\\b)`).test(src);
+    if (!isImported && !isDeclared) missingImports.push(`${file} -> ${sym}()`);
+  }
+}
+if (syntaxErrors.length > 0) console.error('    Syntax errors:', syntaxErrors.join(', '));
+assert(syntaxErrors.length === 0, `Zero JS syntax errors across ${jsFiles.length} modules`);
+if (missingImports.length > 0) console.error('    Missing imports:', missingImports.join(', '));
+assert(missingImports.length === 0, 'Zero unimported core helper calls across js/**/*.js');
 
 // Results
 console.log('\n--- RESULTS ---');

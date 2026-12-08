@@ -3,6 +3,7 @@
 // Menggunakan SheetJS (xlsx) untuk baca & buat Excel
 // =====================================================
 import supabaseClient from '../core/supabase.js';
+import { showToast } from '../core/utils.js';
 
 // ── Generate & download template Excel ────────────
 export async function downloadTemplate(categories) {
@@ -381,7 +382,6 @@ export async function validateAndMapRows(rows, categories) {
       
       const apiKey = localStorage.getItem('gemini_api_key') || '';
       if (!apiKey) {
-        showToast("Kunci API Google Gemini belum diisi! Silakan isi di menu Pengaturan.", 'error');
         return;
       }
       
@@ -510,6 +510,7 @@ export async function bulkInsertTransactions(userId, validRows) {
     amount: r.amount,
     description: r.description || null,
     category_id: r.category_id || null,
+    sumber_dana: r.sumber_dana || 'bank',
   }));
 
   const { data, error } = await supabaseClient

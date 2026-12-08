@@ -238,8 +238,8 @@ function initJurnalSection() {
             }
             if (elMaterial) {
                 elMaterial.focus();
+                elMaterial.dispatchEvent(new Event('input', { bubbles: true }));
             }
-            validate();
         } catch (err) {
             console.warn("Prefill Jurnal error:", err);
         }
