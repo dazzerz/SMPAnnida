@@ -1360,6 +1360,39 @@ body,
     margin-left: 236px !important;
     width: calc(100% - 236px) !important;
     max-width: calc(100% - 236px) !important;
+    transition: margin-left 0.2s ease, width 0.2s ease;
+  }
+
+  body.sidebar-hidden .sidebar.split-rail-container ~ .main-content,
+  body.sidebar-hidden .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .floating-sidebar-open-btn {
+    display: none;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: var(--z-topbar);
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 164, 89, 0.4);
+    background: #14532d;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  }
+  .floating-sidebar-open-btn:hover {
+    background: #166534;
+  }
+  body.sidebar-hidden .floating-sidebar-open-btn {
+    display: inline-flex;
   }
 
   .annida-sidebar-brand .sidebar-close-btn {

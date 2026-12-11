@@ -283,6 +283,21 @@ export function injectSidebar(containerId) {
         }
     } catch (_) {}
 
+    // Floating restore button (visible on desktop only when body.sidebar-hidden)
+    if (!document.getElementById('floating-sidebar-open-btn')) {
+        const floatBtn = document.createElement('button');
+        floatBtn.type = 'button';
+        floatBtn.id = 'floating-sidebar-open-btn';
+        floatBtn.className = 'floating-sidebar-open-btn';
+        floatBtn.title = 'Tampilkan Sidebar';
+        floatBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;">left_panel_open</span><span>Menu</span>';
+        floatBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            toggleDesktopSidebar(false);
+        });
+        document.body.appendChild(floatBtn);
+    }
+
     // Active link highlighting
     function updateActiveSidebar() {
         const currentPath = window.location.pathname;
