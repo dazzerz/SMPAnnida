@@ -713,9 +713,15 @@ function initRaporPart() {
     if (btnTogglePanel && raporGrid) {
         btnTogglePanel.addEventListener('click', () => {
             const isWide = raporGrid.classList.toggle('is-wide-preview');
+            document.body.classList.toggle('rapor-focus-mode', isWide);
             btnTogglePanel.innerHTML = isWide
-                ? '<span class="material-symbols-outlined text-sm">left_panel_open</span><span>Tampilkan Panel</span>'
-                : '<span class="material-symbols-outlined text-sm">left_panel_close</span><span>Sembunyikan Panel</span>';
+                ? '<span class="material-symbols-outlined text-sm">left_panel_open</span><span>Tampilkan Sidebar &amp; Panel</span>'
+                : '<span class="material-symbols-outlined text-sm">left_panel_close</span><span>Sembunyikan Sidebar &amp; Panel</span>';
+        });
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash !== '#rapor') {
+                document.body.classList.remove('rapor-focus-mode');
+            }
         });
     }
 
