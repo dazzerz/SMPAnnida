@@ -1,145 +1,409 @@
 <section id="nilai" class="page-section aca-inline-11">
-                    <h1>Manajemen Nilai &amp; Leger Kelas</h1>
+    <style>
+        .nilai-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+            padding-bottom: 10px;
+        }
+        .nilai-tab-btn {
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: #f8fafc;
+            color: #334155;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nilai-tab-btn:hover { background: #e2e8f0; }
+        .nilai-tab-btn.is-active {
+            background: #14532d;
+            color: #ffffff;
+            border-color: #14532d;
+        }
+        .nilai-mapel-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0 12px 0;
+        }
+        .mapel-pill {
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            cursor: pointer;
+        }
+        .mapel-pill:hover { background: #f1f5f9; }
+        .mapel-pill.is-active {
+            background: #14532d;
+            color: #ffffff;
+            border-color: #14532d;
+        }
+        .nilai-meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+        }
+        .nilai-meta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .nilai-tp-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .nilai-tp-grid input {
+            width: 100%;
+            padding: 6px 9px;
+            font-size: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+        }
+        .excel-table-wrap {
+            overflow-x: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+        .excel-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        .excel-table th,
+        .excel-table td {
+            border: 1px solid #e2e8f0;
+            padding: 6px 8px;
+            vertical-align: middle;
+        }
+        .excel-table thead th {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .excel-table td.col-name {
+            min-width: 170px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .excel-input {
+            width: 56px;
+            padding: 5px 4px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .excel-input:focus {
+            outline: 2px solid #14532d;
+            border-color: #14532d;
+        }
+        .excel-input.below-kktp {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+        .bulk-fill-input {
+            width: 52px;
+            padding: 3px 4px;
+            text-align: center;
+            font-size: 11px;
+            border: 1px dashed #94a3b8;
+            border-radius: 4px;
+            margin-top: 4px;
+            background: #ffffff;
+        }
+        .capaian-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .capaian-sb { background: #dcfce7; color: #166534; }
+        .capaian-b { background: #dbeafe; color: #1e40af; }
+        .capaian-c { background: #fef9c3; color: #854d0e; }
+        .capaian-pb { background: #fee2e2; color: #991b1b; }
+        .desc-preview-btn {
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 11.5px;
+            color: #334155;
+            cursor: pointer;
+            max-width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            width: 100%;
+        }
+        .desc-preview-btn:hover { background: #ecfdf5; border-color: #14532d; }
+        .status-badge-ok {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .status-badge-no {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .nilai-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: var(--z-modal);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .nilai-modal-overlay.is-open { display: flex; }
+        .nilai-modal-box {
+            background: #ffffff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 560px;
+            padding: 18px 20px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+        .nilai-panel { display: none; }
+        .nilai-panel.is-active { display: block; }
+    </style>
 
-                    <!-- 1. INPUT LEGER MASSAL 1 KELAS (ALUR CEPAT GURU MAPEL) -->
-                    <div class="card glass aca-inline-18">
-                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-                            <div>
-                                <h2 class="aca-inline-91" style="margin-bottom:2px;">Input Leger Nilai per Kelas (Terintegrasi Rapor)</h2>
-                                <p style="font-size:12px; color:var(--text-muted); margin:0;">Pilih Tahun Ajaran, Semester, Kelas, dan Mapel untuk mengisi nilai seluruh siswa sekaligus.</p>
-                            </div>
-                        </div>
+    <h1>Manajemen Nilai &amp; Isi Rapor</h1>
 
-                        <div class="aca-inline-93">
-                            <div class="form-group">
-                                <label>Tahun Ajaran</label>
-                                <select id="leger-tahun-nilai" class="input-control">
-                                    <option value="2025/2026">2025/2026</option>
-                                    <option value="2026/2027" selected>2026/2027</option>
-                                    <option value="2027/2028">2027/2028</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Semester</label>
-                                <select id="leger-semester-nilai" class="input-control">
-                                    <option value="Ganjil">Ganjil</option>
-                                    <option value="Genap">Genap</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Kelas</label>
-                                <select id="leger-kelas-nilai" class="input-control">
-                                    <option value="">-- Pilih Kelas --</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Mata Pelajaran</label>
-                                <select id="leger-mapel-nilai" class="input-control">
-                                    <option value="">-- Pilih Mapel --</option>
-                                </select>
-                            </div>
-                        </div>
+    <div class="nilai-tabs">
+        <button type="button" class="nilai-tab-btn is-active" data-nilai-tab="excel">
+            <span class="material-symbols-outlined text-sm">table_chart</span>
+            <span>Input Nilai (Rasa Excel)</span>
+        </button>
+        <button type="button" class="nilai-tab-btn" data-nilai-tab="status">
+            <span class="material-symbols-outlined text-sm">fact_check</span>
+            <span>Status Nilai Mapel</span>
+        </button>
+        <button type="button" class="nilai-tab-btn" data-nilai-tab="rekap">
+            <span class="material-symbols-outlined text-sm">assessment</span>
+            <span>Rekap Nilai per Siswa</span>
+        </button>
+    </div>
 
-                        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
-                            <button id="btn-muat-leger" class="btn-primary" type="button">Muat Siswa Kelas</button>
-                            <button id="btn-simpan-leger" class="btn-primary" type="button" style="background:#15803d;" disabled>Simpan Semua Nilai Kelas</button>
-                            <span id="status-leger-nilai" style="font-size:12px; font-weight:600;"></span>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="data-table" id="table-leger-nilai">
-                                <thead>
-                                    <tr>
-                                        <th style="width:40px; text-align:center;">No</th>
-                                        <th>Nama Siswa</th>
-                                        <th style="width:92px; text-align:center;">Tugas</th>
-                                        <th style="width:92px; text-align:center;">UH</th>
-                                        <th style="width:92px; text-align:center;">UTS</th>
-                                        <th style="width:92px; text-align:center;">UAS</th>
-                                        <th style="width:96px; text-align:center;">Nilai Akhir</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody-leger-nilai">
-                                    <tr><td colspan="7" class="aca-inline-77">Pilih kelas dan mata pelajaran, lalu klik "Muat Siswa Kelas".</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
+    <!-- PANEL 1: INPUT NILAI RASA EXCEL -->
+    <div id="nilai-panel-excel" class="nilai-panel is-active">
+        <div class="card glass aca-inline-18">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; justify-content:space-between;">
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+                    <div class="form-group" style="margin-bottom:0; min-width:150px;">
+                        <label>Pilih Kelas</label>
+                        <select id="select-kelas-nilai" class="input-control">
+                            <option value="">-- Pilih Kelas --</option>
+                        </select>
                     </div>
-                    
-                    <!-- 2. FORM INPUT SATUAN CEPAT -->
-                    <div class="card glass aca-inline-18">
-                        <h2 class="aca-inline-91">Input Nilai Satuan</h2>
-                        <div class="aca-inline-93">
-                            <div class="form-group">
-                                <label>Pilih Kelas</label>
-                                <select id="select-kelas-nilai" class="input-control">
-                                    <option value="">-- Pilih Kelas --</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Pilih Siswa</label>
-                                <select id="select-siswa-nilai" class="input-control" disabled>
-                                    <option value="">-- Pilih Siswa --</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Mata Pelajaran</label>
-                                <select id="input-mapel-nilai" class="input-control">
-                                    <option value="">-- Pilih Mapel --</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Jenis Penilaian</label>
-                                <select id="select-jenis-nilai" class="input-control">
-                                    <option value="Tugas">Tugas</option>
-                                    <option value="Ulangan Harian">Ulangan Harian</option>
-                                    <option value="UTS">UTS</option>
-                                    <option value="UAS">UAS</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>Nilai (0-100)</label>
-                                <input type="number" id="input-angka-nilai" class="input-control" min="0" max="100" placeholder="0">
-                            </div>
-                        </div>
-                        <button id="btn-simpan-nilai" class="btn-primary aca-inline-21" type="button">Simpan Nilai</button>
-                        <div id="status-simpan-nilai" class="aca-inline-84"></div>
+                    <div class="form-group" style="margin-bottom:0; min-width:200px;">
+                        <label>Mata Pelajaran</label>
+                        <select id="input-mapel-nilai" class="input-control">
+                            <option value="">-- Pilih Mapel --</option>
+                        </select>
                     </div>
+                    <div class="form-group" style="margin-bottom:0; width:90px;">
+                        <label>KKTP</label>
+                        <input type="number" id="input-kktp-nilai" class="input-control" value="75" min="0" max="100" />
+                    </div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <button type="button" id="btn-export-excel-nilai" class="nilai-tab-btn">
+                        <span class="material-symbols-outlined text-sm">download</span>
+                        <span>Template Excel</span>
+                    </button>
+                    <label class="nilai-tab-btn" style="margin:0;">
+                        <span class="material-symbols-outlined text-sm">upload</span>
+                        <span>Import Excel</span>
+                        <input type="file" id="input-import-excel-nilai" accept=".xlsx,.xls,.csv" style="display:none;" />
+                    </label>
+                    <button type="button" id="btn-simpan-semua-nilai" class="btn-primary">
+                        Simpan Semua Nilai
+                    </button>
+                </div>
+            </div>
 
-                    <!-- 3. REKAP NILAI PER SISWA -->
-                    <div class="card glass">
-                        <h2 class="aca-inline-91">Lihat Rekap Nilai Siswa</h2>
-                        <div class="aca-inline-94">
-                            <div class="form-group aca-inline-19">
-                                <label>Kelas</label>
-                                <select id="filter-kelas-rekap" class="input-control">
-                                    <option value="">-- Pilih --</option>
-                                </select>
-                            </div>
-                            <div class="form-group aca-inline-22">
-                                <label>Siswa</label>
-                                <select id="filter-siswa-rekap" class="input-control" disabled>
-                                    <option value="">-- Pilih --</option>
-                                </select>
-                            </div>
-                            <button id="btn-lihat-rekap" class="btn-primary aca-inline-23" type="button">Tampilkan</button>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Mata Pelajaran</th>
-                                        <th>Tugas</th>
-                                        <th>UH</th>
-                                        <th>UTS</th>
-                                        <th>UAS</th>
-                                        <th class="aca-inline-95">Rata-rata</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbody-rekap-nilai">
-                                    <tr><td colspan="6" class="aca-inline-77">Pilih siswa untuk melihat nilai.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
+            <!-- Quick Mapel Tabs -->
+            <div id="nilai-mapel-pills" class="nilai-mapel-pills"></div>
+
+            <!-- Info Bar & Rumus -->
+            <div class="nilai-meta-bar">
+                <div class="nilai-meta-group">
+                    <strong id="excel-active-mapel-lbl">Pilih Kelas &amp; Mapel</strong>
+                    <span>&middot;</span>
+                    <span id="excel-kktp-info">KKTP 75 &middot; Nilai Akhir = Rata-rata TP (50%) + STS/SAS (50%)</span>
+                </div>
+                <div class="nilai-meta-group">
+                    <span id="status-simpan-nilai" style="font-weight:600; color:#475569;">Ketik nilai lalu tekan Enter untuk pindah baris</span>
+                </div>
+            </div>
+
+            <!-- Ringkasan TP/LM (dipakai auto-generate deskripsi rapor) -->
+            <div class="nilai-tp-grid">
+                <input type="text" id="tp-desc-1" placeholder="Ringkasan TP 1 (mis: memahami bilangan bulat & operasinya)" />
+                <input type="text" id="tp-desc-2" placeholder="Ringkasan TP 2 (mis: mengoperasikan bilangan rasional)" />
+                <input type="text" id="tp-desc-3" placeholder="Ringkasan TP 3 (mis: menentukan rasio dan skala)" />
+                <input type="text" id="tp-desc-4" placeholder="Ringkasan TP 4 (mis: menyelesaikan soal cerita kontekstual)" />
+            </div>
+
+            <!-- Spreadsheet Table -->
+            <div class="excel-table-wrap">
+                <table class="excel-table" id="excel-nilai-table">
+                    <thead>
+                        <tr>
+                            <th style="width:38px;">No</th>
+                            <th style="width:105px;">NISN</th>
+                            <th style="text-align:left;">Nama Murid</th>
+                            <th>TP 1<br><input type="number" class="bulk-fill-input" data-bulk-col="tp1" placeholder="Isi" min="0" max="100" title="Isi semua TP 1" /></th>
+                            <th>TP 2<br><input type="number" class="bulk-fill-input" data-bulk-col="tp2" placeholder="Isi" min="0" max="100" title="Isi semua TP 2" /></th>
+                            <th>TP 3<br><input type="number" class="bulk-fill-input" data-bulk-col="tp3" placeholder="Isi" min="0" max="100" title="Isi semua TP 3" /></th>
+                            <th>TP 4<br><input type="number" class="bulk-fill-input" data-bulk-col="tp4" placeholder="Isi" min="0" max="100" title="Isi semua TP 4" /></th>
+                            <th>STS<br><input type="number" class="bulk-fill-input" data-bulk-col="sts" placeholder="Isi" min="0" max="100" title="Isi semua STS" /></th>
+                            <th>SAS<br><input type="number" class="bulk-fill-input" data-bulk-col="sas" placeholder="Isi" min="0" max="100" title="Isi semua SAS" /></th>
+                            <th style="width:54px;">NA</th>
+                            <th style="width:115px;">Capaian</th>
+                            <th>Deskripsi Rapor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excel-nilai-tbody">
+                        <tr><td colspan="12" style="text-align:center; padding:20px; color:#64748b;">Pilih <strong>Kelas</strong> dan <strong>Mata Pelajaran</strong> terlebih dahulu untuk mulai mengisi nilai.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 2: STATUS NILAI MAPEL (MONITORING WALI KELAS) -->
+    <div id="nilai-panel-status" class="nilai-panel">
+        <div class="card glass">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px;">
+                <div class="form-group" style="margin-bottom:0; min-width:180px;">
+                    <label>Pilih Kelas</label>
+                    <select id="filter-kelas-status" class="input-control">
+                        <option value="">-- Pilih Kelas --</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-cek-status-nilai" class="btn-primary">Cek Status Nilai</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:45px;">No</th>
+                            <th>Mata Pelajaran</th>
+                            <th style="width:130px; text-align:center;">Siswa Dinilai</th>
+                            <th style="width:130px; text-align:center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-status-nilai">
+                        <tr><td colspan="4" style="text-align:center; color:#64748b;">Pilih kelas lalu klik "Cek Status Nilai".</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: REKAP NILAI PER SISWA -->
+    <div id="nilai-panel-rekap" class="nilai-panel">
+        <div class="card glass">
+            <h2 class="aca-inline-91">Lihat Rekap Nilai Siswa</h2>
+            <div class="aca-inline-94">
+                <div class="form-group aca-inline-19">
+                    <label>Kelas</label>
+                    <select id="filter-kelas-rekap" class="input-control">
+                        <option value="">-- Pilih --</option>
+                    </select>
+                </div>
+                <div class="form-group aca-inline-22">
+                    <label>Siswa</label>
+                    <select id="filter-siswa-rekap" class="input-control" disabled>
+                        <option value="">-- Pilih --</option>
+                    </select>
+                </div>
+                <button id="btn-lihat-rekap" class="btn-primary aca-inline-23">Tampilkan</button>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mata Pelajaran</th>
+                            <th>Tugas / TP</th>
+                            <th>UH / TP</th>
+                            <th>UTS / STS</th>
+                            <th>UAS / SAS</th>
+                            <th class="aca-inline-95">Rata-rata</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-rekap-nilai">
+                        <tr><td colspan="6" class="aca-inline-77">Pilih siswa untuk melihat nilai.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DESKRIPSI CAPAIAN OTOMATIS -->
+    <div id="modal-deskripsi-capaian" class="nilai-modal-overlay" role="dialog" aria-modal="true">
+        <div class="nilai-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 id="modal-desc-title" style="margin:0; font-size:15px;">Deskripsi Capaian</h3>
+                <button type="button" id="btn-close-desc-modal" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <p style="font-size:12px; color:#475569; margin:0 0 8px 0;">
+                Deskripsi otomatis disusun dari nilai TP tertinggi dan TP di bawah KKTP. Anda dapat mengeditnya secara manual.
+            </p>
+            <textarea id="modal-desc-textarea" rows="5" class="input-control" style="width:100%; resize:vertical; font-size:13px;"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                <button type="button" id="btn-auto-desc-modal" class="nilai-tab-btn">Pakai Otomatis</button>
+                <button type="button" id="btn-apply-desc-modal" class="btn-primary">Terapkan</button>
+            </div>
+        </div>
+    </div>
+</section>
