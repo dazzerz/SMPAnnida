@@ -120,6 +120,10 @@ export function injectSidebar(containerId) {
             <span class="material-symbols-outlined nav-icon">description</span>
             <span class="nav-text">Rapor</span>
           </a>
+          <a href="${basePath}pages/academic/dashboard.html#bank-soal" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="bank-soal" data-tooltip="Bank Soal & LJK">
+            <span class="material-symbols-outlined nav-icon">quiz</span>
+            <span class="nav-text">Bank Soal &amp; LJK</span>
+          </a>
           <a href="${basePath}pages/academic/dashboard.html#absensi" class="nav-item nav-link" onclick="if(window.innerWidth<=1024 && window._closeSidebar) window._closeSidebar();" data-target="absensi" data-tooltip="Absensi Siswa">
             <span class="material-symbols-outlined nav-icon">fact_check</span>
             <span class="nav-text">Absensi Siswa</span>

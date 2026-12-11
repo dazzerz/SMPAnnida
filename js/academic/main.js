@@ -129,7 +129,7 @@ if (localStorage.getItem('theme') === 'dark') {
 
 const lazyModules = [
     'data-siswa', 'data-guru', 'guru', 'absensi-guru', 'jurnal-guru',
-    'absensi', 'nilai', 'rapor', 'jadwal', 'mata-pelajaran', 'kelas',
+    'absensi', 'nilai', 'rapor', 'bank-soal', 'jadwal', 'mata-pelajaran', 'kelas',
     'data-migration'
 ];
 
@@ -151,7 +151,7 @@ export async function handleAcademicHashChange() {
             let fileName = `${hash}.html`;
             if (hash === 'guru' || hash === 'data-guru') fileName = 'guru.html';
 
-            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20261203`);
+            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20261211`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const htmlData = await res.text();
             const contentArea = document.querySelector('.content-area') || document.querySelector('main');
@@ -175,6 +175,8 @@ export async function handleAcademicHashChange() {
                 import('./nilai.js').then(m => m.initNilaiSection?.() || (typeof window.loadGrades === 'function' && window.loadGrades()));
             } else if (hash === 'rapor') {
                 import('./nilai.js').then(m => m.initNilaiSection?.() || (typeof window.loadGrades === 'function' && window.loadGrades()));
+            } else if (hash === 'bank-soal') {
+                import('./bank-soal.js').then(m => m.initBankSoalSection?.() || (typeof window.loadBankSoal === 'function' && window.loadBankSoal()));
             } else if (hash === 'jadwal') {
                 import('./jadwal.js').then(m => m.initJadwalSection?.() || (typeof window.loadJadwal === 'function' && window.loadJadwal()));
             } else if (hash === 'mata-pelajaran') {
