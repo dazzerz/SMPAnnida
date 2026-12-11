@@ -1711,27 +1711,284 @@ export function initBankSoalSection() {
     }
   });
 
-  // Sub-tab switcher
-  sec.querySelectorAll('.bs-tab-btn').forEach((btn) => {
+  // =========================================================================
+  // 24/7 VM BRIDGE CLIENT (ANTIGRAVITY CLI) & FLOATING ASISTEN AI CHAT
+  // =========================================================================
+  const VM_BRIDGE_URL_KEY = 'smpannida_vm_bridge_url_v1';
+  const elVmPill = document.getElementById('bs-vm-status-pill');
+  const elVmStatusText = document.getElementById('bs-vm-status-text');
+  const elChatFab = document.getElementById('bs-chat-fab');
+  const elChatDrawer = document.getElementById('bs-chat-drawer');
+  const elChatClose = document.getElementById('bs-chat-close');
+  const elChatToggleCfg = document.getElementById('bs-chat-toggle-cfg');
+  const elChatVmCfg = document.getElementById('bs-chat-vm-cfg');
+  const elVmUrlInput = document.getElementById('bs-vm-url-input');
+  const elVmSaveTest = document.getElementById('bs-vm-save-test');
+  const elVmTestMsg = document.getElementById('bs-vm-test-msg');
+  const elChatMessages = document.getElementById('bs-chat-messages');
+  const elChatForm = document.getElementById('bs-chat-form');
+  const elChatInput = document.getElementById('bs-chat-input');
+  const elChatSend = document.getElementById('bs-chat-send');
+  const elChatVmLabel = document.getElementById('bs-chat-vm-label');
+
+  function getVmBridgeUrl() {
+    const saved = (localStorage.getItem(VM_BRIDGE_URL_KEY) || '').trim();
+    const envUrl = (import.meta.env?.VITE_VM_BRIDGE_URL || '').trim();
+    return (saved || envUrl).replace(/\/+$/, '');
+  }
+
+  async function getSupabaseAuthHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const { data } = await db.auth.getSession();
+      const token = data?.session?.access_token;
+      if (token) headers.Authorization = `Bearer ${token}`;
+    } catch (_) {}
+    return headers;
+  }
+
+  async function checkVmBridgeHealth(silent = true) {
+    const url = getVmBridgeUrl();
+    if (elVmUrlInput && !elVmUrlInput.value && url) elVmUrlInput.value = url;
+    if (!url) {
+      elVmPill?.classList.remove('online');
+      if (elVmStatusText) elVmStatusText.textContent = 'Asisten AI VM: Belum Disambungkan';
+      if (elChatVmLabel) elChatVmLabel.textContent = 'Klik ikon gerigi untuk sambungkan VM';
+      return false;
+    }
+    try {
+      const res = await fetch(`${url}/health`, { method: 'GET' });
+      const data = await res.json();
+      if (res.ok && data?.ok) {
+        elVmPill?.classList.add('online');
+        if (elVmStatusText) elVmStatusText.textContent = `Asisten AI VM: Aktif (${data.cli || 'CLI'})`;
+        if (elChatVmLabel) elChatVmLabel.textContent = `Terhubung ke VM 24/7 (${data.cli || 'CLI'})`;
+        if (!silent && elVmTestMsg) {
+          elVmTestMsg.textContent = 'Tersambung! Siap dipakai.';
+          elVmTestMsg.style.color = '#166534';
+        }
+        return true;
+      }
+      throw new Error('Respon /health tidak valid');
+    } catch (err) {
+      elVmPill?.classList.remove('online');
+      if (elVmStatusText) elVmStatusText.textContent = 'Asisten AI VM: Offline / Cek URL';
+      if (elChatVmLabel) elChatVmLabel.textContent = 'VM sedang offline';
+      if (!silent && elVmTestMsg) {
+        elVmTestMsg.textContent = `Gagal terhubung: ${err.message}`;
+        elVmTestMsg.style.color = '#b91c1c';
+      }
+      return false;
+    }
+  }
+
+  async function callVmBridge(endpoint, promptText) {
+    const url = getVmBridgeUrl();
+    if (!url) {
+      throw new Error('URL VM Bridge belum disambungkan. Klik tombol "Asisten AI VM" di kanan atas untuk menempel URL Cloudflare Tunnel VM.');
+    }
+    const headers = await getSupabaseAuthHeaders();
+    const res = await fetch(`${url}${endpoint}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ prompt: promptText }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `VM Bridge error HTTP ${res.status}`);
+    }
+    return String(data.reply || '');
+  }
+
+  function appendChatBubble(role, text, parsedQuestions = []) {
+    if (!elChatMessages) return;
+    const bubble = document.createElement('div');
+    bubble.className = `bs-msg ${role}`;
+    bubble.textContent = text;
+
+    if (role === 'ai' && parsedQuestions.length > 0) {
+      const actionWrap = document.createElement('div');
+      actionWrap.style.marginTop = '8px';
+      const importBtn = document.createElement('button');
+      importBtn.type = 'button';
+      importBtn.className = 'bs-btn-sm bs-btn-primary';
+      importBtn.style.fontSize = '11.5px';
+      importBtn.textContent = `Masukkan ${parsedQuestions.length} Soal ke Daftar Soal`;
+      importBtn.addEventListener('click', () => {
+        questions = questions.concat(parsedQuestions);
+        renderQuestionsList();
+        switchWizardStep('editor');
+        window.showToast?.(`${parsedQuestions.length} soal dari Asisten AI masuk ke Daftar Soal!`, 'success');
+      });
+      actionWrap.appendChild(importBtn);
+      bubble.appendChild(actionWrap);
+    }
+
+    elChatMessages.appendChild(bubble);
+    elChatMessages.scrollTop = elChatMessages.scrollHeight;
+  }
+
+  function openChatDrawer(openCfg = false) {
+    elChatDrawer?.classList.add('open');
+    if (openCfg) elChatVmCfg?.classList.add('open');
+    elChatInput?.focus();
+  }
+
+  elChatFab?.addEventListener('click', () => elChatDrawer?.classList.toggle('open'));
+  elChatClose?.addEventListener('click', () => elChatDrawer?.classList.remove('open'));
+  elChatToggleCfg?.addEventListener('click', () => elChatVmCfg?.classList.toggle('open'));
+  elVmPill?.addEventListener('click', () => openChatDrawer(true));
+  document.getElementById('bs-open-chat-inline')?.addEventListener('click', () => openChatDrawer(false));
+
+  elVmSaveTest?.addEventListener('click', async () => {
+    const raw = (elVmUrlInput?.value || '').trim().replace(/\/+$/, '');
+    if (!raw) {
+      localStorage.removeItem(VM_BRIDGE_URL_KEY);
+      await checkVmBridgeHealth(false);
+      return;
+    }
+    if (!/^https?:\/\//i.test(raw)) {
+      if (elVmTestMsg) {
+        elVmTestMsg.textContent = 'URL harus diawali https://';
+        elVmTestMsg.style.color = '#b91c1c';
+      }
+      return;
+    }
+    localStorage.setItem(VM_BRIDGE_URL_KEY, raw);
+    if (elVmTestMsg) {
+      elVmTestMsg.textContent = 'Mengecek koneksi VM...';
+      elVmTestMsg.style.color = '#475569';
+    }
+    const ok = await checkVmBridgeHealth(false);
+    if (ok) window.showToast?.('VM Bridge 24/7 berhasil tersambung!', 'success');
+  });
+
+  elChatForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = (elChatInput?.value || '').trim();
+    if (!msg) return;
+    appendChatBubble('user', msg);
+    if (elChatInput) elChatInput.value = '';
+    if (elChatSend) elChatSend.disabled = true;
+
+    const typing = document.createElement('div');
+    typing.className = 'bs-msg ai';
+    typing.textContent = 'Asisten AI di VM sedang mengetik...';
+    elChatMessages?.appendChild(typing);
+    if (elChatMessages) elChatMessages.scrollTop = elChatMessages.scrollHeight;
+
+    try {
+      const reply = await callVmBridge('/api/chat', msg);
+      typing.remove();
+      const detectedQs = parseAIQuestionsOutput(reply, Number(elOptCount?.value) || 4);
+      appendChatBubble('ai', reply, detectedQs);
+    } catch (err) {
+      typing.remove();
+      appendChatBubble('ai', `Maaf, belum bisa terhubung ke VM: ${err.message}`);
+    } finally {
+      if (elChatSend) elChatSend.disabled = false;
+    }
+  });
+
+  // Big green 1-Click "Buatkan Soal Otomatis dengan AI" button (Step 1 -> VM Bridge)
+  document.getElementById('bs-btn-vm-generate')?.addEventListener('click', async () => {
+    const btn = document.getElementById('bs-btn-vm-generate');
+    const statusEl = document.getElementById('bs-ai-status');
+    const url = getVmBridgeUrl();
+    if (!url) {
+      openChatDrawer(true);
+      window.showToast?.('Sambungkan URL VM Bridge dulu (atau buka Mode Cadangan di bawah).', 'info');
+      return;
+    }
+
+    const prompt = buildAIPrompt({
+      mapel: elMapel?.value || 'Umum',
+      kelas: elKelas?.value || 'SMP',
+      topic: document.getElementById('bs-ai-topic')?.value || elTitle?.value || 'Materi Semester 1',
+      pgCount: Number(document.getElementById('bs-ai-pg-count')?.value) || 10,
+      essayCount: Number(document.getElementById('bs-ai-essay-count')?.value) || 5,
+      optCount: Number(elOptCount?.value) || 4,
+      level: document.getElementById('bs-ai-level')?.value || 'Sedang',
+      lang: document.getElementById('bs-ai-lang')?.value || 'Bahasa Indonesia',
+    });
+
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Meminta VM membuatkan soal otomatis...';
+
+    try {
+      const reply = await callVmBridge('/api/generate-soal', prompt);
+      const parsed = parseAIQuestionsOutput(reply, Number(elOptCount?.value) || 4);
+      if (parsed.length === 0) {
+        throw new Error('VM membalas tapi format soal tidak terbaca. Coba buka Chat AI untuk melihat balasannya.');
+      }
+      questions = questions.concat(parsed);
+      renderQuestionsList();
+      if (statusEl) statusEl.textContent = `Berhasil! ${parsed.length} soal ditambahkan otomatis.`;
+      window.showToast?.(`${parsed.length} soal berhasil dibuatkan oleh AI VM!`, 'success');
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Gagal: ${err.message}`;
+      window.showToast?.(`Gagal generate via VM: ${err.message}`, 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  });
+
+  // =========================================================================
+  // 3-STEP WIZARD & SUB-VIEW SWITCHERS
+  // =========================================================================
+  function switchCetakView(view) {
+    sec.querySelectorAll('[data-cetak-view]').forEach(b => b.classList.toggle('active', b.dataset.cetakView === view));
+    document.getElementById('bs-cetak-view-naskah')?.classList.toggle('active', view === 'naskah');
+    document.getElementById('bs-cetak-view-ljk')?.classList.toggle('active', view === 'ljk');
+    if (view === 'naskah') renderNaskahPreview();
+  }
+
+  function switchNilaiView(view) {
+    sec.querySelectorAll('[data-nilai-view]').forEach(b => b.classList.toggle('active', b.dataset.nilaiView === view));
+    document.getElementById('bs-nilai-view-scan')?.classList.toggle('active', view === 'scan');
+    document.getElementById('bs-nilai-view-rekap')?.classList.toggle('active', view === 'rekap');
+    if (view !== 'scan') stopScanCamera();
+    if (view === 'scan') {
+      loadScanStudentsDropdown();
+      renderScanHistoryTable();
+    }
+    if (view === 'rekap') renderRekapPanel();
+  }
+
+  function switchWizardStep(target) {
+    sec.querySelectorAll('.bs-step-card').forEach(b => b.classList.toggle('active', b.getAttribute('data-bs-tab') === target));
+    sec.querySelectorAll('.bs-panel').forEach(p => p.classList.toggle('active', p.id === `bs-panel-${target}`));
+    if (target !== 'nilai') stopScanCamera();
+    if (target === 'cetak') renderNaskahPreview();
+    if (target === 'nilai') {
+      loadScanStudentsDropdown();
+      renderScanHistoryTable();
+      renderRekapPanel();
+    }
+  }
+
+  sec.querySelectorAll('.bs-step-card').forEach((btn) => {
+    btn.addEventListener('click', () => switchWizardStep(btn.getAttribute('data-bs-tab')));
+  });
+  sec.querySelectorAll('.bs-go-step').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-bs-tab');
-      sec.querySelectorAll('.bs-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      sec.querySelectorAll('.bs-panel').forEach(p => p.classList.toggle('active', p.id === `bs-panel-${target}`));
-      if (target !== 'scan') stopScanCamera();
-      if (target === 'naskah') renderNaskahPreview();
-      if (target === 'scan') {
-        loadScanStudentsDropdown();
-        renderScanHistoryTable();
-      }
-      if (target === 'rekap') {
-        renderRekapPanel();
-      }
+      switchWizardStep(btn.getAttribute('data-go-tab'));
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+  sec.querySelectorAll('[data-cetak-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchCetakView(btn.dataset.cetakView));
+  });
+  sec.querySelectorAll('[data-nilai-view]').forEach((btn) => {
+    btn.addEventListener('click', () => switchNilaiView(btn.dataset.nilaiView));
+  });
+  document.getElementById('bs-show-preview-naskah')?.addEventListener('click', () => switchCetakView('naskah'));
+  document.getElementById('bs-btn-render-ljk')?.addEventListener('click', () => switchCetakView('ljk'));
 
   loadDropdowns();
   refreshSavedSelect();
   renderQuestionsList();
+  checkVmBridgeHealth(true);
 }
 
 document.addEventListener('DOMContentLoaded', initBankSoalSection);

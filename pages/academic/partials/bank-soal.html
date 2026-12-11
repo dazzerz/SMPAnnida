@@ -1,38 +1,142 @@
 <section id="bank-soal" class="page-section aca-inline-11">
-  <h1>Bank Soal, Naskah Ujian &amp; LJK Cerdas</h1>
-
   <style id="bs-dynamic-page-style">
     @page { size: A4 portrait; margin: 10mm; }
   </style>
   <style>
-    .bs-subtabs {
+    /* === GUIDED 3-STEP WIZARD HEADER (RAMAH GURU BARU) === */
+    .bs-hero-head {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .bs-tab-btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(15, 23, 42, 0.16);
-      background: #ffffff;
+    .bs-hero-head h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
       color: #0f172a;
-      font-weight: 700;
+    }
+    .bs-hero-sub {
+      margin: 3px 0 0;
       font-size: 13px;
-      cursor: pointer;
+      color: #475569;
+    }
+    .bs-vm-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.15s ease;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
     }
-    .bs-tab-btn:hover { background: #f1f5f9; }
-    .bs-tab-btn.active {
+    .bs-vm-pill.online {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .bs-vm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+    .bs-vm-pill.online .bs-vm-dot { background: #16a34a; }
+
+    .bs-wizard-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .bs-wizard-steps { grid-template-columns: 1fr; }
+    }
+    .bs-step-card {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+    .bs-step-card:hover {
+      border-color: #166534;
+      background: #f8fafc;
+    }
+    .bs-step-card.active {
+      border-color: #14532d;
+      background: #f0fdf4;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.10);
+    }
+    .bs-step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bs-step-card.active .bs-step-num {
       background: #14532d;
       color: #ffffff;
-      border-color: #14532d;
     }
+    .bs-step-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .bs-step-desc {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
     .bs-panel { display: none; }
     .bs-panel.active { display: block; }
+
+    .bs-subpill-row {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .bs-subpill {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bs-subpill.active {
+      background: #ffffff;
+      color: #14532d;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .bs-subview { display: none; }
+    .bs-subview.active { display: block; }
 
     .bs-grid-meta {
       display: grid;
@@ -40,13 +144,38 @@
       gap: 10px;
       margin-bottom: 12px;
     }
+    .bs-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) {
+      .bs-two-col { grid-template-columns: 1fr; }
+    }
     .bs-ai-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 14px 16px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+      border: 1.5px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 16px 18px;
       margin-bottom: 16px;
     }
+    .bs-details {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .bs-details summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      user-select: none;
+    }
+    .bs-details[open] summary { margin-bottom: 10px; }
+
     .bs-q-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -87,19 +216,20 @@
       font-size: 1.15em;
     }
     .bs-btn-sm {
-      padding: 6px 11px;
-      border-radius: 8px;
+      padding: 7px 13px;
+      border-radius: 9px;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
+      background: #ffffff;
       color: #0f172a;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      transition: background 0.14s ease;
     }
-    .bs-btn-sm:hover { background: #e2e8f0; }
+    .bs-btn-sm:hover { background: #f1f5f9; }
     .bs-btn-primary {
       background: #14532d;
       color: #ffffff;
@@ -110,6 +240,15 @@
       background: #fef2f2;
       color: #b91c1c;
       border-color: #fecaca;
+    }
+    .bs-step-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
     }
 
     /* === PRINT SHEET: NASKAH SOAL === */
@@ -159,7 +298,6 @@
       border: 1.5px solid #000000;
       padding: 24px 22px 22px;
     }
-    /* 4 Solid Black Corner Fiducial Markers for OMR Perspective Alignment */
     .ljk-marker {
       position: absolute;
       width: 16px;
@@ -269,7 +407,7 @@
       border-bottom: 1px dotted #64748b;
     }
 
-    /* === TAHAP 2: OMR SCANNER WORKSPACE === */
+    /* === SCANNER WORKSPACE === */
     .bs-scan-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -325,6 +463,100 @@
       background: #ffffff;
     }
 
+    /* === FLOATING ASISTEN AI CHAT WIDGET (TERHUBUNG KE VM 24/7) === */
+    .bs-chat-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 40;
+      background: #14532d;
+      color: #ffffff;
+      border: none;
+      border-radius: 99px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(20, 83, 45, 0.35);
+    }
+    .bs-chat-fab:hover { background: #166534; }
+    .bs-chat-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 78px;
+      width: 370px;
+      max-width: calc(100vw - 28px);
+      height: 500px;
+      max-height: calc(100vh - 110px);
+      z-index: 40;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bs-chat-drawer.open { display: flex; }
+    .bs-chat-header {
+      background: #14532d;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bs-chat-vm-cfg {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      display: none;
+      font-size: 12px;
+    }
+    .bs-chat-vm-cfg.open { display: block; }
+    .bs-chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .bs-msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bs-msg.user {
+      align-self: flex-end;
+      background: #14532d;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .bs-msg.ai {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+    .bs-chat-input-row {
+      padding: 10px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      display: flex;
+      gap: 6px;
+    }
+
     @media print {
       body * { visibility: hidden; }
       body[data-bs-print="naskah"] #bs-naskah-print-area,
@@ -345,41 +577,54 @@
         width: 100% !important;
         max-width: none !important;
       }
-      .bs-no-print { display: none !important; }
+      .bs-no-print, .bs-chat-fab, .bs-chat-drawer { display: none !important; }
     }
   </style>
 
-  <!-- Sub-Navigation Tabs -->
-  <div class="bs-subtabs bs-no-print">
-    <button type="button" class="bs-tab-btn active" data-bs-tab="editor">
-      <span class="material-symbols-outlined text-sm">edit_note</span>
-      <span>1. Buat Soal &amp; AI</span>
-    </button>
-    <button type="button" class="bs-tab-btn" data-bs-tab="naskah">
-      <span class="material-symbols-outlined text-sm">article</span>
-      <span>2. Cetak Naskah Soal</span>
-    </button>
-    <button type="button" class="bs-tab-btn" data-bs-tab="ljk">
-      <span class="material-symbols-outlined text-sm">qr_code_2</span>
-      <span>3. Cetak LJK Cerdas (OMR)</span>
-    </button>
-    <button type="button" class="bs-tab-btn" data-bs-tab="scan">
-      <span class="material-symbols-outlined text-sm">document_scanner</span>
-      <span>4. Scan LJK (OMR + QR)</span>
-    </button>
-    <button type="button" class="bs-tab-btn" data-bs-tab="rekap">
-      <span class="material-symbols-outlined text-sm">analytics</span>
-      <span>5. Rekap, Analisis &amp; Kirim Nilai</span>
+  <!-- HEADER RAMAH GURU + STATUS KONEKSI VM 24/7 -->
+  <div class="bs-hero-head bs-no-print">
+    <div>
+      <h1>Ujian &amp; Koreksi Otomatis</h1>
+      <p class="bs-hero-sub">Cukup ikuti 3 langkah di bawah: buat soal bareng AI, cetak kertas ujian, lalu foto lembar jawaban siswa.</p>
+    </div>
+    <button type="button" id="bs-vm-status-pill" class="bs-vm-pill" title="Klik untuk atur sambungan VM AI 24/7">
+      <span class="bs-vm-dot"></span>
+      <span id="bs-vm-status-text">Asisten AI VM: Belum Disambungkan</span>
     </button>
   </div>
 
-  <!-- HEADER KONFIGURASI PAKET UJIAN (SELALU TERLIHAT DI TAB 1) -->
+  <!-- WIZARD 3 LANGKAH BESAR -->
+  <div class="bs-wizard-steps bs-no-print">
+    <button type="button" class="bs-step-card active" data-bs-tab="editor">
+      <span class="bs-step-num">1</span>
+      <div>
+        <div class="bs-step-title">Buat Soal</div>
+        <div class="bs-step-desc">Ketik sendiri atau minta AI buatkan soal otomatis</div>
+      </div>
+    </button>
+    <button type="button" class="bs-step-card" data-bs-tab="cetak">
+      <span class="bs-step-num">2</span>
+      <div>
+        <div class="bs-step-title">Cetak Naskah &amp; LJK</div>
+        <div class="bs-step-desc">Cetak soal ujian + lembar jawaban 1 kelas sekali klik</div>
+      </div>
+    </button>
+    <button type="button" class="bs-step-card" data-bs-tab="nilai">
+      <span class="bs-step-num">3</span>
+      <div>
+        <div class="bs-step-title">Foto LJK &amp; Masuk Nilai</div>
+        <div class="bs-step-desc">Foto jawaban siswa, cek nilai, lalu kirim ke Rapor</div>
+      </div>
+    </button>
+  </div>
+
+  <!-- INFORMASI RINGKAS PAKET UJIAN -->
   <div class="card glass bs-no-print" style="margin-bottom:14px;">
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-      <strong style="font-size:14px;">Konfigurasi Paket Ujian</strong>
+      <strong style="font-size:13.5px;">Identitas Ujian</strong>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <select id="bs-saved-quizzes" class="input-control" style="max-width:240px; padding:6px 10px; font-size:12px;">
-          <option value="">-- Muat Paket Tersimpan --</option>
+        <select id="bs-saved-quizzes" class="input-control" style="max-width:230px; padding:6px 10px; font-size:12px;">
+          <option value="">-- Buka Paket Tersimpan --</option>
         </select>
         <button type="button" id="bs-btn-new-quiz" class="bs-btn-sm">+ Paket Baru</button>
         <button type="button" id="bs-btn-save-quiz" class="bs-btn-sm bs-btn-primary">
@@ -391,8 +636,20 @@
 
     <div class="bs-grid-meta">
       <div class="form-group" style="margin:0;">
-        <label>Judul Ujian</label>
-        <input type="text" id="bs-title" class="input-control" placeholder="Contoh: UTS Ganjil Matematika" value="Ulangan Harian Semester 1" />
+        <label>Nama Ujian</label>
+        <input type="text" id="bs-title" class="input-control" placeholder="Contoh: UTS Ganjil IPA" value="Ulangan Harian Semester 1" />
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Mata Pelajaran</label>
+        <select id="bs-mapel" class="input-control">
+          <option value="">-- Pilih Mapel --</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label>Kelas</label>
+        <select id="bs-kelas" class="input-control">
+          <option value="">-- Pilih Kelas --</option>
+        </select>
       </div>
       <div class="form-group" style="margin:0;">
         <label>Jenis Penilaian</label>
@@ -404,454 +661,519 @@
         </select>
       </div>
       <div class="form-group" style="margin:0;">
-        <label>Kelas</label>
-        <select id="bs-kelas" class="input-control">
-          <option value="">-- Pilih Kelas --</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin:0;">
-        <label>Mata Pelajaran</label>
-        <select id="bs-mapel" class="input-control">
-          <option value="">-- Pilih Mapel --</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin:0;">
-        <label>Opsi PG</label>
+        <label>Pilihan Jawaban</label>
         <select id="bs-opt-count" class="input-control">
-          <option value="4" selected>4 Opsi (A - D, Standar SMP)</option>
-          <option value="5">5 Opsi (A - E)</option>
+          <option value="4" selected>A - D (Standar SMP)</option>
+          <option value="5">A - E</option>
         </select>
       </div>
       <div class="form-group" style="margin:0;">
-        <label>Ukuran Kertas Cetak</label>
+        <label>Ukuran Kertas</label>
         <select id="bs-paper-size" class="input-control">
-          <option value="A4" selected>A4 (210 × 297 mm)</option>
-          <option value="F4">F4 / Folio (215 × 330 mm)</option>
+          <option value="A4" selected>A4</option>
+          <option value="F4">F4 / Folio</option>
         </select>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL 1: PEMBUAT SOAL (MANUAL + DUAL-MODE AI GRATIS)      -->
+  <!-- LANGKAH 1: BUAT SOAL BARENG AI / MANUAL                   -->
   <!-- ========================================================= -->
   <div class="bs-panel active" id="bs-panel-editor">
-    <!-- Dual-Mode AI Assistant Box -->
     <div class="bs-ai-box">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
         <div>
-          <strong style="color:#14532d; font-size:14px;">Asisten Generate Soal AI (Dual-Mode Gratis)</strong>
-          <p style="margin:2px 0 0; font-size:12px; color:#166534;">Mode 1: Salin Prompt -> tempel ke Muse.ai / ChatGPT / Gemini -> tempel hasilnya di bawah (tanpa API key). Mode 2: Pakai API Key gratis Gemini AI Studio / Groq untuk 1-klik otomatis.</p>
+          <strong style="color:#14532d; font-size:15px;">Minta Asisten AI Buatkan Soal Otomatis</strong>
+          <p style="margin:2px 0 0; font-size:12.5px; color:#166534;">Cukup tulis bab/materi di bawah lalu klik tombol hijau. Soal dan kunci jawaban langsung terisi otomatis.</p>
         </div>
-        <button type="button" id="bs-toggle-apikey" class="bs-btn-sm">Pengaturan API Key Gratis (Opsional)</button>
-      </div>
-
-      <div id="bs-apikey-drawer" style="display:none; background:#ffffff; border:1px solid #bbf7d0; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
-        <div class="bs-grid-meta" style="margin-bottom:6px;">
-          <div class="form-group" style="margin:0;">
-            <label>Provider API Gratis</label>
-            <select id="bs-ai-provider" class="input-control">
-              <option value="gemini">Google AI Studio (Gemini Flash - Gratis)</option>
-              <option value="groq">Groq API (Llama 3.3 - Gratis)</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin:0;">
-            <label>API Key (Tersimpan Lokal di Browser Ini)</label>
-            <input type="password" id="bs-ai-key" class="input-control" placeholder="Tempel API key gratis dari aistudio.google.com / console.groq.com" />
-          </div>
-        </div>
-        <button type="button" id="bs-save-apikey" class="bs-btn-sm bs-btn-primary">Simpan API Key</button>
+        <button type="button" id="bs-open-chat-inline" class="bs-btn-sm">
+          <span class="material-symbols-outlined text-sm">chat</span>
+          <span>Chat Langsung dengan AI</span>
+        </button>
       </div>
 
       <div class="bs-grid-meta">
         <div class="form-group" style="margin:0; grid-column: span 2;">
-          <label>Topik / Materi / KD</label>
-          <input type="text" id="bs-ai-topic" class="input-control" placeholder="Contoh: Teks Deskripsi & Puisi Rakyat Bab 1-2" />
+          <label>Bab / Materi yang Diujikan</label>
+          <input type="text" id="bs-ai-topic" class="input-control" placeholder="Contoh: Bab 2 Ekosistem dan Rantai Makanan" />
         </div>
         <div class="form-group" style="margin:0;">
-          <label>Jumlah PG</label>
+          <label>Jumlah Pilihan Ganda</label>
           <input type="number" id="bs-ai-pg-count" class="input-control" value="10" min="0" max="50" />
         </div>
         <div class="form-group" style="margin:0;">
-          <label>Jumlah Essay</label>
+          <label>Jumlah Uraian/Essay</label>
           <input type="number" id="bs-ai-essay-count" class="input-control" value="5" min="0" max="20" />
         </div>
         <div class="form-group" style="margin:0;">
           <label>Tingkat Kesulitan</label>
           <select id="bs-ai-level" class="input-control">
             <option value="Mudah - Sedang">Mudah - Sedang</option>
-            <option value="Sedang (Standar SMP)" selected>Sedang (Standar SMP)</option>
+            <option value="Sedang (Standar SMP)" selected>Standar SMP</option>
             <option value="HOTS (Penalaran)">HOTS (Penalaran)</option>
           </select>
         </div>
         <div class="form-group" style="margin:0;">
-          <label>Bahasa Soal</label>
+          <label>Bahasa</label>
           <select id="bs-ai-lang" class="input-control">
             <option value="Bahasa Indonesia" selected>Bahasa Indonesia</option>
-            <option value="Bahasa Arab (RTL)">Bahasa Arab (RTL)</option>
+            <option value="Bahasa Arab (RTL)">Bahasa Arab</option>
             <option value="Bahasa Inggris">Bahasa Inggris</option>
           </select>
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <button type="button" id="bs-btn-copy-prompt" class="bs-btn-sm bs-btn-primary">
-          <span class="material-symbols-outlined text-sm">content_copy</span>
-          <span>1. Salin Prompt untuk Muse.ai / ChatGPT</span>
-        </button>
-        <button type="button" id="bs-btn-ai-direct" class="bs-btn-sm" style="background:#0f766e; color:#fff; border-color:#0f766e;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <button type="button" id="bs-btn-vm-generate" class="btn-primary flex items-center gap-1.5" style="padding:10px 18px; font-size:13.5px;">
           <span class="material-symbols-outlined text-sm">auto_awesome</span>
-          <span>Generate 1-Klik (Pakai API Key)</span>
+          <span>Buatkan Soal Otomatis dengan AI</span>
         </button>
+        <span id="bs-ai-status" style="font-size:12.5px; color:#166534; font-weight:600;"></span>
       </div>
 
-      <div class="form-group" style="margin:0;">
-        <label style="font-size:12px;">2. Tempel Balasan JSON / Teks Soal dari Muse.ai / ChatGPT / Gemini di sini:</label>
-        <textarea id="bs-ai-paste" class="input-control" rows="3" placeholder='Tempel hasil JSON atau daftar soal bernomor (1. ... A. ... B. ... Kunci: A) lalu klik "Import ke Daftar Soal"'></textarea>
-        <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
-          <button type="button" id="bs-btn-parse-ai" class="bs-btn-sm bs-btn-primary">Import ke Daftar Soal</button>
-          <span id="bs-ai-status" style="font-size:12px; color:#166534; font-weight:600;"></span>
+      <!-- Opsi cadangan (tersembunyi agar guru baru tidak bingung) -->
+      <details class="bs-details">
+        <summary>Mode Cadangan (Salin Prompt ke ChatGPT/Muse.ai atau API Key Pribadi)</summary>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button type="button" id="bs-btn-copy-prompt" class="bs-btn-sm">
+            <span class="material-symbols-outlined text-sm">content_copy</span>
+            <span>Salin Prompt untuk ChatGPT / Muse.ai</span>
+          </button>
+          <button type="button" id="bs-toggle-apikey" class="bs-btn-sm">Atur API Key Pribadi</button>
+          <button type="button" id="bs-btn-ai-direct" class="bs-btn-sm">Generate via API Key Pribadi</button>
         </div>
-      </div>
+
+        <div id="bs-apikey-drawer" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px;">
+          <div class="bs-grid-meta" style="margin-bottom:6px;">
+            <div class="form-group" style="margin:0;">
+              <label>Provider</label>
+              <select id="bs-ai-provider" class="input-control">
+                <option value="gemini">Google AI Studio (Gemini Flash)</option>
+                <option value="groq">Groq API (Llama 3.3)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>API Key (Lokal di Browser)</label>
+              <input type="password" id="bs-ai-key" class="input-control" placeholder="Tempel API key..." />
+            </div>
+          </div>
+          <button type="button" id="bs-save-apikey" class="bs-btn-sm bs-btn-primary">Simpan API Key</button>
+        </div>
+
+        <div class="form-group" style="margin:0;">
+          <label style="font-size:12px;">Tempel hasil soal dari ChatGPT / Muse.ai di sini:</label>
+          <textarea id="bs-ai-paste" class="input-control" rows="3" placeholder="Tempel daftar soal bernomor (1. ... A. ... B. ... Kunci: A) lalu klik Import"></textarea>
+          <div style="margin-top:8px;">
+            <button type="button" id="bs-btn-parse-ai" class="bs-btn-sm bs-btn-primary">Import ke Daftar Soal</button>
+          </div>
+        </div>
+      </details>
     </div>
 
-    <!-- Manual Question Builder Controls -->
-    <div class="card glass" style="margin-bottom:12px;">
+    <!-- Daftar Soal -->
+    <div class="card glass">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
         <div>
-          <strong style="font-size:14px;">Daftar Soal (<span id="bs-count-pg">0</span> PG &bull; <span id="bs-count-essay">0</span> Essay)</strong>
+          <strong style="font-size:14px;">Daftar Soal (<span id="bs-count-pg">0</span> Pilihan Ganda &bull; <span id="bs-count-essay">0</span> Uraian)</strong>
           <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">Total Poin: <strong id="bs-total-points">0</strong></span>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button type="button" id="bs-add-pg" class="bs-btn-sm bs-btn-primary">+ Tambah PG</button>
+          <button type="button" id="bs-add-pg" class="bs-btn-sm bs-btn-primary">+ Tambah Pilihan Ganda</button>
           <button type="button" id="bs-add-pg5" class="bs-btn-sm">+ 5 PG Cepat</button>
-          <button type="button" id="bs-add-essay" class="bs-btn-sm">+ Tambah Essay</button>
+          <button type="button" id="bs-add-essay" class="bs-btn-sm">+ Tambah Uraian</button>
           <button type="button" id="bs-clear-all" class="bs-btn-sm bs-btn-danger">Kosongkan</button>
         </div>
       </div>
       <div id="bs-questions-list"></div>
+
+      <div class="bs-step-footer">
+        <span style="font-size:12px; color:#475569;">Sudah selesai menyusun soal?</span>
+        <button type="button" class="btn-primary bs-go-step" data-go-tab="cetak">Lanjut ke Langkah 2: Cetak Naskah &amp; LJK &rarr;</button>
+      </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL 2: CETAK NASKAH SOAL                                -->
+  <!-- LANGKAH 2: CETAK NASKAH SOAL & LEMBAR JAWABAN (LJK)       -->
   <!-- ========================================================= -->
-  <div class="bs-panel" id="bs-panel-naskah">
-    <div class="card glass bs-no-print" style="margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
-        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+  <div class="bs-panel" id="bs-panel-cetak">
+    <div class="bs-two-col bs-no-print">
+      <!-- Kartu A: Naskah Soal -->
+      <div class="card glass" style="margin:0;">
+        <strong style="font-size:14.5px; color:#14532d;">A. Naskah Soal Ujian</strong>
+        <p style="margin:4px 0 10px; font-size:12px; color:#475569;">Sudah otomatis memakai kop resmi SMP Annida Al-Islamy Setu.</p>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Nama Guru Mapel (di kop soal)</label>
+          <input type="text" id="bs-naskah-teacher" class="input-control" placeholder="Contoh: Ustadz Muhammad Alwan, S.Pd.I" />
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; margin-bottom:12px;">
           <input type="checkbox" id="bs-naskah-show-key" />
-          <span>Tampilkan Kunci Jawaban (Versi Guru)</span>
+          <span>Tampilkan Kunci Jawaban (khusus pegangan guru)</span>
         </label>
-        <input type="text" id="bs-naskah-teacher" class="input-control" style="max-width:240px; padding:6px 10px; font-size:12px;" placeholder="Nama Guru Mapel (untuk kop)" />
-      </div>
-      <button type="button" id="bs-btn-print-naskah" class="btn-primary flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-sm">print</span>
-        <span>Cetak / Simpan PDF Naskah</span>
-      </button>
-    </div>
-
-    <div id="bs-naskah-print-area"></div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- PANEL 3: CETAK LJK CERDAS (QR + 4 MARKER SUDUT + OMR)     -->
-  <!-- ========================================================= -->
-  <div class="bs-panel" id="bs-panel-ljk">
-    <div class="card glass bs-no-print" style="margin-bottom:14px;">
-      <div class="bs-grid-meta" style="align-items:end;">
-        <div class="form-group" style="margin:0;">
-          <label>Mode Cetak LJK</label>
-          <select id="bs-ljk-mode" class="input-control">
-            <option value="class">Pre-Filled 1 Kelas (Nama + NISN + QR per Siswa)</option>
-            <option value="blank">LJK Cadangan Kosong (Tulis Nama Manual)</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin:0;" id="bs-ljk-blank-wrap" hidden>
-          <label>Jumlah Lembar Cadangan</label>
-          <input type="number" id="bs-ljk-blank-count" class="input-control" value="5" min="1" max="40" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Jumlah Nomor PG di LJK</label>
-          <input type="number" id="bs-ljk-pg-override" class="input-control" value="20" min="5" max="50" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; padding-top:8px;">
-            <input type="checkbox" id="bs-ljk-include-essay" checked />
-            <span>Sertakan Kotak Garis Essay</span>
-          </label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="bs-show-preview-naskah" class="bs-btn-sm">Lihat Pratinjau Naskah</button>
+          <button type="button" id="bs-btn-print-naskah" class="btn-primary flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">print</span>
+            <span>Cetak / PDF Naskah</span>
+          </button>
         </div>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
-        <span id="bs-ljk-status" style="font-size:12.5px; color:var(--text-muted); font-weight:600;">Klik "Generate Pratinjau LJK" untuk membuat lembar siap scan.</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <!-- Kartu B: Lembar Jawaban Siswa (LJK) -->
+      <div class="card glass" style="margin:0;">
+        <strong style="font-size:14.5px; color:#14532d;">B. Lembar Jawaban Siswa (LJK)</strong>
+        <p style="margin:4px 0 10px; font-size:12px; color:#475569;">Nama siswa &amp; kode QR otomatis tercetak di tiap lembar agar langsung terbaca saat difoto.</p>
+        <div class="bs-grid-meta" style="margin-bottom:8px;">
+          <div class="form-group" style="margin:0;">
+            <label>Jenis Lembar</label>
+            <select id="bs-ljk-mode" class="input-control">
+              <option value="class">Otomatis 1 Kelas (Nama Siswa Terisi)</option>
+              <option value="blank">Cadangan Kosong (Tulis Nama Manual)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;" id="bs-ljk-blank-wrap" hidden>
+            <label>Jumlah Lembar</label>
+            <input type="number" id="bs-ljk-blank-count" class="input-control" value="5" min="1" max="40" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Jumlah Nomor PG</label>
+            <input type="number" id="bs-ljk-pg-override" class="input-control" value="20" min="5" max="50" />
+          </div>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; cursor:pointer; margin-bottom:10px;">
+          <input type="checkbox" id="bs-ljk-include-essay" checked />
+          <span>Sertakan kotak garis jawaban Uraian/Essay</span>
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <button type="button" id="bs-btn-render-ljk" class="bs-btn-sm bs-btn-primary">
             <span class="material-symbols-outlined text-sm">qr_code_2</span>
-            <span>Generate Pratinjau LJK</span>
+            <span>Siapkan Lembar LJK</span>
           </button>
           <button type="button" id="bs-btn-print-ljk" class="btn-primary flex items-center gap-1.5" disabled>
             <span class="material-symbols-outlined text-sm">print</span>
-            <span>Cetak / Simpan PDF LJK</span>
+            <span>Cetak / PDF LJK</span>
           </button>
         </div>
+        <div id="bs-ljk-status" style="margin-top:6px; font-size:12px; color:#475569; font-weight:600;"></div>
       </div>
     </div>
 
-    <div id="bs-ljk-print-area"></div>
+    <!-- Switcher Pratinjau Cetak -->
+    <div class="bs-no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+      <div class="bs-subpill-row" style="margin:0;">
+        <button type="button" class="bs-subpill active" data-cetak-view="naskah">Pratinjau Naskah Soal</button>
+        <button type="button" class="bs-subpill" data-cetak-view="ljk">Pratinjau Lembar Jawaban (LJK)</button>
+      </div>
+      <button type="button" class="btn-primary bs-go-step" data-go-tab="nilai">Lanjut ke Langkah 3: Foto LJK &amp; Nilai &rarr;</button>
+    </div>
+
+    <div id="bs-cetak-view-naskah" class="bs-subview active">
+      <div id="bs-naskah-print-area"></div>
+    </div>
+    <div id="bs-cetak-view-ljk" class="bs-subview">
+      <div id="bs-ljk-print-area"></div>
+    </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL 4: SCANNER LJK CERDAS (OMR + QR + VERIFIKASI)       -->
+  <!-- LANGKAH 3: FOTO LJK, REKAP KELAS & KIRIM KE RAPOR         -->
   <!-- ========================================================= -->
-  <div class="bs-panel" id="bs-panel-scan">
-    <div class="card glass bs-no-print" style="margin-bottom:14px;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
-        <div>
-          <strong style="font-size:14px; color:#14532d;">Scanner LJK Hybrid (Kamera / Upload Foto)</strong>
-          <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Arahkan kamera ke kotak LJK atau upload foto lembar jawaban. Sistem otomatis membaca QR Identitas, meluruskan 4 sudut hitam, dan menilai bulatan jawaban.</p>
+  <div class="bs-panel" id="bs-panel-nilai">
+    <div class="bs-subpill-row bs-no-print">
+      <button type="button" class="bs-subpill active" data-nilai-view="scan">A. Foto &amp; Periksa LJK</button>
+      <button type="button" class="bs-subpill" data-nilai-view="rekap">B. Rekap Kelas &amp; Kirim ke Rapor</button>
+    </div>
+
+    <!-- SUBVIEW A: FOTO & PERIKSA LJK -->
+    <div id="bs-nilai-view-scan" class="bs-subview active">
+      <div class="card glass bs-no-print" style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div>
+            <strong style="font-size:14.5px; color:#14532d;">Foto Lembar Jawaban Siswa</strong>
+            <p style="margin:2px 0 0; font-size:12px; color:#475569;">Ambil foto kertas LJK pakai kamera HP/laptop atau pilih foto dari galeri. Nilai langsung terhitung otomatis.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="bs-scan-start-cam" class="bs-btn-sm bs-btn-primary">
+              <span class="material-symbols-outlined text-sm">photo_camera</span>
+              <span>Buka Kamera</span>
+            </button>
+            <button type="button" id="bs-scan-capture" class="bs-btn-sm" style="background:#0f766e; color:#fff; border-color:#0f766e;" hidden>
+              <span class="material-symbols-outlined text-sm">camera</span>
+              <span>Jepret &amp; Nilai</span>
+            </button>
+            <button type="button" id="bs-scan-stop-cam" class="bs-btn-sm bs-btn-danger" hidden>Tutup Kamera</button>
+            <label class="bs-btn-sm" style="cursor:pointer;">
+              <span class="material-symbols-outlined text-sm">upload_file</span>
+              <span>Pilih Foto LJK</span>
+              <input type="file" id="bs-scan-file" accept="image/*" hidden />
+            </label>
+            <button type="button" id="bs-scan-demo" class="bs-btn-sm">
+              <span class="material-symbols-outlined text-sm">play_circle</span>
+              <span>Coba Contoh LJK</span>
+            </button>
+          </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" id="bs-scan-start-cam" class="bs-btn-sm bs-btn-primary">
-            <span class="material-symbols-outlined text-sm">photo_camera</span>
-            <span>Buka Kamera</span>
-          </button>
-          <button type="button" id="bs-scan-capture" class="bs-btn-sm" style="background:#0f766e; color:#fff; border-color:#0f766e;" hidden>
-            <span class="material-symbols-outlined text-sm">camera</span>
-            <span>Ambil Foto &amp; Scan</span>
-          </button>
-          <button type="button" id="bs-scan-stop-cam" class="bs-btn-sm bs-btn-danger" hidden>Tutup Kamera</button>
-          <label class="bs-btn-sm" style="cursor:pointer;">
-            <span class="material-symbols-outlined text-sm">upload_file</span>
-            <span>Upload Foto LJK</span>
-            <input type="file" id="bs-scan-file" accept="image/*" hidden />
-          </label>
-          <button type="button" id="bs-scan-demo" class="bs-btn-sm">
-            <span class="material-symbols-outlined text-sm">science</span>
-            <span>Uji Simulasi LJK</span>
-          </button>
+
+        <div class="bs-grid-meta" style="align-items:end; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:0;">
+          <div class="form-group" style="margin:0;">
+            <label>Identitas Lembar</label>
+            <div id="bs-scan-qr-badge" style="font-size:12px; font-weight:700; color:#475569; padding:7px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;">Menunggu foto LJK...</div>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Nama Siswa</label>
+            <select id="bs-scan-student" class="input-control">
+              <option value="">-- Pilih Siswa --</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Nilai Uraian/Essay (jika ada)</label>
+            <input type="number" id="bs-scan-essay-score" class="input-control" min="0" max="100" value="0" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <button type="button" id="bs-scan-save-result" class="btn-primary flex items-center justify-center gap-1.5" style="width:100%; padding:9px 12px;">
+              <span class="material-symbols-outlined text-sm">check_circle</span>
+              <span>Simpan Nilai Siswa Ini</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pengaturan teknis disembunyikan biar guru baru tenang -->
+        <details class="bs-details">
+          <summary>Pengaturan Kalibrasi Lanjutan (Opsional jika hasil foto kurang pas)</summary>
+          <div class="bs-grid-meta" style="margin-bottom:0; align-items:end;">
+            <div class="form-group" style="margin:0;">
+              <label>Sensitivitas Arsiran (<span id="bs-scan-thresh-val">0.28</span>)</label>
+              <input type="range" id="bs-scan-thresh" min="0.14" max="0.55" step="0.02" value="0.28" style="width:100%;" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Geser Posisi X / Y</label>
+              <div style="display:flex; gap:6px;">
+                <input type="number" id="bs-scan-dx" class="input-control" step="0.005" value="0" style="padding:5px 6px; font-size:12px;" />
+                <input type="number" id="bs-scan-dy" class="input-control" step="0.005" value="0" style="padding:5px 6px; font-size:12px;" />
+              </div>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <button type="button" id="bs-scan-reset-corners" class="bs-btn-sm">Deteksi Ulang 4 Sudut</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Pratinjau Foto & Hasil Cek Otomatis -->
+      <div class="bs-scan-grid">
+        <div class="card glass" style="padding:12px; margin:0;">
+          <strong style="font-size:13px; display:block; margin-bottom:8px;">Foto Kertas LJK (Titik sudut hijau bisa digeser)</strong>
+          <div class="bs-canvas-wrap">
+            <video id="bs-scan-video" autoplay playsinline muted hidden></video>
+            <canvas id="bs-scan-source-canvas" width="640" height="400"></canvas>
+          </div>
+        </div>
+
+        <div class="card glass" style="padding:12px; margin:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13px;">Hasil Pemeriksaan Otomatis</strong>
+            <span style="font-size:11px; font-weight:700;">
+              <span style="color:#16a34a;">&#9679; Benar</span> &nbsp;
+              <span style="color:#dc2626;">&#9679; Salah</span> &nbsp;
+              <span style="color:#d97706;">&#9679; Kosong/Ganda</span>
+            </span>
+          </div>
+          <div class="bs-canvas-wrap">
+            <canvas id="bs-scan-warped-canvas" width="900" height="420"></canvas>
+          </div>
+          <div id="bs-scan-score-bar" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
+            <span style="font-size:12.5px;">Ringkasan: <strong id="bs-scan-pg-summary">-</strong></span>
+            <span style="font-size:13px;">Nilai PG: <strong id="bs-scan-pg-score" style="color:#14532d; font-size:17px;">0</strong></span>
+          </div>
         </div>
       </div>
 
-      <!-- Status QR & Identitas Siswa -->
-      <div class="bs-grid-meta" style="align-items:end; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
-        <div class="form-group" style="margin:0;">
-          <label>Status QR Code</label>
-          <div id="bs-scan-qr-badge" style="font-size:12px; font-weight:700; color:#475569; padding:7px 10px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;">Belum ada lembar dipindai</div>
+      <!-- Koreksi Manual 1-Klik -->
+      <div class="card glass" style="margin-bottom:14px;">
+        <strong style="font-size:13px;">Cek &amp; Ubah Jawaban per Nomor (Klik jika perlu koreksi manual)</strong>
+        <div id="bs-scan-override-grid" class="bs-override-grid">
+          <span style="font-size:12px; color:var(--text-muted);">Belum ada lembar yang difoto.</span>
         </div>
-        <div class="form-group" style="margin:0;">
-          <label>Siswa (Otomatis dari QR / Pilih Manual)</label>
-          <select id="bs-scan-student" class="input-control">
-            <option value="">-- Pilih Siswa --</option>
-          </select>
+      </div>
+
+      <!-- Daftar Nilai Tersimpan -->
+      <div class="card glass">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:13px;">Lembar Siswa yang Sudah Diperiksa (<span id="bs-scan-history-count">0</span>)</strong>
+          <button type="button" id="bs-scan-clear-history" class="bs-btn-sm bs-btn-danger">Hapus Semua</button>
         </div>
-        <div class="form-group" style="margin:0;">
-          <label>Sensitivitas Arsiran (<span id="bs-scan-thresh-val">0.28</span>)</label>
-          <input type="range" id="bs-scan-thresh" min="0.14" max="0.55" step="0.02" value="0.28" style="width:100%;" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Geser Kalibrasi X / Y</label>
-          <div style="display:flex; gap:6px;">
-            <input type="number" id="bs-scan-dx" class="input-control" step="0.005" value="0" title="Offset X" style="padding:5px 6px; font-size:12px;" />
-            <input type="number" id="bs-scan-dy" class="input-control" step="0.005" value="0" title="Offset Y" style="padding:5px 6px; font-size:12px;" />
-          </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="width:100%; font-size:12.5px;">
+            <thead>
+              <tr>
+                <th>Siswa</th>
+                <th>Benar / Total PG</th>
+                <th>Nilai PG</th>
+                <th>Nilai Essay</th>
+                <th>Nilai Akhir</th>
+                <th>Waktu</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bs-scan-history-tbody">
+              <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada lembar siswa tersimpan.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <!-- Live Camera / Source Canvas + Warped OMR Verification Canvas -->
-    <div class="bs-scan-grid">
-      <div class="card glass" style="padding:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:13px;">1. Foto Asli &amp; 4 Sudut Marker (Bisa Geser Sudut)</strong>
-          <button type="button" id="bs-scan-reset-corners" class="bs-btn-sm" style="padding:3px 8px; font-size:11px;">Deteksi Ulang Sudut</button>
+    <!-- SUBVIEW B: REKAP KELAS & KIRIM KE RAPOR -->
+    <div id="bs-nilai-view-rekap" class="bs-subview">
+      <div class="bs-grid-meta" style="margin-bottom:14px;">
+        <div class="card glass" style="padding:12px 14px; margin:0;">
+          <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Siswa Diperiksa</div>
+          <div id="bs-rekap-count" style="font-size:22px; font-weight:800; color:#0f172a; margin-top:2px;">0</div>
         </div>
-        <div class="bs-canvas-wrap">
-          <video id="bs-scan-video" autoplay playsinline muted hidden></video>
-          <canvas id="bs-scan-source-canvas" width="640" height="400"></canvas>
+        <div class="card glass" style="padding:12px 14px; margin:0;">
+          <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Rata-rata Kelas</div>
+          <div id="bs-rekap-avg" style="font-size:22px; font-weight:800; color:#14532d; margin-top:2px;">0</div>
         </div>
-        <p style="margin:6px 0 0; font-size:11.5px; color:var(--text-muted);">Tips: Jika 4 titik hijau kurang pas di tengah 4 kotak hitam sudut OMR, klik &amp; seret titik sudutnya lalu otomatis hitung ulang.</p>
+        <div class="card glass" style="padding:12px 14px; margin:0;">
+          <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Tertinggi / Terendah</div>
+          <div id="bs-rekap-minmax" style="font-size:22px; font-weight:800; color:#0f766e; margin-top:2px;">- / -</div>
+        </div>
+        <div class="card glass" style="padding:12px 14px; margin:0;">
+          <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Tuntas (KKM <span id="bs-rekap-kkm-label">75</span>)</div>
+          <div id="bs-rekap-passrate" style="font-size:22px; font-weight:800; color:#166534; margin-top:2px;">0%</div>
+        </div>
       </div>
 
-      <div class="card glass" style="padding:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong style="font-size:13px;">2. Hasil Deskew &amp; Overlay Penilaian OMR</strong>
-          <span style="font-size:11px; font-weight:700;">
-            <span style="color:#16a34a;">&#9679; Benar</span> &nbsp;
-            <span style="color:#dc2626;">&#9679; Salah</span> &nbsp;
-            <span style="color:#d97706;">&#9679; Kosong/Ganda</span>
-          </span>
-        </div>
-        <div class="bs-canvas-wrap">
-          <canvas id="bs-scan-warped-canvas" width="900" height="420"></canvas>
-        </div>
-        <div id="bs-scan-score-bar" style="margin-top:10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px;">
-          <div style="font-size:13px;">
-            PG: <strong id="bs-scan-pg-summary">-</strong> &nbsp;|&nbsp;
-            Nilai PG: <strong id="bs-scan-pg-score" style="color:#14532d; font-size:15px;">0</strong>
+      <div class="card glass" style="margin-bottom:14px;">
+        <div class="bs-grid-meta" style="align-items:end; margin-bottom:10px;">
+          <div class="form-group" style="margin:0;">
+            <label>Batas KKM</label>
+            <input type="number" id="bs-rekap-kkm" class="input-control" value="75" min="0" max="100" />
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label style="font-size:12px; font-weight:600;">Skor Essay (0-100):
-              <input type="number" id="bs-scan-essay-score" class="input-control" min="0" max="100" value="0" style="width:72px; display:inline-block; padding:4px 6px; font-size:12px; margin-left:4px;" />
-            </label>
-            <button type="button" id="bs-scan-save-result" class="bs-btn-sm bs-btn-primary">
-              <span class="material-symbols-outlined text-sm">check_circle</span>
-              <span>Simpan Hasil Scan</span>
+          <div class="form-group" style="margin:0;">
+            <label>Semester</label>
+            <select id="bs-rekap-semester" class="input-control">
+              <option value="Ganjil" selected>Ganjil</option>
+              <option value="Genap">Genap</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Tahun Ajaran</label>
+            <input type="text" id="bs-rekap-tahun" class="input-control" value="2026/2027" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Simpan sebagai Nilai</label>
+            <select id="bs-rekap-jenis" class="input-control">
+              <option value="Ulangan Harian">Ulangan Harian</option>
+              <option value="UTS">UTS</option>
+              <option value="UAS">UAS</option>
+              <option value="Tugas">Tugas</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <span id="bs-rekap-sync-status" style="font-size:12px; color:var(--text-muted); font-weight:600;">Siap unduh Excel atau kirim nilai ke Rapor.</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="bs-btn-export-xlsx" class="bs-btn-sm">
+              <span class="material-symbols-outlined text-sm">table_view</span>
+              <span>Unduh Excel (.xlsx)</span>
+            </button>
+            <button type="button" id="bs-btn-push-grades" class="btn-primary flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-sm">cloud_upload</span>
+              <span>Kirim Semua Nilai ke Rapor</span>
             </button>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- Koreksi Manual 1-Klik Per Nomor -->
-    <div class="card glass" style="margin-bottom:14px;">
-      <strong style="font-size:13px;">Verifikasi &amp; Koreksi Manual 1-Klik per Nomor</strong>
-      <div id="bs-scan-override-grid" class="bs-override-grid">
-        <span style="font-size:12px; color:var(--text-muted);">Scan atau upload LJK untuk melihat rincian jawaban per nomor.</span>
+      <div class="card glass" style="margin-bottom:14px;">
+        <strong style="font-size:13.5px;">Peringkat Nilai Siswa</strong>
+        <div style="overflow-x:auto; margin-top:8px;">
+          <table class="data-table" style="width:100%; font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="width:48px; text-align:center;">Rank</th>
+                <th>Nama Siswa</th>
+                <th>Benar / Total PG</th>
+                <th>Nilai PG</th>
+                <th>Nilai Essay</th>
+                <th>Nilai Akhir</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bs-rekap-student-tbody">
+              <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada nilai untuk direkap.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    <!-- Daftar Hasil Scan Sementara (Lokal, Siap Lanjut Tahap 3) -->
-    <div class="card glass">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <strong style="font-size:13px;">Riwayat Scan LJK Paket Ini (<span id="bs-scan-history-count">0</span> Lembar)</strong>
-        <button type="button" id="bs-scan-clear-history" class="bs-btn-sm bs-btn-danger">Hapus Riwayat Scan</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="width:100%; font-size:12.5px;">
-          <thead>
-            <tr>
-              <th>Siswa</th>
-              <th>Benar / Total PG</th>
-              <th>Nilai PG</th>
-              <th>Skor Essay</th>
-              <th>Nilai Akhir</th>
-              <th>Waktu Scan</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="bs-scan-history-tbody">
-            <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada lembar LJK tersimpan.</td></tr>
-          </tbody>
-        </table>
+      <div class="card glass">
+        <strong style="font-size:13.5px;">Soal Mana yang Paling Banyak Salah? (Analisis Butir Soal)</strong>
+        <div style="overflow-x:auto; margin-top:8px;">
+          <table class="data-table" style="width:100%; font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="width:52px; text-align:center;">No</th>
+                <th style="width:62px; text-align:center;">Kunci</th>
+                <th style="width:110px;">Benar / Total</th>
+                <th style="min-width:170px;">% Siswa Benar</th>
+                <th style="width:92px;">Kategori</th>
+                <th>Pilihan Siswa</th>
+              </tr>
+            </thead>
+            <tbody id="bs-rekap-item-tbody">
+              <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada data scan untuk dianalisis.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PANEL 5: REKAP KELAS, ANALISIS BUTIR & KIRIM KE RAPOR     -->
+  <!-- FLOATING ASISTEN AI CHAT (TERHUBUNG LANGSUNG KE VM 24/7)  -->
   <!-- ========================================================= -->
-  <div class="bs-panel" id="bs-panel-rekap">
-    <!-- KPI Ringkasan Kelas -->
-    <div class="bs-grid-meta" style="margin-bottom:14px;">
-      <div class="card glass" style="padding:12px 14px; margin:0;">
-        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Total Lembar Discan</div>
-        <div id="bs-rekap-count" style="font-size:22px; font-weight:800; color:#0f172a; margin-top:2px;">0</div>
+  <button type="button" id="bs-chat-fab" class="bs-chat-fab bs-no-print">
+    <span class="material-symbols-outlined text-sm">smart_toy</span>
+    <span>Tanya Asisten AI</span>
+  </button>
+
+  <div id="bs-chat-drawer" class="bs-chat-drawer bs-no-print" aria-label="Asisten AI Guru">
+    <div class="bs-chat-header">
+      <div>
+        <strong style="font-size:13.5px; display:block;">Asisten Guru SMP Annida</strong>
+        <span id="bs-chat-vm-label" style="font-size:11px; opacity:0.88;">Terhubung ke VM AI 24/7</span>
       </div>
-      <div class="card glass" style="padding:12px 14px; margin:0;">
-        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Rata-rata Kelas</div>
-        <div id="bs-rekap-avg" style="font-size:22px; font-weight:800; color:#14532d; margin-top:2px;">0</div>
-      </div>
-      <div class="card glass" style="padding:12px 14px; margin:0;">
-        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Tertinggi / Terendah</div>
-        <div id="bs-rekap-minmax" style="font-size:22px; font-weight:800; color:#0f766e; margin-top:2px;">- / -</div>
-      </div>
-      <div class="card glass" style="padding:12px 14px; margin:0;">
-        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Ketuntasan (KKM <span id="bs-rekap-kkm-label">75</span>)</div>
-        <div id="bs-rekap-passrate" style="font-size:22px; font-weight:800; color:#166534; margin-top:2px;">0%</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="bs-chat-toggle-cfg" title="Atur URL VM Bridge" style="background:rgba(255,255,255,0.18); border:none; color:#fff; border-radius:8px; padding:4px 7px; cursor:pointer;">
+          <span class="material-symbols-outlined text-sm">settings</span>
+        </button>
+        <button type="button" id="bs-chat-close" title="Tutup" style="background:rgba(255,255,255,0.18); border:none; color:#fff; border-radius:8px; padding:4px 7px; cursor:pointer;">
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
       </div>
     </div>
 
-    <!-- Kontrol Export Excel & Push ke Leger Nilai / Rapor -->
-    <div class="card glass" style="margin-bottom:14px;">
-      <div class="bs-grid-meta" style="align-items:end; margin-bottom:10px;">
-        <div class="form-group" style="margin:0;">
-          <label>KKM Ketuntasan</label>
-          <input type="number" id="bs-rekap-kkm" class="input-control" value="75" min="0" max="100" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Semester (untuk Leger)</label>
-          <select id="bs-rekap-semester" class="input-control">
-            <option value="Ganjil" selected>Ganjil</option>
-            <option value="Genap">Genap</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Tahun Ajaran</label>
-          <input type="text" id="bs-rekap-tahun" class="input-control" value="2026/2027" placeholder="2026/2027" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Simpan sebagai Nilai</label>
-          <select id="bs-rekap-jenis" class="input-control">
-            <option value="Ulangan Harian">Ulangan Harian</option>
-            <option value="UTS">UTS</option>
-            <option value="UAS">UAS</option>
-            <option value="Tugas">Tugas</option>
-          </select>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <span id="bs-rekap-sync-status" style="font-size:12px; color:var(--text-muted); font-weight:600;">Siap export Excel atau kirim nilai ke Leger Nilai &amp; Rapor.</span>
-        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="button" id="bs-btn-export-xlsx" class="bs-btn-sm">
-            <span class="material-symbols-outlined text-sm">table_view</span>
-            <span>Export Excel (.xlsx)</span>
-          </button>
-          <button type="button" id="bs-btn-push-grades" class="btn-primary flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-sm">cloud_upload</span>
-            <span>Kirim 1-Klik ke Leger Nilai &amp; Rapor</span>
-          </button>
-        </div>
+    <!-- Pengaturan URL Cloudflare Tunnel VM (cukup diisi sekali oleh operator) -->
+    <div id="bs-chat-vm-cfg" class="bs-chat-vm-cfg">
+      <div style="font-weight:700; color:#0f172a; margin-bottom:4px;">Sambungkan ke VM Bridge (Cloudflare Tunnel)</div>
+      <input type="url" id="bs-vm-url-input" class="input-control" placeholder="https://ai.smpannida.sch.id atau https://xxx.trycloudflare.com" style="font-size:12px; padding:6px 8px; margin-bottom:6px;" />
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" id="bs-vm-save-test" class="bs-btn-sm bs-btn-primary" style="padding:5px 10px; font-size:11.5px;">Tes &amp; Simpan URL VM</button>
+        <span id="bs-vm-test-msg" style="font-size:11px; color:#475569;"></span>
       </div>
     </div>
 
-    <!-- Tabel Rekap Peringkat Siswa -->
-    <div class="card glass" style="margin-bottom:14px;">
-      <strong style="font-size:13.5px;">Rekap Nilai Siswa (Urut Peringkat)</strong>
-      <div style="overflow-x:auto; margin-top:8px;">
-        <table class="data-table" style="width:100%; font-size:12.5px;">
-          <thead>
-            <tr>
-              <th style="width:48px; text-align:center;">Rank</th>
-              <th>Nama Siswa</th>
-              <th>Benar / Total PG</th>
-              <th>Nilai PG</th>
-              <th>Skor Essay</th>
-              <th>Nilai Akhir</th>
-              <th>Status KKM</th>
-            </tr>
-          </thead>
-          <tbody id="bs-rekap-student-tbody">
-            <tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada data scan untuk direkap.</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <div id="bs-chat-messages" class="bs-chat-messages">
+      <div class="bs-msg ai">Assalamu'alaikum Ustadz/Ustadzah! Ada yang bisa saya bantu? Misalnya ketik: "Buatkan 10 soal IPA kelas 7 tentang ekosistem" atau tanya apa saja seputar ujian &amp; rapor.</div>
     </div>
 
-    <!-- Tabel Analisis Butir Soal (% Benar per Nomor) -->
-    <div class="card glass">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <strong style="font-size:13.5px;">Analisis Butir Soal (% Benar &amp; Sebaran Jawaban per Nomor)</strong>
-        <span style="font-size:11.5px; color:var(--text-muted);">Mudah (&ge;75%) &bull; Sedang (35-74%) &bull; Sulit (&lt;35%)</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="width:100%; font-size:12.5px;">
-          <thead>
-            <tr>
-              <th style="width:52px; text-align:center;">No</th>
-              <th style="width:62px; text-align:center;">Kunci</th>
-              <th style="width:110px;">Benar / Total</th>
-              <th style="min-width:170px;">Tingkat Keberhasilan</th>
-              <th style="width:92px;">Kategori</th>
-              <th>Sebaran Pilihan Siswa</th>
-            </tr>
-          </thead>
-          <tbody id="bs-rekap-item-tbody">
-            <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">Belum ada data scan untuk analisis butir soal.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <form id="bs-chat-form" class="bs-chat-input-row">
+      <input type="text" id="bs-chat-input" class="input-control" placeholder="Ketik pesan atau minta buatkan soal..." style="flex:1; padding:7px 10px; font-size:12.5px;" autocomplete="off" />
+      <button type="submit" id="bs-chat-send" class="bs-btn-sm bs-btn-primary">Kirim</button>
+    </form>
   </div>
 </section>
