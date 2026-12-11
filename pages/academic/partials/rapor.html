@@ -257,40 +257,81 @@
             font-size: 11px;
             cursor: pointer;
         }
+        .aca-inline-102.is-wide-preview {
+            display: block !important;
+        }
+        .aca-inline-102.is-wide-preview #rapor-filter-container {
+            display: none !important;
+        }
+        .aca-inline-102.is-wide-preview #rapor-preview-container {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
         @media print {
-            body * { visibility: hidden; }
-            #rapor-content, #rapor-content * { visibility: visible; }
+            @page {
+                margin: 12mm 14mm 12mm 18mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body::before,
+            #sidebar,
+            .sidebar,
+            .sidebar-overlay,
+            #topbar,
+            .topbar,
+            #rapor > h1,
+            #rapor-filter-container,
+            .rapor-no-print,
+            .rapor-manual-only,
+            th.rapor-manual-col,
+            td.rapor-manual-col {
+                display: none !important;
+            }
+            .app-container,
+            .main-content,
+            main,
+            #rapor,
+            .aca-inline-102,
+            #rapor-preview-container {
+                display: block !important;
+                position: static !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: transparent !important;
+                overflow: visible !important;
+            }
             #rapor-content {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
+                position: static !important;
+                width: 100% !important;
                 max-width: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 border: none !important;
                 box-shadow: none !important;
             }
-            #rapor-preview-container {
-                box-shadow: none !important;
-                border: none !important;
-                background: none !important;
-                padding: 0 !important;
+            .rapor-sampul-box,
+            .rapor-identitas-page {
+                min-height: 250mm !important;
             }
             .rapor-part {
                 border-bottom: none !important;
                 margin-bottom: 0 !important;
                 padding-bottom: 0 !important;
+                break-after: page;
                 page-break-after: always;
             }
             .rapor-part:last-child {
+                break-after: auto;
                 page-break-after: auto;
-            }
-            .rapor-no-print,
-            .rapor-manual-only,
-            th.rapor-manual-col,
-            td.rapor-manual-col {
-                display: none !important;
             }
             .rapor-editable[contenteditable="true"] {
                 background: transparent !important;
@@ -381,6 +422,10 @@
         <div class="card glass aca-inline-104" id="rapor-preview-container">
             <div class="rapor-toolbar rapor-no-print">
                 <div class="rapor-toolbar-group">
+                    <button id="btn-toggle-rapor-panel" class="rapor-btn-sm" type="button">
+                        <span class="material-symbols-outlined text-sm">left_panel_close</span>
+                        <span>Sembunyikan Panel</span>
+                    </button>
                     <span id="rapor-paper-badge" class="rapor-paper-badge">Kertas: F4 (215 &times; 330 mm)</span>
                     <span id="rapor-mode-badge" class="rapor-paper-badge" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">Mode: Preview</span>
                 </div>
@@ -500,26 +545,23 @@
                         </div>
                     </div>
 
-                    <h4 class="rapor-section-title">A. Capaian Hasil Belajar</h4>
+                    <h4 style="text-align:center; font-size:13.5px; font-weight:800; text-transform:uppercase; margin:10px 0 8px 0; color:#111827 !important;">CAPAIAN HASIL BELAJAR</h4>
                     <table class="rapor-grid-table" id="rapor-table">
                         <thead>
                             <tr>
-                                <th style="width:34px; text-align:center;">No</th>
-                                <th style="width:30%;">Mata Pelajaran</th>
-                                <th style="width:64px; text-align:center;">Nilai Akhir</th>
-                                <th class="col-predikat" style="width:66px; text-align:center;">Predikat</th>
-                                <th class="col-kompetensi">Capaian Kompetensi</th>
+                                <th colspan="2" style="text-align:center; width:34%;">Mata Pelajaran</th>
+                                <th style="width:72px; text-align:center;">Nilai Akhir</th>
+                                <th class="col-kompetensi" style="text-align:center;">Capaian Kompetensi</th>
                                 <th class="rapor-manual-col">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="rapor-tbody">
-                            <tr><td colspan="5" style="text-align:center; color:#64748b; padding:14px;">Pilih siswa lalu klik "Tarik dari Database", atau aktifkan "Mode Edit Manual".</td></tr>
+                            <tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">Pilih siswa lalu klik "Tarik dari Database", atau klik "Isi Preset Mapel SMP Annida".</td></tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="2" style="font-weight:700;">Jumlah Nilai</td>
+                                <td colspan="2" style="font-weight:700;">Jumlah</td>
                                 <td style="text-align:center; font-weight:700;" id="rapor-total-nilai">-</td>
-                                <td class="col-predikat"></td>
                                 <td class="col-kompetensi"></td>
                                 <td class="rapor-manual-col"></td>
                             </tr>

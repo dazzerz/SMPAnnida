@@ -708,6 +708,17 @@ function initRaporPart() {
     const lblAlpha = document.getElementById('rapor-alpha');
     const lblJurnalCount = document.getElementById('rapor-jurnal-count');
 
+    const btnTogglePanel = document.getElementById('btn-toggle-rapor-panel');
+    const raporGrid = raporSec.querySelector('.aca-inline-102');
+    if (btnTogglePanel && raporGrid) {
+        btnTogglePanel.addEventListener('click', () => {
+            const isWide = raporGrid.classList.toggle('is-wide-preview');
+            btnTogglePanel.innerHTML = isWide
+                ? '<span class="material-symbols-outlined text-sm">left_panel_open</span><span>Tampilkan Panel</span>'
+                : '<span class="material-symbols-outlined text-sm">left_panel_close</span><span>Sembunyikan Panel</span>';
+        });
+    }
+
     let isManualMode = false;
 
     // Checklist bagian cetak
@@ -830,10 +841,9 @@ function initRaporPart() {
 
     const buildMapelRowHTML = (idx, mapel, nilai, predikat, deskripsi) => `
         <tr data-row="mapel">
-            <td style="text-align:center;">${idx}</td>
+            <td style="width:28px; text-align:center;">${idx}</td>
             <td class="rapor-editable" data-col="mapel">${escapeHTML(mapel)}</td>
             <td class="rapor-editable" data-col="nilai" style="text-align:center; font-weight:700;">${escapeHTML(String(nilai))}</td>
-            <td class="col-predikat" data-col="predikat" style="text-align:center; font-weight:700;">${escapeHTML(predikat)}</td>
             <td class="rapor-editable col-kompetensi" data-col="deskripsi">${escapeHTML(deskripsi)}</td>
             <td class="rapor-manual-col"><button type="button" class="rapor-del-btn" data-del-row="mapel">&times;</button></td>
         </tr>
