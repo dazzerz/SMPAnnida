@@ -80,37 +80,47 @@
         #rapor-content[data-paper="F4"] { max-width: 812px; }
         #rapor-content[data-paper="A4"] { max-width: 794px; }
         .rapor-part {
-            padding-bottom: 18px;
-            margin-bottom: 22px;
+            padding-bottom: 22px;
+            margin-bottom: 24px;
             border-bottom: 2px dashed #cbd5e1;
+            break-after: page;
+            page-break-after: always;
         }
         .rapor-part:last-child {
             border-bottom: none;
             margin-bottom: 0;
             padding-bottom: 0;
+            break-after: auto;
+            page-break-after: auto;
         }
         .rapor-part.is-hidden { display: none !important; }
         .rapor-sampul-box {
             text-align: center;
-            padding: 36px 24px;
-            border: 2px solid #14532d;
-            border-radius: 6px;
-            min-height: 680px;
+            padding: 44px 28px 36px 28px;
+            min-height: 920px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
+            box-sizing: border-box;
+        }
+        .rapor-identitas-page {
+            min-height: 920px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
         }
         .rapor-sampul-meta {
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
             text-align: left;
-            font-size: 13px;
+            font-size: 13.5px;
             border-collapse: collapse;
             margin: 18px auto;
         }
         .rapor-sampul-meta td {
-            padding: 6px 4px;
+            padding: 7px 4px;
             font-weight: 700;
         }
         .rapor-identitas-table {
@@ -314,10 +324,10 @@
             <div class="form-group">
                 <label>Bagian yang Dicetak</label>
                 <div class="rapor-checklist">
-                    <label><input type="checkbox" id="chk-part-sampul" /> Sampul Rapor</label>
-                    <label><input type="checkbox" id="chk-part-identitas" /> Identitas Peserta Didik (16 Poin)</label>
-                    <label><input type="checkbox" id="chk-part-nilai" checked /> Capaian Hasil Belajar (Nilai)</label>
-                    <label><input type="checkbox" id="chk-part-pelengkap" checked /> Kokurikuler, Ekskul, Prestasi &amp; TTD</label>
+                    <label><input type="checkbox" id="chk-part-sampul" checked /> 1. Sampul Rapor (Halaman 1)</label>
+                    <label><input type="checkbox" id="chk-part-identitas" checked /> 2. Identitas Peserta Didik (Halaman 2)</label>
+                    <label><input type="checkbox" id="chk-part-nilai" checked /> 3. Capaian Hasil Belajar / Nilai (Halaman 3)</label>
+                    <label><input type="checkbox" id="chk-part-pelengkap" checked /> 4. Kokurikuler, Ekskul, Prestasi &amp; TTD (Halaman 4)</label>
                 </div>
             </div>
 
@@ -386,69 +396,76 @@
             </div>
 
             <div id="rapor-content" data-paper="F4">
-                <!-- PART 1: SAMPUL RAPOR -->
-                <div id="rapor-part-sampul" class="rapor-part is-hidden">
+                <!-- PART 1: SAMPUL RAPOR (HALAMAN 1 SENDIRI) -->
+                <div id="rapor-part-sampul" class="rapor-part">
                     <div class="rapor-sampul-box">
                         <div>
-                            <p style="font-size:12px; font-weight:700; letter-spacing:0.08em; margin:0 0 12px 0;">YAYASAN ANNIDA AL ISLAMY SETU</p>
-                            <h2 style="font-size:20px; font-weight:800; margin:0 0 6px 0; color:#111827 !important;">LAPORAN HASIL BELAJAR</h2>
-                            <h3 style="font-size:16px; font-weight:700; margin:0; color:#14532d !important;">SEKOLAH MENENGAH PERTAMA (SMP)</h3>
+                            <p style="font-size:12.5px; font-weight:700; letter-spacing:0.06em; margin:0 0 18px 0;">YAYASAN ANNIDA AL ISLAMY SETU</p>
+                            <h2 style="font-size:21px; font-weight:800; margin:0 0 8px 0; color:#111827 !important;">LAPORAN HASIL BELAJAR</h2>
+                            <h3 style="font-size:17px; font-weight:700; margin:0 0 4px 0; color:#111827 !important;">SEKOLAH MENENGAH PERTAMA</h3>
+                            <p style="font-size:16px; font-weight:700; margin:0; color:#14532d !important;">(SMP)</p>
                         </div>
-                        <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:140px; height:140px; object-fit:contain; margin:20px 0;" />
+                        <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:150px; height:150px; object-fit:contain; margin:24px 0;" />
                         <table class="rapor-sampul-meta">
-                            <tr><td style="width:155px;">NAMA PESERTA DIDIK</td><td style="width:12px;">:</td><td id="sampul-nama" class="rapor-editable">-</td></tr>
+                            <tr><td style="width:155px;">NAMA</td><td style="width:14px;">:</td><td id="sampul-nama" class="rapor-editable">-</td></tr>
                             <tr><td>NIS / NISN</td><td>:</td><td id="sampul-nis" class="rapor-editable">-</td></tr>
                             <tr><td>KELAS / FASE</td><td>:</td><td id="sampul-kelas" class="rapor-editable">- / Fase D</td></tr>
                         </table>
                         <div>
-                            <p style="font-size:15px; font-weight:800; margin:0;">SMP ANNIDA AL-ISLAMY SETU</p>
-                            <p style="font-size:12px; font-weight:600; margin:2px 0 0 0;">KABUPATEN BEKASI &mdash; PROVINSI JAWA BARAT</p>
+                            <p style="font-size:16px; font-weight:800; margin:0;">SMP ANNIDA AL-ISLAMY</p>
+                            <p style="font-size:13px; font-weight:700; margin:4px 0 0 0;">KABUPATEN BEKASI</p>
+                            <p style="font-size:13px; font-weight:700; margin:2px 0 0 0;">PROVINSI JAWA BARAT</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- PART 2: IDENTITAS PESERTA DIDIK (16 POIN) -->
-                <div id="rapor-part-identitas" class="rapor-part is-hidden">
-                    <div class="rapor-kop">
-                        <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" class="rapor-kop-logo" />
-                        <div class="rapor-kop-text">
-                            <p class="yayasan">Yayasan Annida Al Islamy Setu</p>
-                            <h2>SMP ANNIDA AL-ISLAMY</h2>
-                            <p>Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp. Rawa Atug, Desa Cibening, Kec. Setu, Kab. Bekasi 17320</p>
+                <!-- PART 2: IDENTITAS PESERTA DIDIK (HALAMAN 2 SENDIRI - 16 POIN) -->
+                <div id="rapor-part-identitas" class="rapor-part">
+                    <div class="rapor-identitas-page">
+                        <div>
+                            <div class="rapor-kop">
+                                <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" class="rapor-kop-logo" />
+                                <div class="rapor-kop-text">
+                                    <p class="yayasan">Yayasan Annida Al Islamy Setu</p>
+                                    <h2>SMP ANNIDA AL-ISLAMY</h2>
+                                    <p>Gg. Al-Ikhlas No.47, RT.002/RW.05, Kp. Rawa Atug, Desa Cibening, Kec. Setu, Kab. Bekasi 17320</p>
+                                </div>
+                                <div style="width:64px; flex-shrink:0;"></div>
+                            </div>
+                            <h3 style="text-align:center; font-size:14.5px; font-weight:800; margin:10px 0 14px 0; color:#111827 !important;">IDENTITAS PESERTA DIDIK</h3>
+                            <table class="rapor-identitas-table">
+                                <tr><td style="width:24px;">1.</td><td style="width:195px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td id="id-nama" class="rapor-editable">-</td></tr>
+                                <tr><td>2.</td><td>NIS</td><td>:</td><td id="id-nis" class="rapor-editable">-</td></tr>
+                                <tr><td>3.</td><td>NISN</td><td>:</td><td id="id-nisn" class="rapor-editable">-</td></tr>
+                                <tr><td>4.</td><td>Tempat, Tanggal Lahir</td><td>:</td><td id="id-ttl" class="rapor-editable">-</td></tr>
+                                <tr><td>5.</td><td>Jenis Kelamin</td><td>:</td><td id="id-jk" class="rapor-editable">-</td></tr>
+                                <tr><td>6.</td><td>Agama</td><td>:</td><td id="id-agama" class="rapor-editable">Islam</td></tr>
+                                <tr><td>7.</td><td>Status dalam Keluarga</td><td>:</td><td id="id-status-kel" class="rapor-editable">Anak Kandung</td></tr>
+                                <tr><td>8.</td><td>Anak ke</td><td>:</td><td id="id-anak-ke" class="rapor-editable">-</td></tr>
+                                <tr><td>9.</td><td>Alamat Peserta Didik</td><td>:</td><td id="id-alamat" class="rapor-editable">-</td></tr>
+                                <tr><td>10.</td><td>Nomor Telepon Rumah/HP</td><td>:</td><td id="id-hp" class="rapor-editable">-</td></tr>
+                                <tr><td>11.</td><td>Sekolah Asal</td><td>:</td><td id="id-sekolah-asal" class="rapor-editable">-</td></tr>
+                                <tr><td>12.</td><td>Diterima di sekolah ini</td><td>:</td><td></td></tr>
+                                <tr><td></td><td style="padding-left:14px;">a. Di kelas</td><td>:</td><td id="id-terima-kelas" class="rapor-editable">VII</td></tr>
+                                <tr><td></td><td style="padding-left:14px;">b. Pada tanggal</td><td>:</td><td id="id-terima-tgl" class="rapor-editable">-</td></tr>
+                                <tr><td>13.</td><td>Nama Orang Tua</td><td>:</td><td></td></tr>
+                                <tr><td></td><td style="padding-left:14px;">a. Ayah</td><td>:</td><td id="id-ayah" class="rapor-editable">-</td></tr>
+                                <tr><td></td><td style="padding-left:14px;">b. Ibu</td><td>:</td><td id="id-ibu" class="rapor-editable">-</td></tr>
+                                <tr><td>14.</td><td>Alamat Orang Tua</td><td>:</td><td id="id-alamat-ortu" class="rapor-editable">-</td></tr>
+                                <tr><td>15.</td><td>Pekerjaan Orang Tua</td><td>:</td><td></td></tr>
+                                <tr><td></td><td style="padding-left:14px;">a. Ayah</td><td>:</td><td id="id-kerja-ayah" class="rapor-editable">-</td></tr>
+                                <tr><td></td><td style="padding-left:14px;">b. Ibu</td><td>:</td><td id="id-kerja-ibu" class="rapor-editable">-</td></tr>
+                                <tr><td>16.</td><td>Nama / Pekerjaan / Alamat Wali</td><td>:</td><td id="id-wali" class="rapor-editable">-</td></tr>
+                            </table>
                         </div>
-                        <div style="width:64px; flex-shrink:0;"></div>
-                    </div>
-                    <h3 style="text-align:center; font-size:14px; font-weight:800; margin:8px 0 12px 0; color:#111827 !important;">IDENTITAS PESERTA DIDIK</h3>
-                    <table class="rapor-identitas-table">
-                        <tr><td style="width:24px;">1.</td><td style="width:195px;">Nama Peserta Didik</td><td style="width:10px;">:</td><td id="id-nama" class="rapor-editable">-</td></tr>
-                        <tr><td>2.</td><td>NIS</td><td>:</td><td id="id-nis" class="rapor-editable">-</td></tr>
-                        <tr><td>3.</td><td>NISN</td><td>:</td><td id="id-nisn" class="rapor-editable">-</td></tr>
-                        <tr><td>4.</td><td>Tempat, Tanggal Lahir</td><td>:</td><td id="id-ttl" class="rapor-editable">-</td></tr>
-                        <tr><td>5.</td><td>Jenis Kelamin</td><td>:</td><td id="id-jk" class="rapor-editable">-</td></tr>
-                        <tr><td>6.</td><td>Agama</td><td>:</td><td id="id-agama" class="rapor-editable">Islam</td></tr>
-                        <tr><td>7.</td><td>Status dalam Keluarga</td><td>:</td><td id="id-status-kel" class="rapor-editable">Anak Kandung</td></tr>
-                        <tr><td>8.</td><td>Anak ke</td><td>:</td><td id="id-anak-ke" class="rapor-editable">-</td></tr>
-                        <tr><td>9.</td><td>Alamat Peserta Didik</td><td>:</td><td id="id-alamat" class="rapor-editable">-</td></tr>
-                        <tr><td>10.</td><td>Nomor Telepon Rumah/HP</td><td>:</td><td id="id-hp" class="rapor-editable">-</td></tr>
-                        <tr><td>11.</td><td>Sekolah Asal</td><td>:</td><td id="id-sekolah-asal" class="rapor-editable">-</td></tr>
-                        <tr><td>12.</td><td>Diterima di sekolah ini</td><td>:</td><td></td></tr>
-                        <tr><td></td><td style="padding-left:14px;">a. Di kelas</td><td>:</td><td id="id-terima-kelas" class="rapor-editable">VII</td></tr>
-                        <tr><td></td><td style="padding-left:14px;">b. Pada tanggal</td><td>:</td><td id="id-terima-tgl" class="rapor-editable">-</td></tr>
-                        <tr><td>13.</td><td>Nama Orang Tua</td><td>:</td><td></td></tr>
-                        <tr><td></td><td style="padding-left:14px;">a. Ayah</td><td>:</td><td id="id-ayah" class="rapor-editable">-</td></tr>
-                        <tr><td></td><td style="padding-left:14px;">b. Ibu</td><td>:</td><td id="id-ibu" class="rapor-editable">-</td></tr>
-                        <tr><td>14.</td><td>Alamat Orang Tua</td><td>:</td><td id="id-alamat-ortu" class="rapor-editable">-</td></tr>
-                        <tr><td>15.</td><td>Pekerjaan Orang Tua</td><td>:</td><td></td></tr>
-                        <tr><td></td><td style="padding-left:14px;">a. Ayah</td><td>:</td><td id="id-kerja-ayah" class="rapor-editable">-</td></tr>
-                        <tr><td></td><td style="padding-left:14px;">b. Ibu</td><td>:</td><td id="id-kerja-ibu" class="rapor-editable">-</td></tr>
-                        <tr><td>16.</td><td>Nama / Pekerjaan / Alamat Wali</td><td>:</td><td id="id-wali" class="rapor-editable">-</td></tr>
-                    </table>
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:26px; padding:0 24px;">
-                        <div class="rapor-foto-box">Pas Foto<br>3 &times; 4</div>
-                        <div style="text-align:left; font-size:12px;">
-                            <p style="margin:0;"><span id="id-tgl-cetak" class="rapor-editable">Bekasi, -</span><br>Kepala Sekolah</p>
-                            <div class="rapor-ttd-space"></div>
-                            <p style="margin:0; font-weight:700; text-decoration:underline;" class="rapor-editable">Muhammad Alwan, S.Pd.I</p>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:24px; padding:0 32px;">
+                            <div class="rapor-foto-box">Foto<br>3 &times; 4</div>
+                            <div style="text-align:left; font-size:12px;">
+                                <p style="margin:0;"><span id="id-tgl-cetak" class="rapor-editable">Bekasi, -</span><br>Kepala Sekolah</p>
+                                <div class="rapor-ttd-space"></div>
+                                <p style="margin:0; font-weight:700; text-decoration:underline;" class="rapor-editable">Muhammad Alwan, S.Pd.I</p>
+                                <p style="margin:2px 0 0 0;">NIP. -</p>
+                            </div>
                         </div>
                     </div>
                 </div>
