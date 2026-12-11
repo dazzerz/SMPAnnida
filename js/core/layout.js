@@ -64,9 +64,12 @@ export function injectSidebar(containerId) {
         </div>
       </div>
 
-      <!-- Active Module Label -->
-      <div class="annida-section-heading">
+      <!-- Active Module Label + Desktop Hide Sidebar Toggle -->
+      <div class="annida-section-heading" style="display:flex; align-items:center; justify-content:space-between;">
         <span id="panel-category-title">Akademik</span>
+        <button type="button" id="sidebar-panel-toggle" class="sidebar-hide-btn" title="Sembunyikan Sidebar" aria-label="Sembunyikan Sidebar">
+          <span class="material-symbols-outlined" style="font-size:18px;">left_panel_close</span>
+        </button>
       </div>
 
       <!-- Submenu Links Container -->
@@ -227,21 +230,23 @@ export function injectSidebar(containerId) {
         }
     }
 
-    // Toggle Panel Open / Collapsed
-    function togglePanel(forceCollapse) {
-        const isCollapsed = container.classList.contains('panel-collapsed');
-        const willCollapse = forceCollapse !== undefined ? forceCollapse : !isCollapsed;
-
-        if (willCollapse) {
-            container.classList.add('panel-collapsed');
-            localStorage.setItem('smpannida-panel-collapsed', 'true');
-        } else {
-            container.classList.remove('panel-collapsed');
-            localStorage.setItem('smpannida-panel-collapsed', 'false');
+    // Toggle Desktop Sidebar Hidden / Visible (global across all tabs)
+    function toggleDesktopSidebar(forceHide) {
+        const isHidden = document.body.classList.contains('sidebar-hidden');
+        const willHide = forceHide !== undefined ? forceHide : !isHidden;
+        document.body.classList.toggle('sidebar-hidden', willHide);
+        try { localStorage.setItem('smpannida-sidebar-hidden', willHide ? 'true' : 'false'); } catch (_) {}
+        const topToggle = document.getElementById('desktop-sidebar-toggle');
+        if (topToggle) {
+            topToggle.title = willHide ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar';
+            topToggle.innerHTML = willHide
+                ? '<span class="material-symbols-outlined text-xl">left_panel_open</span>'
+                : '<span class="material-symbols-outlined text-xl">left_panel_close</span>';
         }
     }
+    window._toggleDesktopSidebar = toggleDesktopSidebar;
 
-    // Handle Module Pill Click (Single-Column Minimalis: langsung ganti modul tanpa collapse)
+    // Handle Module Pill Click
     container.classList.remove('panel-collapsed');
     container.querySelectorAll('.rail-btn[data-category]').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -255,7 +260,7 @@ export function injectSidebar(containerId) {
     if (panelToggleBtn) {
         panelToggleBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            togglePanel();
+            toggleDesktopSidebar(true);
         });
     }
 
@@ -271,13 +276,12 @@ export function injectSidebar(containerId) {
     }
     setCategory(activeCategory, false);
 
-    // Restore Saved Panel Preference
-    const savedState = localStorage.getItem('smpannida-panel-collapsed');
-    if (savedState === 'true') {
-        container.classList.add('panel-collapsed');
-    } else if (savedState === 'false') {
-        container.classList.remove('panel-collapsed');
-    }
+    // Restore Saved Desktop Sidebar Preference
+    try {
+        if (localStorage.getItem('smpannida-sidebar-hidden') === 'true') {
+            document.body.classList.add('sidebar-hidden');
+        }
+    } catch (_) {}
 
     // Active link highlighting
     function updateActiveSidebar() {
@@ -348,7 +352,7 @@ export function injectSidebar(containerId) {
             e.preventDefault();
             e.stopPropagation();
             if (isMobileDrawerViewport()) setSidebar(false);
-            else togglePanel(true);
+            else toggleDesktopSidebar(true);
             return;
         }
         // Item menu: navigasi dibiarkan berjalan, drawer ditutup setelah itu.
@@ -406,10 +410,14 @@ export function injectTopbar(containerId, options = {}) {
     const title = options.title || '';
     const rightHtml = options.rightHtml || '';
 
+    const isHidden = typeof document !== 'undefined' && document.body.classList.contains('sidebar-hidden');
     container.innerHTML = `
-        <div style="display:flex; align-items:center; gap:1rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
           <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Buka menu">
             <span class="material-symbols-outlined text-2xl">menu</span>
+          </button>
+          <button type="button" class="desktop-sidebar-toggle" id="desktop-sidebar-toggle" title="${isHidden ? 'Tampilkan Sidebar' : 'Sembunyikan Sidebar'}" aria-label="Toggle Sidebar">
+            <span class="material-symbols-outlined text-xl">${isHidden ? 'left_panel_open' : 'left_panel_close'}</span>
           </button>
           <div class="topbar-left">
             ${greeting ? `<div class="topbar-greeting">${greeting}</div>` : ''}
@@ -420,6 +428,13 @@ export function injectTopbar(containerId, options = {}) {
           ${rightHtml}
         </div>
     `;
+    const desktopToggleBtn = container.querySelector('#desktop-sidebar-toggle');
+    if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window._toggleDesktopSidebar) window._toggleDesktopSidebar();
+        });
+    }
 }
 
 // Global click handler for mobile hamburger menu

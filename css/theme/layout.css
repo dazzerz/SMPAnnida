@@ -407,6 +407,61 @@ option {
   max-width: 52px !important;
 }
 
+/* Global Desktop Sidebar Hide/Show Toggle (semua tab) */
+.sidebar-hide-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.sidebar-hide-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.desktop-sidebar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.desktop-sidebar-toggle:hover {
+  background: #e2e8f0;
+}
+@media (min-width: 1025px) {
+  .desktop-sidebar-toggle {
+    display: inline-flex;
+  }
+  body.sidebar-hidden #sidebar,
+  body.sidebar-hidden .sidebar.split-rail-container {
+    display: none !important;
+  }
+  body.sidebar-hidden .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+@media (max-width: 1024px) {
+  .sidebar-hide-btn,
+  .desktop-sidebar-toggle {
+    display: none !important;
+  }
+}
+
 /* LAPISAN 1: Rail Bar (52px) */
 .split-rail-bar {
   width: 52px !important;
