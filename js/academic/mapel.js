@@ -345,16 +345,16 @@ export function initMapelSection() {
 window.loadGlobalMapelOptions = async function() {
     try {
         let activeSubjects = [];
-        const { data, error } = await db.from('subjects').select('id, nama_mapel, aktif').order('urutan', { ascending: true });
+        const { data, error } = await db.from('subjects').select('id, nama_mapel, kkm, aktif').order('urutan', { ascending: true });
         if (!error && Array.isArray(data) && data.length > 0) {
             activeSubjects = data.filter(s => s.aktif !== false && !/ekstra[kr]ulikuler/i.test(s.nama_mapel || ''));
         } else {
-            const { data: schedData } = await db.from('class_schedules').select('subject_id, subjects(id, nama_mapel, aktif)');
+            const { data: schedData } = await db.from('class_schedules').select('subject_id, subjects(id, nama_mapel, kkm, aktif)');
             const seen = new Map();
             (schedData || []).forEach(j => {
                 const s = j.subjects;
                 if (s?.nama_mapel && s.aktif !== false && !/ekstra[kr]ulikuler/i.test(s.nama_mapel) && !seen.has(s.nama_mapel)) {
-                    seen.set(s.nama_mapel, { id: s.id || j.subject_id, nama_mapel: s.nama_mapel, aktif: true });
+                    seen.set(s.nama_mapel, { id: s.id || j.subject_id, nama_mapel: s.nama_mapel, kkm: s.kkm ?? 75, aktif: true });
                 }
             });
             activeSubjects = Array.from(seen.values());

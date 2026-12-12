@@ -153,32 +153,122 @@ function initNilaiExcelPart() {
     let currentScores = {}; // { studentId: { tp1, tp2, tp3, tp4, sts, sas } }
     let currentDescs = {};  // { studentId: string }
     let activeModalStudentId = null;
+    let masterMapelList = PRESET_MAPEL_ANNIDA.map(name => ({ id: null, nama_mapel: name, kkm: 75 }));
+
+    const getKktpStorageKey = (mapel) => `smpannida_kktp_${mapel}`;
 
     const getKktp = () => {
         const v = parseInt(inputKktp?.value || '75', 10);
         return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 75;
     };
 
+    const syncKktpInputForMapel = (mapel) => {
+        if (!inputKktp || !mapel) return;
+        const savedLocal = localStorage.getItem(getKktpStorageKey(mapel));
+        const subj = masterMapelList.find(s => s.nama_mapel === mapel);
+        const kktpVal = savedLocal !== null && savedLocal !== ''
+            ? parseInt(savedLocal, 10)
+            : (Number.isFinite(Number(subj?.kkm)) && Number(subj.kkm) > 0 ? Number(subj.kkm) : 75);
+        inputKktp.value = String(Number.isFinite(kktpVal) ? kktpVal : 75);
+    };
+
     const getTpDescs = () => tpInputs.map(el => (el ? el.value.trim() : ''));
 
-    // Render mapel pills
+    // Render mapel pills from master subjects
     const renderMapelPills = () => {
         if (!mapelPills) return;
         const activeVal = selectMapel?.value || '';
-        mapelPills.innerHTML = PRESET_MAPEL_ANNIDA.map(m => {
+        mapelPills.innerHTML = masterMapelList.map(item => {
+            const m = item.nama_mapel;
             const shortLbl = SHORT_MAPEL_LABELS[m] || m;
             const activeCls = m === activeVal ? 'is-active' : '';
-            return `<button type="button" class="mapel-pill ${activeCls}" data-mapel-pill="${escapeAttr(m)}">${escapeHTML(shortLbl)}</button>`;
+            return `<button type="button" class="mapel-pill ${activeCls}" data-mapel-pill="${escapeAttr(m)}" title="${escapeAttr(m)}">${escapeHTML(shortLbl)}</button>`;
         }).join('');
     };
 
-    // Ensure preset mapels exist in selectMapel dropdown
-    if (selectMapel && selectMapel.options.length <= 1) {
-        PRESET_MAPEL_ANNIDA.forEach(m => {
-            selectMapel.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`);
+    const populateSelectMapelOptions = () => {
+        if (!selectMapel) return;
+        const prev = selectMapel.value;
+        selectMapel.innerHTML = '<option value="">-- Pilih Mapel --</option>' +
+            masterMapelList.map(item =>
+                `<option value="${escapeAttr(item.nama_mapel)}">${escapeHTML(item.nama_mapel)}</option>`
+            ).join('');
+        if (prev && masterMapelList.some(s => s.nama_mapel === prev)) {
+            selectMapel.value = prev;
+        }
+        renderMapelPills();
+    };
+
+    const syncMasterSubjectsForNilai = async () => {
+        try {
+            let rows = [];
+            const { data, error } = await db.from('subjects').select('id, nama_mapel, kkm, aktif').order('urutan', { ascending: true });
+            if (!error && Array.isArray(data) && data.length > 0) {
+                rows = data.filter(s => s.aktif !== false && !/ekstra[kr]ulikuler/i.test(s.nama_mapel || ''));
+            } else {
+                const { data: schedData } = await db.from('class_schedules').select('subject_id, subjects(id, nama_mapel, kkm, aktif)');
+                const seen = new Map();
+                (schedData || []).forEach(j => {
+                    const s = j.subjects;
+                    if (s?.nama_mapel && s.aktif !== false && !/ekstra[kr]ulikuler/i.test(s.nama_mapel) && !seen.has(s.nama_mapel)) {
+                        seen.set(s.nama_mapel, { id: s.id || j.subject_id, nama_mapel: s.nama_mapel, kkm: s.kkm ?? 75 });
+                    }
+                });
+                rows = Array.from(seen.values());
+            }
+            if (rows.length > 0) {
+                masterMapelList = rows.map(r => ({ id: r.id || null, nama_mapel: r.nama_mapel, kkm: r.kkm ?? 75 }));
+                window.masterSubjects = masterMapelList;
+            }
+        } catch (_) {
+            if (Array.isArray(window.masterSubjects) && window.masterSubjects.length > 0) {
+                masterMapelList = window.masterSubjects;
+            }
+        }
+        populateSelectMapelOptions();
+        if (selectMapel?.value) syncKktpInputForMapel(selectMapel.value);
+    };
+
+    populateSelectMapelOptions();
+    syncMasterSubjectsForNilai();
+
+    const syncMasterClassesForNilai = async () => {
+        let classNames = [];
+        try {
+            const { data, error } = await db
+                .from('classes')
+                .select('nama_kelas, tingkat, aktif')
+                .order('tingkat', { ascending: true })
+                .order('nama_kelas', { ascending: true });
+            if (!error && Array.isArray(data) && data.length > 0) {
+                classNames = data.filter(c => c.aktif !== false).map(c => c.nama_kelas).filter(Boolean);
+            }
+        } catch (_) {}
+
+        if (classNames.length === 0 && Array.isArray(window.masterClasses) && window.masterClasses.length > 0) {
+            classNames = window.masterClasses.filter(c => c.aktif !== false).map(c => c.nama_kelas).filter(Boolean);
+        }
+
+        if (classNames.length === 0) {
+            try {
+                const { data: stus } = await db.from('students').select('kelas');
+                classNames = Array.from(new Set((stus || []).map(s => s.kelas).filter(Boolean))).sort();
+            } catch (_) {}
+        }
+
+        const optionsHtml = '<option value="">-- Pilih Kelas --</option>' +
+            classNames.map(k => `<option value="${escapeAttr(k)}">${escapeHTML(k)}</option>`).join('');
+
+        ['select-kelas-nilai', 'filter-kelas-status', 'filter-kelas-rekap', 'rapor-kelas'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const prev = el.value;
+            el.innerHTML = optionsHtml;
+            if (prev && classNames.includes(prev)) el.value = prev;
         });
-    }
-    renderMapelPills();
+    };
+
+    syncMasterClassesForNilai();
 
     if (mapelPills) {
         mapelPills.addEventListener('click', (e) => {
@@ -189,6 +279,7 @@ function initNilaiExcelPart() {
                 selectMapel.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(val)}">${escapeHTML(val)}</option>`);
             }
             selectMapel.value = val;
+            syncKktpInputForMapel(val);
             renderMapelPills();
             loadExcelGrid();
         });
@@ -305,11 +396,29 @@ function initNilaiExcelPart() {
     };
 
     if (selectKelas) selectKelas.addEventListener('change', loadExcelGrid);
-    if (selectMapel) selectMapel.addEventListener('change', () => { renderMapelPills(); loadExcelGrid(); });
+    if (selectMapel) selectMapel.addEventListener('change', () => {
+        syncKktpInputForMapel(selectMapel.value);
+        renderMapelPills();
+        loadExcelGrid();
+    });
     if (inputKktp) {
         inputKktp.addEventListener('input', () => {
-            if (kktpInfoLbl) kktpInfoLbl.textContent = `KKTP ${getKktp()} · Nilai Akhir = Rata-rata TP (50%) + STS/SAS (50%)`;
+            const kktp = getKktp();
+            const mapel = selectMapel?.value || '';
+            if (mapel) localStorage.setItem(getKktpStorageKey(mapel), String(kktp));
+            if (kktpInfoLbl) kktpInfoLbl.textContent = `KKTP ${kktp} · Nilai Akhir = Rata-rata TP (50%) + STS/SAS (50%)`;
             currentStudents.forEach(s => updateRowDisplay(s.id));
+        });
+        inputKktp.addEventListener('change', async () => {
+            const kktp = getKktp();
+            const mapel = selectMapel?.value || '';
+            const subj = masterMapelList.find(s => s.nama_mapel === mapel);
+            if (subj) {
+                subj.kkm = kktp;
+                if (subj.id) {
+                    try { await db.from('subjects').update({ kkm: kktp }).eq('id', subj.id); } catch (_) {}
+                }
+            }
         });
     }
 
@@ -578,7 +687,8 @@ function initNilaiExcelPart() {
                     countByMapel[g.mata_pelajaran].add(g.student_id);
                 });
 
-                const allMapels = Array.from(new Set([...PRESET_MAPEL_ANNIDA, ...Object.keys(countByMapel)]));
+                const baseMapels = masterMapelList.map(s => s.nama_mapel);
+                const allMapels = Array.from(new Set([...baseMapels, ...Object.keys(countByMapel)]));
                 tbodyStatus.innerHTML = allMapels.map((m, idx) => {
                     const cnt = countByMapel[m] ? countByMapel[m].size : 0;
                     const ok = cnt > 0;
@@ -886,14 +996,17 @@ function initRaporPart() {
 
     if (btnPresetAnnida && raporTbody) {
         btnPresetAnnida.addEventListener('click', () => {
-            raporTbody.innerHTML = PRESET_MAPEL_ANNIDA.map((m, i) => {
+            const list = (Array.isArray(window.masterSubjects) && window.masterSubjects.length > 0)
+                ? window.masterSubjects.map(s => s.nama_mapel)
+                : PRESET_MAPEL_ANNIDA;
+            raporTbody.innerHTML = list.map((m, i) => {
                 const info = getPredikatInfo(85, 70);
                 return buildMapelRowHTML(i + 1, m, 85, info.predikat, info.deskripsi);
             }).join('');
             isManualMode = true;
             syncEditableState();
             recalcRaporSummary();
-            if (window.showToast) window.showToast('Preset mapel SMP Annida dimuat. Silakan ubah nilai sesuai siswa.', 'success');
+            if (window.showToast) window.showToast('Daftar mapel sekolah dimuat. Silakan ubah nilai sesuai siswa.', 'success');
         });
     }
 

@@ -460,7 +460,8 @@ window.loadGlobalKelasTahunOptions = async function() {
 
         // Target Selects in other modules (Nilai, Siswa, Rapor, etc.)
         const kelasSelectIds = [
-            'filter-kelas', 'student-class', 'filter-kelas-nilai', 
+            'filter-kelas', 'student-class', 'filter-kelas-nilai',
+            'select-kelas-nilai', 'filter-kelas-status', 'filter-kelas-rekap',
             'rapor-kelas', 'bulk-class', 'jadwal-kelas', 'filter-kelas-jadwal',
             'filter-kelas-mapel'
         ];
