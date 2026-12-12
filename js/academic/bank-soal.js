@@ -1857,7 +1857,7 @@ export function initBankSoalSection() {
     if (insErr) throw new Error(`Gagal kirim ke antrean AI: ${insErr.message}`);
 
     const startedAt = Date.now();
-    const timeoutMs = 95000;
+    const timeoutMs = 150000;
     while (Date.now() - startedAt < timeoutMs) {
       await new Promise((r) => setTimeout(r, 1200));
       const { data: row, error: selErr } = await db
@@ -1869,7 +1869,7 @@ export function initBankSoalSection() {
       if (row.status === 'done') return String(row.reply || '');
       if (row.status === 'error') throw new Error(row.error_message || 'Worker AI mengalami error.');
     }
-    throw new Error('Worker AI di Simular box belum merespon (pastikan worker aktif).');
+    throw new Error('Worker AI belum merespon dalam 2,5 menit. Coba kirim ulang atau cek status Simular box.');
   }
 
   async function callVmBridge(endpoint, promptText) {
