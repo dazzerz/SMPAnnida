@@ -313,9 +313,22 @@ export function initBankSoalSection() {
 
     let mapelList = [];
     try {
-      const { data } = await db.from('subjects').select('nama_mapel').order('nama_mapel');
-      mapelList = (data || []).map(m => m.nama_mapel).filter(Boolean);
+      const { data } = await db.from('subjects').select('nama_mapel, aktif').order('urutan', { ascending: true }).order('nama_mapel');
+      mapelList = (data || [])
+        .filter(m => m.aktif !== false && !/ekstra[kr]ulikuler/i.test(m.nama_mapel || ''))
+        .map(m => m.nama_mapel)
+        .filter(Boolean);
     } catch (_) {}
+    if (mapelList.length === 0) {
+      try {
+        const { data: schedData } = await db.from('class_schedules').select('subjects(nama_mapel)');
+        mapelList = Array.from(new Set(
+          (schedData || [])
+            .map(s => s.subjects?.nama_mapel)
+            .filter(n => n && !/ekstra[kr]ulikuler/i.test(n))
+        )).sort();
+      } catch (_) {}
+    }
     if (mapelList.length === 0) mapelList = DEFAULT_MAPEL;
     if (elMapel && elMapel.options.length <= 1) {
       mapelList.forEach(m => elMapel.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(m)}">${escapeHTML(m)}</option>`));
@@ -336,8 +349,49 @@ export function initBankSoalSection() {
   function refreshSavedSelect() {
     if (!elSavedSelect) return;
     const pkgs = getLocalPackages();
-    elSavedSelect.innerHTML = '<option value="">-- Muat Paket Tersimpan --</option>' +
+    elSavedSelect.innerHTML = '<option value="">-- Buka Paket Tersimpan --</option>' +
       pkgs.map(p => `<option value="${escapeAttr(p.id)}">${escapeHTML(p.title)} (${escapeHTML(p.kelas || '-')} - ${p.questions?.length || 0} soal)</option>`).join('');
+  }
+
+  async function syncCloudPackagesToLocal() {
+    try {
+      const { data: quizRows, error } = await db
+        .from('quizzes')
+        .select('id, title, class_name, subject, description, updated_at, quiz_questions(question_order, type, question_text, options, correct_key, points)')
+        .order('updated_at', { ascending: false })
+        .limit(25);
+      if (error || !Array.isArray(quizRows) || quizRows.length === 0) return;
+
+      const local = getLocalPackages();
+      const byId = new Map(local.map(p => [p.id, p]));
+      for (const q of quizRows) {
+        if (byId.has(q.id)) continue;
+        const qs = (q.quiz_questions || [])
+          .sort((a, b) => (a.question_order || 0) - (b.question_order || 0))
+          .map(item => ({
+            type: item.type || 'multiple_choice',
+            question_text: item.question_text || '',
+            options: Array.isArray(item.options) ? item.options : [],
+            correct_key: item.correct_key || 'A',
+            points: Number(item.points) || (item.type === 'essay' ? 10 : 2),
+            rtl: /[\u0600-\u06FF]/.test(item.question_text || ''),
+            image_data: '',
+          }));
+        byId.set(q.id, {
+          id: q.id,
+          title: q.title || 'Paket Ujian',
+          jenis: (q.description || '').split('|')[0]?.trim() || 'Ulangan Harian',
+          kelas: q.class_name || '',
+          mapel: q.subject || '',
+          optCount: (q.description || '').includes('5 opsi') ? 5 : 4,
+          paperSize: (q.description || '').includes('F4') ? 'F4' : 'A4',
+          updatedAt: q.updated_at || new Date().toISOString(),
+          questions: qs,
+        });
+      }
+      localStorage.setItem(LOCAL_QUIZZES_KEY, JSON.stringify(Array.from(byId.values()).slice(0, 30)));
+      refreshSavedSelect();
+    } catch (_) {}
   }
 
   async function saveCurrentPackage() {
@@ -345,7 +399,7 @@ export function initBankSoalSection() {
       id: currentQuizId,
       title: (elTitle?.value || 'Paket Ujian').trim(),
       jenis: elJenis?.value || 'Ulangan Harian',
-      kelas: elKelas?.value || 'Semua',
+      kelas: elKelas?.value || 'Semua Kelas',
       mapel: elMapel?.value || 'Umum',
       optCount: Number(elOptCount?.value) || 4,
       paperSize: elPaperSize?.value || 'A4',
@@ -359,27 +413,32 @@ export function initBankSoalSection() {
     try { localStorage.setItem(LOCAL_QUIZZES_KEY, JSON.stringify(pkgs.slice(0, 30))); } catch (_) {}
     refreshSavedSelect();
 
-    // 2. Best-effort cloud sync to Supabase quizzes + quiz_questions
+    // 2. Sync to Supabase quizzes + quiz_questions
     try {
       const { data: userRes } = await db.auth.getUser();
       const user = userRes?.user;
       if (user) {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentQuizId);
+        const totalScore = questions.reduce((sum, q) => sum + (Number(q.points) || (q.type === 'essay' ? 10 : 2)), 0);
         const quizPayload = {
           teacher_id: user.id,
           teacher_name: user.user_metadata?.full_name || user.email || 'Guru',
-          class_name: pkg.kelas,
-          subject: pkg.mapel,
-          title: pkg.title,
+          class_name: pkg.kelas || 'Semua Kelas',
+          subject: pkg.mapel || 'Umum',
+          title: pkg.title || 'Paket Ujian',
           description: `${pkg.jenis} | ${pkg.optCount} opsi | ${pkg.paperSize}`,
+          duration_minutes: 60,
+          total_score: totalScore,
           status: 'published',
         };
         let cloudId = currentQuizId;
         if (isUuid) {
-          await db.from('quizzes').update(quizPayload).eq('id', currentQuizId);
+          const { error: upErr } = await db.from('quizzes').update(quizPayload).eq('id', currentQuizId);
+          if (upErr) throw upErr;
         } else {
           const { data: ins, error: insErr } = await db.from('quizzes').insert([quizPayload]).select('id').single();
-          if (!insErr && ins?.id) {
+          if (insErr) throw insErr;
+          if (ins?.id) {
             cloudId = ins.id;
             currentQuizId = cloudId;
             pkg.id = cloudId;
@@ -399,7 +458,8 @@ export function initBankSoalSection() {
             correct_key: q.correct_key || null,
             points: Number(q.points) || (q.type === 'essay' ? 10 : 2),
           }));
-          await db.from('quiz_questions').insert(qRows);
+          const { error: qErr } = await db.from('quiz_questions').insert(qRows);
+          if (qErr) throw qErr;
         }
       }
       notify('Paket soal tersimpan (Lokal + Cloud)!', 'success');
@@ -1985,8 +2045,26 @@ export function initBankSoalSection() {
   document.getElementById('bs-show-preview-naskah')?.addEventListener('click', () => switchCetakView('naskah'));
   document.getElementById('bs-btn-render-ljk')?.addEventListener('click', () => switchCetakView('ljk'));
 
+  sec.querySelectorAll('[data-chat-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = btn.getAttribute('data-chat-preset');
+      const mapel = elMapel?.value || 'Umum';
+      const kelas = elKelas?.value || 'SMP';
+      const topic = document.getElementById('bs-ai-topic')?.value || 'Materi Semester 1';
+      let msg = '';
+      if (preset === 'pg10') msg = `Buatkan 10 soal pilihan ganda (A-D) mapel ${mapel} kelas ${kelas} tentang ${topic} lengkap dengan kunci jawaban dalam format JSON array soal.`;
+      else if (preset === 'hots5') msg = `Buatkan 5 soal HOTS pilihan ganda (A-D) mapel ${mapel} kelas ${kelas} tentang ${topic} lengkap dengan kunci jawaban dalam format JSON array soal.`;
+      else if (preset === 'essay3') msg = `Buatkan 3 soal essay/uraian mapel ${mapel} kelas ${kelas} tentang ${topic} lengkap dengan rubrik jawaban singkat dalam format JSON array soal.`;
+      if (elChatInput && msg) {
+        elChatInput.value = msg;
+        elChatInput.focus();
+      }
+    });
+  });
+
   loadDropdowns();
   refreshSavedSelect();
+  syncCloudPackagesToLocal();
   renderQuestionsList();
   checkVmBridgeHealth(true);
 }
