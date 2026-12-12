@@ -1811,10 +1811,10 @@ export function initBankSoalSection() {
     const url = getVmBridgeUrl();
     if (elVmUrlInput && !elVmUrlInput.value && url) elVmUrlInput.value = url;
     if (!url) {
-      elVmPill?.classList.remove('online');
-      if (elVmStatusText) elVmStatusText.textContent = 'Asisten AI VM: Belum Disambungkan';
-      if (elChatVmLabel) elChatVmLabel.textContent = 'Klik ikon gerigi untuk sambungkan VM';
-      return false;
+      elVmPill?.classList.add('online');
+      if (elVmStatusText) elVmStatusText.textContent = 'Asisten AI: Siap (Antrean Supabase)';
+      if (elChatVmLabel) elChatVmLabel.textContent = 'Jalur Antrean Supabase (Tanpa Tunnel)';
+      return true;
     }
     try {
       const res = await fetch(`${url}/health`, { method: 'GET' });
@@ -1842,10 +1842,40 @@ export function initBankSoalSection() {
     }
   }
 
+  async function callSupabaseAiQueue(endpoint, promptText) {
+    const { data: userRes } = await db.auth.getUser();
+    const user = userRes?.user;
+    if (!user) {
+      throw new Error('Silakan login sebagai guru terlebih dahulu.');
+    }
+
+    const { data: job, error: insErr } = await db
+      .from('ai_jobs')
+      .insert([{ user_id: user.id, endpoint, prompt: promptText, status: 'pending' }])
+      .select('id')
+      .single();
+    if (insErr) throw new Error(`Gagal kirim ke antrean AI: ${insErr.message}`);
+
+    const startedAt = Date.now();
+    const timeoutMs = 95000;
+    while (Date.now() - startedAt < timeoutMs) {
+      await new Promise((r) => setTimeout(r, 1200));
+      const { data: row, error: selErr } = await db
+        .from('ai_jobs')
+        .select('status, reply, error_message')
+        .eq('id', job.id)
+        .single();
+      if (selErr) throw new Error(`Gagal cek status AI: ${selErr.message}`);
+      if (row.status === 'done') return String(row.reply || '');
+      if (row.status === 'error') throw new Error(row.error_message || 'Worker AI mengalami error.');
+    }
+    throw new Error('Worker AI di Simular box belum merespon (pastikan worker aktif).');
+  }
+
   async function callVmBridge(endpoint, promptText) {
     const url = getVmBridgeUrl();
     if (!url) {
-      throw new Error('URL VM Bridge belum disambungkan. Klik tombol "Asisten AI VM" di kanan atas untuk menempel URL Cloudflare Tunnel VM.');
+      return callSupabaseAiQueue(endpoint, promptText);
     }
     const headers = await getSupabaseAuthHeaders();
     const res = await fetch(`${url}${endpoint}`, {
