@@ -1950,16 +1950,10 @@ export function initBankSoalSection() {
     }
   });
 
-  // Big green 1-Click "Buatkan Soal Otomatis dengan AI" button (Step 1 -> VM Bridge)
+  // Big green 1-Click "Buatkan Soal Otomatis dengan AI" button (Step 1 -> VM Bridge or Supabase Queue)
   document.getElementById('bs-btn-vm-generate')?.addEventListener('click', async () => {
     const btn = document.getElementById('bs-btn-vm-generate');
     const statusEl = document.getElementById('bs-ai-status');
-    const url = getVmBridgeUrl();
-    if (!url) {
-      openChatDrawer(true);
-      window.showToast?.('Sambungkan URL VM Bridge dulu (atau buka Mode Cadangan di bawah).', 'info');
-      return;
-    }
 
     const prompt = buildAIPrompt({
       mapel: elMapel?.value || 'Umum',
