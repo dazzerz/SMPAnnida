@@ -1,7 +1,10 @@
 <section id="mata-pelajaran" class="page-section aca-inline-11">
                     <div class="aca-inline-56">
                         <h1>Master Mata Pelajaran</h1>
-                        <button id="btn-add-mapel" class="btn-primary">Tambah Mapel</button>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" id="btn-sync-mapel-jadwal" class="btn btn-outline">Tarik dari Jadwal</button>
+                            <button type="button" id="btn-add-mapel" class="btn-primary">Tambah Mapel</button>
+                        </div>
                     </div>
 
                     <div class="card glass">
@@ -13,16 +16,6 @@
                                     <option value="">Semua Status</option>
                                     <option value="Aktif">Aktif</option>
                                     <option value="Nonaktif">Nonaktif</option>
-                                </select>
-                            </div>
-                            <div class="form-group aca-inline-19">
-                                <label>Kelompok</label>
-                                <select id="filter-kelompok-mapel" class="input-control">
-                                    <option value="">Semua Kelompok</option>
-                                    <option value="A">Kelompok A (Wajib)</option>
-                                    <option value="B">Kelompok B (Wajib)</option>
-                                    <option value="C">Kelompok C (Peminatan)</option>
-                                    <option value="Mulok">Muatan Lokal</option>
                                 </select>
                             </div>
                             <div class="form-group aca-inline-19">
@@ -45,15 +38,14 @@
                                         <th>Kode</th>
                                         <th>Nama</th>
                                         <th>Guru Pengampu</th>
-                                        <th>Kelompok</th>
                                         <th class="aca-inline-77">KKM</th>
                                         <th class="aca-inline-77">Jam</th>
-                                        <th class="aca-inline-77">Status</th><th class="aca-inline-77">Aksi</th>
+                                        <th class="aca-inline-77">Status</th>
                                         <th class="aca-inline-165">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tbody-mapel">
-                                    <tr><td colspan="9" class="aca-inline-77">Memuat data mata pelajaran...</td></tr>
+                                    <tr><td colspan="8" class="aca-inline-77">Memuat data mata pelajaran...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -61,7 +53,7 @@
                 </section>
 
 <!-- Modal Form Mapel -->
-    <div id="modal-mapel" class="modal hidden aca-inline-49" style="display: none;" style="display: none;">
+    <div id="modal-mapel" class="modal hidden aca-inline-49" style="display: none;">
         <div class="modal-content card glass aca-inline-50">
             <h2 id="modal-mapel-title" class="aca-inline-18">Tambah Mata Pelajaran</h2>
             <form id="form-mapel">
@@ -75,16 +67,6 @@
                     <div class="form-group">
                         <label>Nama Mapel</label>
                         <input type="text" id="mapel-nama" class="input-control" placeholder="Contoh: Matematika Wajib" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Kelompok</label>
-                        <select id="mapel-kelompok" class="input-control" required>
-                            <option value="">-- Pilih Kelompok --</option>
-                            <option value="A">Kelompok A (Wajib)</option>
-                            <option value="B">Kelompok B (Wajib)</option>
-                            <option value="C">Kelompok C (Peminatan)</option>
-                            <option value="Mulok">Muatan Lokal</option>
-                        </select>
                     </div>
                     <div class="form-group">
                         <label>Guru Pengampu</label>
@@ -119,4 +101,3 @@
             </form>
         </div>
     </div>
-
