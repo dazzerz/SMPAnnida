@@ -151,7 +151,7 @@ export async function handleAcademicHashChange() {
             let fileName = `${hash}.html`;
             if (hash === 'guru' || hash === 'data-guru') fileName = 'guru.html';
 
-            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20261212c`);
+            const res = await fetch(`../../pages/academic/partials/${fileName}?v=20261217a`, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const htmlData = await res.text();
             const contentArea = document.querySelector('.content-area') || document.querySelector('main');
