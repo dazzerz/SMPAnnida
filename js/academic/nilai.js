@@ -1237,8 +1237,12 @@ function initRaporPart() {
                 setText('id-jk', student.jenis_kelamin === 'L' ? 'Laki-laki' : student.jenis_kelamin === 'P' ? 'Perempuan' : (student.jenis_kelamin || '-'));
                 setText('id-alamat', student.alamat || '-');
                 setText('id-hp', student.no_hp_orang_tua || student.no_hp || '-');
+                setText('id-sekolah-asal', student.sekolah_asal || '-');
                 setText('id-ayah', student.nama_orang_tua || '-');
+                setText('id-ibu', student.nama_ibu || '-');
                 setText('id-alamat-ortu', student.alamat || '-');
+                setText('id-kerja-ayah', student.pekerjaan_ayah || '-');
+                setText('id-kerja-ibu', student.pekerjaan_ibu || '-');
 
                 const waliName = resClass.data?.teachers?.nama || 'Belum Diatur';
                 if (lblWali) lblWali.textContent = waliName;
