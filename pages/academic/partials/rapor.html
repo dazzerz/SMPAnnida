@@ -80,16 +80,33 @@
         #rapor-content[data-paper="F4"] { max-width: 812px; }
         #rapor-content[data-paper="A4"] { max-width: 794px; }
         .rapor-part {
-            padding-bottom: 22px;
+            padding: 18px 22px 22px 26px;
             margin-bottom: 24px;
             border-bottom: 2px dashed #cbd5e1;
             break-after: page;
             page-break-after: always;
+            box-sizing: border-box;
+        }
+        #rapor-content.has-bekasi-bg .rapor-part {
+            background-color: #F7FAFD;
+            background-image: url('../../assets/images/rapor-bg-bekasi.png');
+            background-size: 100% 100%;
+            background-position: center center;
+            background-repeat: no-repeat;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        #rapor-content.has-bekasi-bg .rapor-grid-table th {
+            background: rgba(241, 245, 249, 0.72);
+        }
+        #rapor-content.has-bekasi-bg .rapor-grid-table td,
+        #rapor-content.has-bekasi-bg .rapor-catatan-box {
+            background: transparent;
         }
         .rapor-part:last-child {
             border-bottom: none;
             margin-bottom: 0;
-            padding-bottom: 0;
+            padding-bottom: 18px;
             break-after: auto;
             page-break-after: auto;
         }
@@ -335,9 +352,11 @@
             .rapor-part {
                 border-bottom: none !important;
                 margin-bottom: 0 !important;
-                padding-bottom: 0 !important;
+                padding: 10mm 12mm !important;
                 break-after: page;
                 page-break-after: always;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .rapor-part:last-child {
                 break-after: auto;
@@ -379,6 +398,7 @@
                     <label><input type="checkbox" id="chk-part-identitas" checked /> 2. Identitas Peserta Didik (Halaman 2)</label>
                     <label><input type="checkbox" id="chk-part-nilai" checked /> 3. Capaian Hasil Belajar / Nilai (Halaman 3)</label>
                     <label><input type="checkbox" id="chk-part-pelengkap" checked /> 4. Kokurikuler, Ekskul, Prestasi &amp; TTD (Halaman 4)</label>
+                    <label style="margin-top:4px; padding-top:4px; border-top:1px dashed #cbd5e1;"><input type="checkbox" id="chk-bg-bekasi" checked /> Background Biru Dinas Pendidikan Kab. Bekasi</label>
                 </div>
             </div>
 
@@ -450,7 +470,7 @@
                 </div>
             </div>
 
-            <div id="rapor-content" data-paper="F4">
+            <div id="rapor-content" data-paper="F4" class="has-bekasi-bg">
                 <!-- PART 1: SAMPUL RAPOR (HALAMAN 1 SENDIRI) -->
                 <div id="rapor-part-sampul" class="rapor-part">
                     <div class="rapor-sampul-box">

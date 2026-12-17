@@ -859,6 +859,13 @@ function initRaporPart() {
         });
     }
 
+    const chkBgBekasi = document.getElementById('chk-bg-bekasi');
+    if (chkBgBekasi && raporContent) {
+        const syncBg = () => raporContent.classList.toggle('has-bekasi-bg', chkBgBekasi.checked);
+        syncBg();
+        chkBgBekasi.addEventListener('change', syncBg);
+    }
+
     const applyPaperSize = (size) => {
         const paper = size === 'A4' ? 'A4' : 'F4';
         if (raporContent) raporContent.setAttribute('data-paper', paper);
