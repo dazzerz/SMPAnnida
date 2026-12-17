@@ -362,13 +362,23 @@
                 print-color-adjust: exact !important;
             }
             .rapor-sampul-box {
-                min-height: calc(100vh - 30mm) !important;
-                padding: 18mm 12mm 14mm 12mm !important;
+                min-height: calc(100vh - 32mm) !important;
+                padding: 10mm 12mm 8mm 12mm !important;
                 justify-content: space-between !important;
             }
             .rapor-identitas-page {
-                min-height: calc(100vh - 30mm) !important;
+                min-height: calc(100vh - 32mm) !important;
                 justify-content: space-between !important;
+            }
+            #rapor-part-nilai .rapor-kop {
+                padding-bottom: 6px !important;
+                margin-bottom: 8px !important;
+            }
+            #rapor-table th,
+            #rapor-table td {
+                padding: 3.5px 6px !important;
+                font-size: 11px !important;
+                line-height: 1.3 !important;
             }
             .rapor-grid-table {
                 width: 100% !important;
@@ -501,8 +511,8 @@
                             <h3 style="font-size:17px; font-weight:700; margin:0 0 4px 0; color:#111827 !important;">SEKOLAH MENENGAH PERTAMA</h3>
                             <p style="font-size:16px; font-weight:700; margin:0; color:#14532d !important;">(SMP)</p>
                         </div>
-                        <div style="width:100%; display:flex; justify-content:center; align-items:center; margin:24px 0;">
-                            <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:230px; height:230px; object-fit:contain; display:block; margin:0 auto;" />
+                        <div style="width:100%; display:flex; justify-content:center; align-items:center; margin:12px 0;">
+                            <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:285px; height:285px; object-fit:contain; display:block; margin:0 auto;" />
                         </div>
                         <table class="rapor-sampul-meta">
                             <tr><td style="width:155px;">NAMA</td><td style="width:14px;">:</td><td id="sampul-nama" class="rapor-editable">-</td></tr>
@@ -602,8 +612,8 @@
                     <table class="rapor-grid-table" id="rapor-table">
                         <thead>
                             <tr>
-                                <th colspan="2" style="text-align:center; width:34%;">Mata Pelajaran</th>
-                                <th style="width:72px; text-align:center;">Nilai Akhir</th>
+                                <th colspan="2" style="text-align:center; width:31%;">Mata Pelajaran</th>
+                                <th style="width:86px; text-align:center;">Nilai Akhir</th>
                                 <th class="col-kompetensi" style="text-align:center;">Capaian Kompetensi</th>
                                 <th class="rapor-manual-col">Aksi</th>
                             </tr>
