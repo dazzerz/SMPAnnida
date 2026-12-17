@@ -505,14 +505,14 @@
                 <!-- PART 1: SAMPUL RAPOR (HALAMAN 1 SENDIRI) -->
                 <div id="rapor-part-sampul" class="rapor-part">
                     <div class="rapor-sampul-box">
-                        <div>
-                            <p style="font-size:12.5px; font-weight:700; letter-spacing:0.06em; margin:0 0 18px 0;">YAYASAN ANNIDA AL ISLAMY SETU</p>
-                            <h2 style="font-size:21px; font-weight:800; margin:0 0 8px 0; color:#111827 !important;">LAPORAN HASIL BELAJAR</h2>
-                            <h3 style="font-size:17px; font-weight:700; margin:0 0 4px 0; color:#111827 !important;">SEKOLAH MENENGAH PERTAMA</h3>
-                            <p style="font-size:16px; font-weight:700; margin:0; color:#14532d !important;">(SMP)</p>
+                        <div style="margin-top:8px;">
+                            <p style="font-size:15px; font-weight:700; letter-spacing:0.06em; margin:0 0 12px 0;">YAYASAN ANNIDA AL ISLAMY SETU</p>
+                            <h2 style="font-size:25px; font-weight:800; margin:0 0 8px 0; color:#111827 !important;">LAPORAN HASIL BELAJAR</h2>
+                            <h3 style="font-size:20px; font-weight:700; margin:0 0 6px 0; color:#111827 !important;">SEKOLAH MENENGAH PERTAMA</h3>
+                            <p style="font-size:18px; font-weight:700; margin:0; color:#14532d !important;">(SMP)</p>
                         </div>
-                        <div style="width:100%; display:flex; justify-content:center; align-items:center; margin:12px 0;">
-                            <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:285px; height:285px; object-fit:contain; display:block; margin:0 auto;" />
+                        <div style="width:100%; display:flex; justify-content:center; align-items:center; margin:34px 0 4px 0;">
+                            <img src="../../assets/logo/1.webp" alt="Logo SMP Annida" style="width:290px; height:290px; object-fit:contain; display:block; margin:0 auto;" />
                         </div>
                         <table class="rapor-sampul-meta">
                             <tr><td style="width:155px;">NAMA</td><td style="width:14px;">:</td><td id="sampul-nama" class="rapor-editable">-</td></tr>
@@ -632,9 +632,29 @@
                     </table>
                 </div>
 
-                <!-- PART 4: HALAMAN TERAKHIR (EKSKUL, PRESTASI, KETIDAKHADIRAN, CATATAN, TANGGAPAN ORTU & TTD) -->
+                <!-- PART 4: HALAMAN TERAKHIR (KOKURIKULER, EKSKUL, PRESTASI, KETIDAKHADIRAN, CATATAN, TANGGAPAN ORTU & TTD) -->
                 <div id="rapor-part-pelengkap" class="rapor-part">
-                    <h4 class="rapor-section-title" style="text-transform:none; font-size:12.5px; margin-top:4px;">Ekstrakurikuler</h4>
+                    <h4 class="rapor-section-title" style="text-transform:none; font-size:12.5px; margin-top:4px;">Kokurikuler</h4>
+                    <table class="rapor-grid-table" id="rapor-kokurikuler-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px; text-align:center;">No</th>
+                                <th style="width:32%; text-align:center;">Kegiatan Kokurikuler</th>
+                                <th style="width:90px; text-align:center;">Nilai</th>
+                                <th style="text-align:center;">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="text-align:center;">1</td>
+                                <td class="rapor-editable"><strong>Eco Green</strong></td>
+                                <td class="rapor-editable" style="text-align:center;">Baik</td>
+                                <td id="rapor-kokurikuler" class="rapor-editable">Aktif dalam kegiatan Eco Green</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h4 class="rapor-section-title" style="text-transform:none; font-size:12.5px;">Ekstrakurikuler</h4>
                     <table class="rapor-grid-table" id="rapor-ekskul-table">
                         <thead>
                             <tr>
@@ -648,9 +668,9 @@
                         <tbody id="rapor-ekskul-tbody">
                             <tr data-row="ekskul">
                                 <td style="text-align:center;">1</td>
-                                <td class="rapor-editable"><strong>Hadroh</strong></td>
+                                <td class="rapor-editable"><strong>Pramuka</strong></td>
                                 <td class="rapor-editable" style="text-align:center;">Baik</td>
-                                <td class="rapor-editable">Aktif dalam kegiatan Hadroh</td>
+                                <td class="rapor-editable">Aktif dalam kegiatan Pramuka</td>
                                 <td class="rapor-manual-col"><button type="button" class="rapor-del-btn" data-del-row="ekskul">&times;</button></td>
                             </tr>
                             <tr data-row="ekskul">
