@@ -1211,6 +1211,15 @@ function initRaporPart() {
                     else if (att.status === 'Sakit') s++;
                     else if (att.status === 'Alpha') a++;
                 });
+                const hasOfficialRaporAbsen =
+                    student.rapor_izin !== null && student.rapor_izin !== undefined ||
+                    student.rapor_sakit !== null && student.rapor_sakit !== undefined ||
+                    student.rapor_alpha !== null && student.rapor_alpha !== undefined;
+                if (hasOfficialRaporAbsen) {
+                    i = Number(student.rapor_izin) || 0;
+                    s = Number(student.rapor_sakit) || 0;
+                    a = Number(student.rapor_alpha) || 0;
+                }
                 if (lblHadir) lblHadir.textContent = String(h);
                 if (lblIzin) lblIzin.textContent = String(i);
                 if (lblSakit) lblSakit.textContent = String(s);
