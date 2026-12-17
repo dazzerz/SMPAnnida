@@ -1118,7 +1118,7 @@ function initRaporPart() {
                 const [resStudents, resRanking, resStudentGrades, resAttendance, resJournals, resClass] = await Promise.all([
                     db.from('students').select('*').eq('kelas', kelas),
                     db.rpc('get_class_ranking', { p_kelas: kelas, p_tahun_ajaran: yearStr, p_semester: semester }),
-                    db.from('grades').select('student_id, mata_pelajaran, nilai').eq('student_id', studentId).eq('semester', semester).eq('tahun_ajaran', yearStr),
+                    db.from('grades').select('student_id, mata_pelajaran, nilai, capaian_kompetensi').eq('student_id', studentId).eq('semester', semester).eq('tahun_ajaran', yearStr),
                     db.from('attendance_students').select('status').eq('student_id', studentId).gte('attendance_date', startDate).lte('attendance_date', endDate),
                     db.from('teacher_journals').select('id, classes!inner(nama_kelas)', { count: 'exact', head: true }).eq('classes.nama_kelas', kelas).gte('date', startDate).lte('date', endDate),
                     db.from('classes').select('nama_kelas, teachers(nama)').eq('nama_kelas', kelas).maybeSingle()
@@ -1140,27 +1140,30 @@ function initRaporPart() {
 
                 const mapelMap = {};
                 (resStudentGrades.data || []).forEach(g => {
-                    if (!mapelMap[g.mata_pelajaran]) mapelMap[g.mata_pelajaran] = { total: 0, count: 0 };
+                    if (!mapelMap[g.mata_pelajaran]) mapelMap[g.mata_pelajaran] = { total: 0, count: 0, capaian: '' };
                     mapelMap[g.mata_pelajaran].total += g.nilai;
                     mapelMap[g.mata_pelajaran].count++;
+                    if (g.capaian_kompetensi) mapelMap[g.mata_pelajaran].capaian = g.capaian_kompetensi;
                 });
 
                 raporTbody.innerHTML = '';
                 if (Object.keys(mapelMap).length === 0) {
                     raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada nilai di semester ini. Gunakan "Mode Edit Manual" atau "Isi Preset Mapel SMP Annida".</td></tr>';
-                    lblRank.textContent = '-';
+                    if (lblRank) lblRank.textContent = '-';
                 } else {
                     let rowIdx = 1;
                     for (const [mapel, stats] of Object.entries(mapelMap)) {
                         const avgMapel = Math.round(stats.total / stats.count);
                         const info = getPredikatInfo(avgMapel, 70);
                         const customDescs = readJsonLS(getDescStorageKey(kelas, mapel), {});
-                        const deskripsi = customDescs[studentId] || info.deskripsi;
+                        const deskripsi = stats.capaian || customDescs[studentId] || info.deskripsi;
                         raporTbody.insertAdjacentHTML('beforeend', buildMapelRowHTML(rowIdx++, mapel, avgMapel, info.predikat, deskripsi));
                     }
-                    lblRank.textContent = (currentRank !== '-' && totalStudentsWithGrades > 0)
-                        ? `${currentRank} dari ${totalStudentsWithGrades}`
-                        : '-';
+                    if (lblRank) {
+                        lblRank.textContent = (currentRank !== '-' && totalStudentsWithGrades > 0)
+                            ? `${currentRank} dari ${totalStudentsWithGrades}`
+                            : '-';
+                    }
                 }
                 recalcRaporSummary();
                 syncEditableState();
