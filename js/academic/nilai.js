@@ -1094,12 +1094,44 @@ function initRaporPart() {
         });
     }
 
+    // Ensure dropdowns are populated even if user lands directly on #rapor
+    (async () => {
+        try {
+            if (raporTahun && raporTahun.options.length <= 1) {
+                const { data: yrs } = await db.from('academic_years').select('tahun_ajaran, semester, aktif').order('tahun_ajaran', { ascending: false });
+                if (yrs && yrs.length > 0) {
+                    const seen = new Set();
+                    yrs.forEach(y => {
+                        if (!seen.has(y.tahun_ajaran)) {
+                            seen.add(y.tahun_ajaran);
+                            raporTahun.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(y.tahun_ajaran)}">${escapeHTML(y.tahun_ajaran)}</option>`);
+                        }
+                    });
+                    const active = yrs.find(y => y.aktif) || yrs[0];
+                    if (!raporTahun.value && active) raporTahun.value = active.tahun_ajaran;
+                    if (raporSemester && raporSemester.options.length <= 1) {
+                        raporSemester.insertAdjacentHTML('beforeend', '<option value="Ganjil">Ganjil</option><option value="Genap">Genap</option>');
+                        if (!raporSemester.value && active?.semester) raporSemester.value = active.semester;
+                    }
+                }
+            }
+            if (raporKelas && raporKelas.options.length <= 1) {
+                const { data: cls } = await db.from('classes').select('nama_kelas').order('nama_kelas');
+                if (cls && cls.length > 0) {
+                    cls.forEach(c => {
+                        raporKelas.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(c.nama_kelas)}">${escapeHTML(c.nama_kelas)}</option>`);
+                    });
+                }
+            }
+        } catch (_) {}
+    })();
+
     if (btnTampilkanRapor) {
         btnTampilkanRapor.addEventListener('click', async () => {
-            const tahun = raporTahun.value;
-            const semester = raporSemester.value;
-            const kelas = raporKelas.value;
-            const studentId = raporSiswa.value;
+            const tahun = (raporTahun?.value || window.activeTahunAjaran || '2026/2027').trim();
+            const semester = (raporSemester?.value || window.activeSemester || 'Ganjil').trim();
+            const kelas = raporKelas?.value;
+            const studentId = raporSiswa?.value;
 
             if (!kelas || !studentId) {
                 if (window.showToast) window.showToast('Pilih kelas dan siswa terlebih dahulu.', 'warning');
@@ -1108,17 +1140,18 @@ function initRaporPart() {
 
             btnTampilkanRapor.disabled = true;
             btnTampilkanRapor.textContent = 'Memuat...';
-            raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data nilai...</td></tr>';
+            raporTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Memuat data nilai...</td></tr>';
 
             try {
-                const yearStr = tahun.split('/')[0];
+                const yearStr = tahun.split('/')[0] || String(new Date().getFullYear());
+                const yearVariants = Array.from(new Set([yearStr, tahun].filter(Boolean)));
                 const startDate = semester === 'Ganjil' ? `${yearStr}-07-01` : `${parseInt(yearStr, 10) + 1}-01-01`;
                 const endDate = semester === 'Ganjil' ? `${yearStr}-12-31` : `${parseInt(yearStr, 10) + 1}-06-30`;
 
                 const [resStudents, resRanking, resStudentGrades, resAttendance, resJournals, resClass] = await Promise.all([
                     db.from('students').select('*').eq('kelas', kelas),
                     db.rpc('get_class_ranking', { p_kelas: kelas, p_tahun_ajaran: yearStr, p_semester: semester }),
-                    db.from('grades').select('student_id, mata_pelajaran, nilai, capaian_kompetensi').eq('student_id', studentId).eq('semester', semester).eq('tahun_ajaran', yearStr),
+                    db.from('grades').select('student_id, mata_pelajaran, jenis_penilaian, nilai, capaian_kompetensi').eq('student_id', studentId).eq('semester', semester).in('tahun_ajaran', yearVariants),
                     db.from('attendance_students').select('status').eq('student_id', studentId).gte('attendance_date', startDate).lte('attendance_date', endDate),
                     db.from('teacher_journals').select('id, classes!inner(nama_kelas)', { count: 'exact', head: true }).eq('classes.nama_kelas', kelas).gte('date', startDate).lte('date', endDate),
                     db.from('classes').select('nama_kelas, teachers(nama)').eq('nama_kelas', kelas).maybeSingle()
@@ -1140,7 +1173,10 @@ function initRaporPart() {
 
                 const mapelMap = {};
                 (resStudentGrades.data || []).forEach(g => {
-                    if (!mapelMap[g.mata_pelajaran]) mapelMap[g.mata_pelajaran] = { total: 0, count: 0, capaian: '' };
+                    if (!mapelMap[g.mata_pelajaran]) mapelMap[g.mata_pelajaran] = { total: 0, count: 0, capaian: '', nilaiAkhir: null };
+                    if (g.jenis_penilaian === 'Nilai Akhir') {
+                        mapelMap[g.mata_pelajaran].nilaiAkhir = g.nilai;
+                    }
                     mapelMap[g.mata_pelajaran].total += g.nilai;
                     mapelMap[g.mata_pelajaran].count++;
                     if (g.capaian_kompetensi) mapelMap[g.mata_pelajaran].capaian = g.capaian_kompetensi;
@@ -1148,12 +1184,12 @@ function initRaporPart() {
 
                 raporTbody.innerHTML = '';
                 if (Object.keys(mapelMap).length === 0) {
-                    raporTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada nilai di semester ini. Gunakan "Mode Edit Manual" atau "Isi Preset Mapel SMP Annida".</td></tr>';
+                    raporTbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada nilai di semester ini. Gunakan "Mode Edit Manual" atau "Isi Preset Mapel SMP Annida".</td></tr>';
                     if (lblRank) lblRank.textContent = '-';
                 } else {
                     let rowIdx = 1;
-                    for (const [mapel, stats] of Object.entries(mapelMap)) {
-                        const avgMapel = Math.round(stats.total / stats.count);
+                    for (const [mapel, stats] of Object.entries(mapelMap).sort((a, b) => a[0].localeCompare(b[0]))) {
+                        const avgMapel = stats.nilaiAkhir !== null ? stats.nilaiAkhir : Math.round(stats.total / stats.count);
                         const info = getPredikatInfo(avgMapel, 70);
                         const customDescs = readJsonLS(getDescStorageKey(kelas, mapel), {});
                         const deskripsi = stats.capaian || customDescs[studentId] || info.deskripsi;
