@@ -90,20 +90,36 @@
             box-sizing: border-box;
         }
         #rapor-content.has-bekasi-bg .rapor-part {
-            background-color: #F8FBFE;
+            position: relative;
+            background-color: #ffffff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        #rapor-content.has-bekasi-bg .rapor-part::before {
+            content: '';
+            position: absolute;
+            inset: 0;
             background-image: url('../../assets/images/rapor-bg-bekasi.png');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
+            opacity: 0.58;
+            pointer-events: none;
+            z-index: 0;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
         }
-        #rapor-content.has-bekasi-bg .rapor-grid-table th {
-            background: rgba(241, 245, 249, 0.72);
+        #rapor-content.has-bekasi-bg .rapor-part > * {
+            position: relative;
+            z-index: 1;
+        }
+        #rapor-content.has-bekasi-bg .rapor-grid-table th,
+        .rapor-grid-table th {
+            background: transparent !important;
         }
         #rapor-content.has-bekasi-bg .rapor-grid-table td,
         #rapor-content.has-bekasi-bg .rapor-catatan-box {
-            background: transparent;
+            background: transparent !important;
         }
         .rapor-part:last-child {
             border-bottom: none;
@@ -347,6 +363,7 @@
                 box-shadow: none !important;
             }
             .rapor-part {
+                position: relative !important;
                 border-bottom: none !important;
                 margin: 0 !important;
                 padding: 14mm 15mm 14mm 20mm !important;
@@ -355,9 +372,14 @@
                 box-sizing: border-box !important;
                 break-after: page;
                 page-break-after: always;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #rapor-content.has-bekasi-bg .rapor-part::before {
                 background-size: cover !important;
                 background-position: center center !important;
                 background-repeat: no-repeat !important;
+                opacity: 0.58 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
