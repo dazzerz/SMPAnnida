@@ -874,8 +874,8 @@ function initRaporPart() {
         }
         if (pageStyleEl) {
             pageStyleEl.textContent = paper === 'A4'
-                ? '@page { size: A4 portrait; margin: 12mm 14mm 12mm 22mm; }'
-                : '@page { size: 215mm 330mm; margin: 12mm 14mm 12mm 22mm; }';
+                ? '@page { size: A4 portrait; margin: 0; }'
+                : '@page { size: 215mm 330mm; margin: 0; }';
         }
         try { localStorage.setItem('smpannida_rapor_paper', paper); } catch (_) {}
     };

@@ -4,7 +4,7 @@
     <style id="rapor-dynamic-page-style">
         @page {
             size: 215mm 330mm;
-            margin: 12mm 14mm 12mm 22mm;
+            margin: 0;
         }
     </style>
     <style>
@@ -132,24 +132,24 @@
         }
         .rapor-sampul-meta {
             width: 100%;
-            max-width: 460px;
+            max-width: 480px;
             text-align: left;
-            font-size: 13.5px;
+            font-size: 14.5px;
             border-collapse: collapse;
             margin: 18px auto;
         }
         .rapor-sampul-meta td {
-            padding: 7px 4px;
+            padding: 8px 4px;
             font-weight: 700;
         }
         .rapor-identitas-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px;
-            margin-top: 8px;
+            font-size: 12.5px;
+            margin-top: 10px;
         }
         .rapor-identitas-table td {
-            padding: 4px 4px;
+            padding: 5.5px 4px;
             vertical-align: top;
         }
         .rapor-foto-box {
@@ -297,13 +297,11 @@
             }
         }
         @media print {
-            @page {
-                margin: 12mm 14mm 12mm 18mm;
-            }
             html, body {
                 background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
                 height: auto !important;
                 overflow: visible !important;
             }
@@ -345,20 +343,41 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 border: none !important;
+                border-radius: 0 !important;
                 box-shadow: none !important;
-            }
-            .rapor-sampul-box,
-            .rapor-identitas-page {
-                min-height: 250mm !important;
             }
             .rapor-part {
                 border-bottom: none !important;
-                margin-bottom: 0 !important;
-                padding: 10mm 12mm !important;
+                margin: 0 !important;
+                padding: 14mm 15mm 14mm 20mm !important;
+                width: 100% !important;
+                min-height: calc(100vh - 0.5mm) !important;
+                box-sizing: border-box !important;
                 break-after: page;
                 page-break-after: always;
+                background-size: 100% 100% !important;
+                background-position: center center !important;
+                background-repeat: no-repeat !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+            }
+            .rapor-sampul-box {
+                min-height: calc(100vh - 30mm) !important;
+                padding: 18mm 12mm 14mm 12mm !important;
+                justify-content: space-between !important;
+            }
+            .rapor-identitas-page {
+                min-height: calc(100vh - 30mm) !important;
+                justify-content: space-between !important;
+            }
+            .rapor-grid-table {
+                width: 100% !important;
+                table-layout: fixed !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+            }
+            .rapor-catatan-box {
+                min-height: 68px !important;
             }
             .rapor-part:last-child {
                 break-after: auto;
