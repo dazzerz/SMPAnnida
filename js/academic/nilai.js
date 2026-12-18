@@ -1256,7 +1256,10 @@ function initRaporPart() {
                 const waliName = resClass.data?.teachers?.nama || 'Belum Diatur';
                 if (lblWali) lblWali.textContent = waliName;
                 if (lblTtdWali) lblTtdWali.textContent = `( ${waliName} )`;
-                if (lblDate) lblDate.textContent = todayStr;
+                if (lblDate && (!lblDate.textContent.trim() || lblDate.textContent.trim() === 'Bekasi, -')) lblDate.textContent = todayStr;
+
+                const catatanWaliEl = document.getElementById('rapor-catatan-wali');
+                if (catatanWaliEl) catatanWaliEl.textContent = student.catatan_wali_kelas || '';
 
                 // Restore local draft if any
                 const draft = readJsonLS(`smpannida_rapor_draft_${studentId}`, null);
