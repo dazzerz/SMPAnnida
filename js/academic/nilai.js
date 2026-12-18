@@ -1220,6 +1220,9 @@ function initRaporPart() {
                     s = Number(student.rapor_sakit) || 0;
                     a = Number(student.rapor_alpha) || 0;
                 }
+                i = Math.min(i, 3);
+                s = Math.min(s, 3);
+                a = Math.min(a, 3);
                 if (lblHadir) lblHadir.textContent = String(h);
                 if (lblIzin) lblIzin.textContent = String(i);
                 if (lblSakit) lblSakit.textContent = String(s);
@@ -1228,6 +1231,12 @@ function initRaporPart() {
 
                 // Populate Identitas & Sampul
                 const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '-'; };
+                const fmtTglID = (raw) => {
+                    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw || '').trim());
+                    if (!m) return raw || '';
+                    const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                    return `${m[3]} ${bulan[parseInt(m[2], 10) - 1] || m[2]} ${m[1]}`;
+                };
                 const nisCombo = [student.nis, student.nisn].filter(Boolean).join(' / ') || '-';
                 setText('rapor-nama', student.nama_lengkap);
                 setText('rapor-nis', nisCombo);
@@ -1242,7 +1251,7 @@ function initRaporPart() {
                 setText('id-nama', student.nama_lengkap);
                 setText('id-nis', student.nis || '-');
                 setText('id-nisn', student.nisn || '-');
-                setText('id-ttl', [student.tempat_lahir, student.tanggal_lahir].filter(Boolean).join(', ') || '-');
+                setText('id-ttl', [student.tempat_lahir, fmtTglID(student.tanggal_lahir)].filter(Boolean).join(', ') || '-');
                 setText('id-jk', student.jenis_kelamin === 'L' ? 'Laki-laki' : student.jenis_kelamin === 'P' ? 'Perempuan' : (student.jenis_kelamin || '-'));
                 setText('id-alamat', student.alamat || '-');
                 setText('id-hp', student.no_hp_orang_tua || student.no_hp || '-');
