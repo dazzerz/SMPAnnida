@@ -893,6 +893,157 @@ async function downloadAllSlipsPdf() {
   }
 }
 
+// Standard Store-mode PKZIP builder (zero external dependencies; PDFs are already compressed)
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+export function buildZipBuffer(entries) {
+  const encoder = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = encoder.encode(entry.name);
+    const dataBytes = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+    const sum = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lv.setUint16(8, 0, true);      // Store (no re-compression)
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, sum, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, sum, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+
+    localParts.push(local, dataBytes);
+    centralParts.push(central);
+    offset += local.length + dataBytes.length;
+  }
+
+  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const totalLen = offset + centralSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const p of localParts) { out.set(p, pos); pos += p.length; }
+  for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+  out.set(eocd, pos);
+  return out;
+}
+
+export async function buildPerTeacherPdfZip(teacherList, period) {
+  const { jsPDF } = await import('jspdf');
+  const today = new Date();
+  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+  const usedNames = new Map();
+  const entries = [];
+
+  teacherList.forEach((t, idx) => {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    renderSlipPageOnDoc(doc, t, idx, period, dateStr);
+    const safeTeacher = String(t.name || `Guru_${idx + 1}`).replace(/[^a-zA-Z0-9._-]+/g, '_');
+    const base = `Slip_Syahriah_${safeTeacher}_${period.monthName}_${period.year}`;
+    const dupCount = usedNames.get(base) || 0;
+    usedNames.set(base, dupCount + 1);
+    const pdfName = dupCount > 0 ? `${base}_${dupCount + 1}.pdf` : `${base}.pdf`;
+    const pdfBytes = new Uint8Array(doc.output('arraybuffer'));
+    entries.push({ name: pdfName, data: pdfBytes });
+  });
+
+  const zipBytes = buildZipBuffer(entries);
+  const fileName = `Slip_Syahriah_Per_Guru_${period.monthName}_${period.year}.zip`;
+  return { zipBytes, fileName, entryNames: entries.map((e) => e.name) };
+}
+
+async function downloadPerTeacherPdfZip() {
+  if (!teachers.length) {
+    showToast('Belum ada data guru untuk diexport ke PDF.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('btn-syahriah-export-split-pdf');
+  if (btn) btn.disabled = true;
+  try {
+    const period = getPeriod();
+    const { zipBytes, fileName, entryNames } = await buildPerTeacherPdfZip(teachers, period);
+    const blob = new Blob([zipBytes], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Berhasil export ${entryNames.length} file PDF terpisah (1 guru per PDF) dalam ${fileName}.`, 'success');
+  } catch (err) {
+    console.error('[Syahriah] Export Per-Teacher PDF ZIP error:', err);
+    showToast(`Gagal export PDF per guru: ${err.message}`, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 async function uploadTeacherSlipToDrive(tid, triggerBtn = null) {
   const gasUrl = getGasDriveUrl();
   if (!gasUrl) {
@@ -1046,6 +1197,7 @@ function bindControls() {
   document.getElementById('btn-syahriah-copy-prev')?.addEventListener('click', copyPreviousMonthRates);
   document.getElementById('btn-syahriah-upload-all')?.addEventListener('click', uploadAllSlipsToDrive);
   document.getElementById('btn-syahriah-export-all-pdf')?.addEventListener('click', downloadAllSlipsPdf);
+  document.getElementById('btn-syahriah-export-split-pdf')?.addEventListener('click', downloadPerTeacherPdfZip);
   document.getElementById('btn-syahriah-export-excel')?.addEventListener('click', exportExcel);
 
   // Add Teacher

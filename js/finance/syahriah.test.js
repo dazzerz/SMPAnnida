@@ -15,9 +15,9 @@ vi.mock('../core/auth.js', () => ({
   handleLogout: vi.fn(),
 }));
 
-import { buildSyahriahExcelSheets, buildAllSlipsPdf } from './syahriah.js';
+import { buildSyahriahExcelSheets, buildAllSlipsPdf, buildPerTeacherPdfZip } from './syahriah.js';
 
-describe('Syahriah Guru Export (Excel & All-in-One PDF)', () => {
+describe('Syahriah Guru Export (Excel & All-in-One / Per-Teacher PDF)', () => {
   const sampleTeachers = [
     {
       id: 't1',
@@ -51,6 +51,7 @@ describe('Syahriah Guru Export (Excel & All-in-One PDF)', () => {
     expect(dupes).toEqual([]);
     expect(counts.has('btn-syahriah-export-excel')).toBe(true);
     expect(counts.has('btn-syahriah-export-all-pdf')).toBe(true);
+    expect(counts.has('btn-syahriah-export-split-pdf')).toBe(true);
     expect(counts.has('btn-export-excel')).toBe(true); // RAB export button remains intact
   });
 
@@ -74,5 +75,26 @@ describe('Syahriah Guru Export (Excel & All-in-One PDF)', () => {
     const { doc, fileName } = await buildAllSlipsPdf(sampleTeachers, period);
     expect(fileName).toBe('Slip_Syahriah_Semua_Guru_Desember_2026.pdf');
     expect(doc.getNumberOfPages()).toBe(sampleTeachers.length);
+  });
+
+  it('buildPerTeacherPdfZip packs 1 individual PDF per teacher inside a valid PKZIP archive', async () => {
+    const { zipBytes, fileName, entryNames } = await buildPerTeacherPdfZip(sampleTeachers, period);
+    expect(fileName).toBe('Slip_Syahriah_Per_Guru_Desember_2026.zip');
+    expect(entryNames).toEqual([
+      'Slip_Syahriah_Ulwiyah.S.SI_Desember_2026.pdf',
+      'Slip_Syahriah_Muhammad_Alwan.S.Pd.I_Desember_2026.pdf',
+    ]);
+    const dv = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    // Starts with PK local file header signature 0x04034b50
+    expect(dv.getUint32(0, true)).toBe(0x04034b50);
+    // Ends with EOCD signature 0x06054b50 and entry count = 2
+    const eocdOffset = zipBytes.length - 22;
+    expect(dv.getUint32(eocdOffset, true)).toBe(0x06054b50);
+    expect(dv.getUint16(eocdOffset + 8, true)).toBe(2);
+    expect(dv.getUint16(eocdOffset + 10, true)).toBe(2);
+    // First entry payload begins with %PDF-
+    const nameLen = dv.getUint16(26, true);
+    const pdfMagic = new TextDecoder().decode(zipBytes.slice(30 + nameLen, 35 + nameLen));
+    expect(pdfMagic).toBe('%PDF-');
   });
 });
