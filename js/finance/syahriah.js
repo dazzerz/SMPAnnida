@@ -695,13 +695,9 @@ function openSlipModal(tid) {
   openModal(modal);
 }
 
-async function buildSlipPdf(t, idx) {
-  const { jsPDF } = await import('jspdf');
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const { month, year, monthName } = getPeriod();
+function renderSlipPageOnDoc(doc, t, idx, period, dateStr) {
+  const { month, year, monthName } = period;
   const total = calcTeacherTotal(t);
-  const today = new Date();
-  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
   const slipNo = `SYH/${year}/${String(month).padStart(2, '0')}/${String(idx + 1).padStart(2, '0')}`;
 
   // Header bar Deep Pine
@@ -762,25 +758,31 @@ async function buildSlipPdf(t, idx) {
   doc.text('Total', 190, y + 6, { align: 'right' });
   y += 9;
 
-  // Table Rows
+  // Table Rows (compact height when >10 rows so signatures stay on page)
+  const tRows = t.rows || [];
+  const rowH = tRows.length > 10 ? 7.2 : 8.5;
+  const textOffsetY = rowH * 0.67;
+
   doc.setFont('helvetica', 'normal');
+  doc.setFontSize(tRows.length > 10 ? 8.5 : 9);
   doc.setTextColor(17, 24, 39);
-  (t.rows || []).forEach((r, i) => {
+  tRows.forEach((r, i) => {
     const sub = (Number(r.rate) || 0) * (Number(r.qty) || 0);
     if (i % 2 === 1) {
       doc.setFillColor(250, 248, 242);
-      doc.rect(16, y, 178, 8.5, 'F');
+      doc.rect(16, y, 178, rowH, 'F');
     }
     doc.setDrawColor(215, 220, 218);
-    doc.rect(16, y, 178, 8.5, 'S');
-    doc.text(String(i + 1), 21, y + 5.7, { align: 'center' });
-    doc.text(String(r.label || '-').slice(0, 46), 30, y + 5.7);
-    doc.text(formatRp(r.rate), 124, y + 5.7, { align: 'right' });
-    doc.text(`${Number(r.qty) || 0} ${r.unit || 'JP'}`, 148, y + 5.7, { align: 'center' });
+    doc.setLineWidth(0.2);
+    doc.rect(16, y, 178, rowH, 'S');
+    doc.text(String(i + 1), 21, y + textOffsetY, { align: 'center' });
+    doc.text(String(r.label || '-').slice(0, 46), 30, y + textOffsetY);
+    doc.text(formatRp(r.rate), 124, y + textOffsetY, { align: 'right' });
+    doc.text(`${Number(r.qty) || 0} ${r.unit || 'JP'}`, 148, y + textOffsetY, { align: 'center' });
     doc.setFont('helvetica', 'bold');
-    doc.text(formatRp(sub), 190, y + 5.7, { align: 'right' });
+    doc.text(formatRp(sub), 190, y + textOffsetY, { align: 'right' });
     doc.setFont('helvetica', 'normal');
-    y += 8.5;
+    y += rowH;
   });
 
   // Total Row
@@ -793,7 +795,7 @@ async function buildSlipPdf(t, idx) {
   doc.setTextColor(9, 32, 24);
   doc.text('TOTAL SYAHRIAH DITERIMA', 146, y + 6.8, { align: 'right' });
   doc.text(formatRp(total), 190, y + 6.8, { align: 'right' });
-  y += 16;
+  y += 15;
 
   // Terbilang Box
   doc.setFillColor(252, 250, 244);
@@ -804,14 +806,14 @@ async function buildSlipPdf(t, idx) {
   doc.setFontSize(9);
   doc.setTextColor(55, 65, 81);
   doc.text(`Terbilang: ${terbilang(total)} Rupiah`, 20, y + 6.5);
-  y += 22;
+  y += 20;
 
   // 2x2 Signatures Block
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(55, 65, 81);
   doc.text('Mengetahui & Menyetujui,', 105, y, { align: 'center' });
-  y += 10;
+  y += 9;
 
   const drawSign = (x, topY, role, name) => {
     doc.setFont('helvetica', 'normal');
@@ -821,21 +823,45 @@ async function buildSlipPdf(t, idx) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.5);
     doc.setTextColor(9, 32, 24);
-    doc.text(name, x, topY + 24, { align: 'center' });
+    doc.text(name, x, topY + 23, { align: 'center' });
     const w = doc.getTextWidth(name);
     doc.setDrawColor(9, 32, 24);
     doc.setLineWidth(0.3);
-    doc.line(x - w / 2, topY + 25.2, x + w / 2, topY + 25.2);
+    doc.line(x - w / 2, topY + 24.2, x + w / 2, topY + 24.2);
   };
 
   drawSign(60, y, 'Bendahara 1', 'Watroh Mursyidi, M.Pd');
   drawSign(150, y, 'Bendahara 2', 'Daffa Al-Akhdan, S.Mat');
-  y += 38;
+  y += 35;
   drawSign(60, y, 'Kepala Sekolah', 'Muhammad Alwan, S.Pd.I');
   drawSign(150, y, 'Ketua Yayasan', 'Muhammad Azdy Sobri, S.Pd');
+}
+
+async function buildSlipPdf(t, idx) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const period = getPeriod();
+  const today = new Date();
+  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+  renderSlipPageOnDoc(doc, t, idx, period, dateStr);
 
   const safeTeacher = String(t.name || 'Guru').replace(/[^a-zA-Z0-9._-]+/g, '_');
-  const fileName = `Slip_Syahriah_${safeTeacher}_${monthName}_${year}.pdf`;
+  const fileName = `Slip_Syahriah_${safeTeacher}_${period.monthName}_${period.year}.pdf`;
+  return { doc, fileName };
+}
+
+export async function buildAllSlipsPdf(teacherList, period) {
+  const { jsPDF } = await import('jspdf');
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const today = new Date();
+  const dateStr = `${today.getDate()} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
+
+  teacherList.forEach((t, idx) => {
+    if (idx > 0) doc.addPage();
+    renderSlipPageOnDoc(doc, t, idx, period, dateStr);
+  });
+
+  const fileName = `Slip_Syahriah_Semua_Guru_${period.monthName}_${period.year}.pdf`;
   return { doc, fileName };
 }
 
@@ -845,6 +871,26 @@ async function downloadSlipPdf(tid) {
   const { doc, fileName } = await buildSlipPdf(teachers[idx], idx);
   doc.save(fileName);
   showToast(`PDF berhasil diunduh: ${fileName}`, 'success');
+}
+
+async function downloadAllSlipsPdf() {
+  if (!teachers.length) {
+    showToast('Belum ada data guru untuk diexport ke PDF.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('btn-syahriah-export-all-pdf');
+  if (btn) btn.disabled = true;
+  try {
+    const period = getPeriod();
+    const { doc, fileName } = await buildAllSlipsPdf(teachers, period);
+    doc.save(fileName);
+    showToast(`Berhasil export ${teachers.length} slip gaji dalam 1 file PDF: ${fileName}`, 'success');
+  } catch (err) {
+    console.error('[Syahriah] Export All PDF error:', err);
+    showToast(`Gagal export semua PDF: ${err.message}`, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function uploadTeacherSlipToDrive(tid, triggerBtn = null) {
@@ -908,18 +954,24 @@ async function uploadAllSlipsToDrive() {
   showToast(`Selesai upload ${okCount}/${teachers.length} slip PDF ke folder Syahriah Guru di Google Drive.`, okCount === teachers.length ? 'success' : 'warning');
 }
 
-async function exportExcel() {
-  const XLSX = await import('xlsx');
-  const { monthName, year } = getPeriod();
-  const rows = [];
+export function buildSyahriahExcelSheets(teacherList, subLogs, period) {
+  const detailRows = [
+    [`REKAP SYAHRIAH GURU SMP ANNIDA AL-ISLAMY — ${String(period.monthName || '').toUpperCase()} ${period.year}`],
+    [],
+  ];
+  const summaryRows = [
+    ['No', 'Nama Guru', 'Total Syahriah (Rp)'],
+  ];
   let grandTotal = 0;
 
-  teachers.forEach((t) => {
+  teacherList.forEach((t, tIdx) => {
     const tot = calcTeacherTotal(t);
     grandTotal += tot;
-    rows.push(['NO', `NAMA GURU : ${t.name}`, 'Nominal', 'JP / Hari', 'Total']);
+    summaryRows.push([tIdx + 1, t.name, tot]);
+
+    detailRows.push(['NO', `NAMA GURU : ${t.name}`, 'Nominal', 'JP / Hari', 'Total']);
     (t.rows || []).forEach((r, rIdx) => {
-      rows.push([
+      detailRows.push([
         rIdx + 1,
         r.label,
         Number(r.rate) || 0,
@@ -927,24 +979,57 @@ async function exportExcel() {
         (Number(r.rate) || 0) * (Number(r.qty) || 0),
       ]);
     });
-    rows.push(['', 'JUMLAH', '', '', tot]);
-    rows.push([]);
+    detailRows.push(['', 'JUMLAH', '', '', tot]);
+    detailRows.push([]);
   });
-  rows.push(['', 'TOTAL KESELURUHAN', '', '', grandTotal]);
 
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  XLSX.utils.book_append_sheet(wb, ws, 'Rekap Syahriah');
+  detailRows.push(['', 'TOTAL KESELURUHAN', '', '', grandTotal]);
+  summaryRows.push(['', 'TOTAL KESELURUHAN', grandTotal]);
 
   const subRows = [['No', 'Guru Pengganti', 'Menggantikan', 'JP', 'Keterangan']];
-  substituteLogs.forEach((l, i) => {
+  (subLogs || []).forEach((l, i) => {
     subRows.push([i + 1, l.replacementName, l.absentName, Number(l.jp) || 0, l.note || '']);
   });
-  const wsSub = XLSX.utils.aoa_to_sheet(subRows);
-  XLSX.utils.book_append_sheet(wb, wsSub, 'Riwayat Pengganti');
 
-  XLSX.writeFile(wb, `Rekap_Syahriah_Guru_${monthName}_${year}.xlsx`);
-  showToast(`Rekap Excel ${monthName} ${year} berhasil diunduh.`, 'success');
+  return { detailRows, summaryRows, subRows, grandTotal };
+}
+
+async function exportExcel() {
+  if (!teachers.length) {
+    showToast('Belum ada data syahriah untuk diexport ke Excel.', 'warning');
+    return;
+  }
+  const btn = document.getElementById('btn-syahriah-export-excel');
+  if (btn) btn.disabled = true;
+  try {
+    const xlsxMod = await import('xlsx');
+    const XLSX = xlsxMod.utils ? xlsxMod : xlsxMod.default;
+    const period = getPeriod();
+    const { detailRows, summaryRows, subRows } = buildSyahriahExcelSheets(teachers, substituteLogs, period);
+
+    const wb = XLSX.utils.book_new();
+
+    const ws = XLSX.utils.aoa_to_sheet(detailRows);
+    ws['!cols'] = [{ wch: 6 }, { wch: 36 }, { wch: 15 }, { wch: 14 }, { wch: 18 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Rekap Syahriah');
+
+    const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+    wsSummary['!cols'] = [{ wch: 6 }, { wch: 32 }, { wch: 20 }];
+    XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan Guru');
+
+    const wsSub = XLSX.utils.aoa_to_sheet(subRows);
+    wsSub['!cols'] = [{ wch: 6 }, { wch: 26 }, { wch: 26 }, { wch: 8 }, { wch: 34 }];
+    XLSX.utils.book_append_sheet(wb, wsSub, 'Riwayat Pengganti');
+
+    const fileName = `Rekap_Syahriah_Guru_${period.monthName}_${period.year}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+    showToast(`Rekap Excel ${period.monthName} ${period.year} berhasil diunduh.`, 'success');
+  } catch (err) {
+    console.error('[Syahriah] Export Excel error:', err);
+    showToast(`Gagal export Excel: ${err.message}`, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 function openDriveModal() {
@@ -960,7 +1045,8 @@ function bindControls() {
   document.getElementById('btn-syahriah-save')?.addEventListener('click', saveMonthData);
   document.getElementById('btn-syahriah-copy-prev')?.addEventListener('click', copyPreviousMonthRates);
   document.getElementById('btn-syahriah-upload-all')?.addEventListener('click', uploadAllSlipsToDrive);
-  document.getElementById('btn-export-excel')?.addEventListener('click', exportExcel);
+  document.getElementById('btn-syahriah-export-all-pdf')?.addEventListener('click', downloadAllSlipsPdf);
+  document.getElementById('btn-syahriah-export-excel')?.addEventListener('click', exportExcel);
 
   // Add Teacher
   document.getElementById('btn-syahriah-add-teacher')?.addEventListener('click', () => {
